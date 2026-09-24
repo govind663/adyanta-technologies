@@ -1,0 +1,173 @@
+# ==========================================
+# Laravel
+# ==========================================
+
+/vendor/
+/storage/*.key
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+
+# Laravel public storage symlink
+/public/storage
+
+# Laravel Vite hot file
+/public/hot
+
+# Environment files
+.env
+.env.backup
+.env.production
+.env.production.local
+.env.local
+.env.local.php
+
+# PHPUnit
+.phpunit.result.cache
+
+
+# ==========================================
+# Node / NPM / Vite
+# ==========================================
+
+/node_modules/
+
+# Vite build output
+/dist/
+/build/
+
+# Vite cache
+/.vite/
+
+# npm logs
+npm-debug.log*
+npm-error.log*
+
+# Yarn logs
+yarn-debug.log*
+yarn-error.log*
+
+# pnpm logs
+pnpm-debug.log*
+pnpm-error.log*
+
+# Bun logs
+bun-debug.log*
+bun-error.log*
+
+
+# ==========================================
+# Testing / Coverage
+# ==========================================
+
+/coverage/
+/.nyc_output/
+
+
+# ==========================================
+# IDE / Editors
+# ==========================================
+
+.fleet/
+.idea/
+.vscode/
+
+# VS Code local history
+.history/
+
+# Sublime
+*.sublime-workspace
+*.sublime-project
+
+# Visual Studio
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+# ==========================================
+# OS Files
+# ==========================================
+
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+
+# ==========================================
+# Temporary / Backup Files
+# ==========================================
+
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.swo
+*~
+*.log
+
+
+# ==========================================
+# PHP / Laravel Development
+# ==========================================
+
+.phpunit.cache/
+.phpunit.result.cache
+
+# Laravel Pint
+.php-cs-fixer.cache
+
+# PHPStan / Larastan
+.phpstan.cache
+phpstan.neon
+phpstan.neon.dist
+
+
+# ==========================================
+# Build / Tool Caches
+# ==========================================
+
+.cache/
+.parcel-cache/
+.eslintcache
+
+# TypeScript
+*.tsbuildinfo
+
+
+# ==========================================
+# Local Secrets / Certificates
+# ==========================================
+
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+
+# ==========================================
+# Local Database Files
+# ==========================================
+
+*.sqlite
+*.sqlite3
+*.db
+
+
+# ==========================================
+# Miscellaneous
+# ==========================================
+
+.Docker/
+docker-compose.override.yml
