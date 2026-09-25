@@ -66,12 +66,12 @@ export const Footer: React.FC = () => {
               <img
                 src={COMPANY_INFO.logoUrl}
                 alt="ADYANTA Logo"
-                className="w-10 h-10 object-contain rounded bg-white/10 p-1"
+                className="w-16 h-16 object-contain rounded bg-white/10 p-1"
                 onError={(e) => {
                   (e.currentTarget as HTMLElement).style.display = 'none';
                 }}
               />
-              <div>
+              <div className="flex flex-col mr-10">
                 <span className="font-display font-bold text-2xl tracking-wider text-white">
                   ADYANTA
                 </span>

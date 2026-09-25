@@ -137,12 +137,12 @@ export const Header: React.FC = () => {
             <img
               src={COMPANY_INFO.logoUrl}
               alt="ADYANTA Logo"
-              className="w-10 h-10 object-contain rounded transition-transform group-hover:scale-105"
+              className="w-16 h-16 object-contain rounded transition-transform group-hover:scale-105"
               onError={(e) => {
                 (e.currentTarget as HTMLElement).style.display = 'none';
               }}
             />
-            <div className="flex flex-col">
+            <div className="flex flex-col mr-10">
               <span className="font-display font-bold text-xl sm:text-2xl tracking-wider text-foreground dark:text-white leading-none">
                 ADYANTA
               </span>
