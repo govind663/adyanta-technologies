@@ -1,6 +1,6 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronRight, Home, Sparkles } from 'lucide-react';
+import React from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight, Home, Sparkles } from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;
@@ -20,71 +20,152 @@ export const BreadcrumbHero: React.FC<BreadcrumbHeroProps> = ({
   subtitle,
   badge,
   breadcrumbs,
-  bgImage = 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1920&auto=format&fit=crop',
+  bgImage = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1920&auto=format&fit=crop",
 }) => {
+  const siteUrl = "https://adyanta.shivshaktiequipments.com";
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: `${siteUrl}/`,
+      },
+      ...breadcrumbs.map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 2,
+        name: crumb.label,
+        ...(crumb.path
+          ? {
+              item: crumb.path.startsWith("http")
+                ? crumb.path
+                : `${siteUrl}${crumb.path.startsWith("/") ? crumb.path : `/${crumb.path}`}`,
+            }
+          : {}),
+      })),
+    ],
+  };
+
   return (
-    <section className="relative w-full overflow-hidden bg-[#071A3D] text-white py-16 md:py-24 border-b border-amber-500/20">
-      {/* Background image with high contrast dark Navy overlay */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20 scale-105 transition-transform duration-1000"
-        style={{ backgroundImage: `url(${bgImage})` }}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbSchema),
+        }}
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#071A3D] via-[#071A3D]/95 to-[#0B2A5B]/90" />
-      <div className="absolute inset-0 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 space-y-4">
-        {/* Breadcrumb Trail */}
-        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-slate-300 font-medium">
-          <Link
-            to="/"
-            className="flex items-center gap-1 hover:text-amber-400 transition-colors"
+      <section
+        className="relative w-full overflow-hidden border-b border-amber-500/20 bg-[#071A3D] py-16 text-white md:py-24"
+        aria-labelledby="breadcrumb-hero-title"
+      >
+        {/* Decorative Background */}
+        <div
+          className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat opacity-20 transition-transform duration-1000"
+          style={{ backgroundImage: `url(${bgImage})` }}
+          aria-hidden="true"
+        />
+
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[#071A3D] via-[#071A3D]/95 to-[#0B2A5B]/90"
+          aria-hidden="true"
+        />
+
+        <div
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] opacity-10 [background-size:24px_24px]"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 mx-auto max-w-7xl space-y-4 px-4 sm:px-6">
+          {/* Breadcrumb Trail */}
+          <nav
+            aria-label="Breadcrumb"
+            className="text-xs font-medium text-slate-300"
           >
-            <Home className="w-3.5 h-3.5 text-amber-500" />
-            <span>Home</span>
-          </Link>
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li className="flex items-center">
+                <Link
+                  to="/"
+                  aria-label="ADYANTA Technologies home page"
+                  className="flex items-center gap-1 hover:text-amber-400 transition-colors"
+                >
+                  <Home
+                    className="h-3.5 w-3.5 text-amber-500"
+                    aria-hidden="true"
+                  />
+                  <span>Home</span>
+                </Link>
+              </li>
 
-          {breadcrumbs.map((crumb, idx) => {
-            const isLast = idx === breadcrumbs.length - 1;
-            return (
-              <React.Fragment key={idx}>
-                <ChevronRight className="w-3 h-3 text-slate-500 shrink-0" />
-                {crumb.path && !isLast ? (
-                  <Link
-                    to={crumb.path}
-                    className="hover:text-amber-400 transition-colors"
-                  >
-                    {crumb.label}
-                  </Link>
-                ) : (
-                  <span className="text-amber-400 font-semibold truncate max-w-[280px] sm:max-w-none">
-                    {crumb.label}
-                  </span>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </nav>
+              {breadcrumbs.map((crumb, idx) => {
+                const isLast = idx === breadcrumbs.length - 1;
 
-        {/* Optional Badge */}
-        {badge && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{badge}</span>
-          </div>
-        )}
+                return (
+                  <React.Fragment key={`${crumb.label}-${idx}`}>
+                    <li
+                      className="flex items-center"
+                      aria-hidden="true"
+                    >
+                      <ChevronRight className="h-3 w-3 shrink-0 text-slate-500" />
+                    </li>
 
-        {/* Title & Subtitle */}
-        <div className="space-y-3 max-w-4xl">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display tracking-tight text-white leading-tight">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="text-sm sm:text-base md:text-lg text-slate-300 leading-relaxed font-body">
-              {subtitle}
-            </p>
+                    <li className="min-w-0">
+                      {crumb.path && !isLast ? (
+                        <Link
+                          to={crumb.path}
+                          className="hover:text-amber-400 transition-colors"
+                        >
+                          {crumb.label}
+                        </Link>
+                      ) : (
+                        <span
+                          aria-current={isLast ? "page" : undefined}
+                          className="block max-w-[280px] truncate font-semibold text-amber-400 sm:max-w-none"
+                        >
+                          {crumb.label}
+                        </span>
+                      )}
+                    </li>
+                  </React.Fragment>
+                );
+              })}
+            </ol>
+          </nav>
+
+          {/* Optional Badge */}
+          {badge && (
+            <div
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300"
+              aria-label={badge}
+            >
+              <Sparkles
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
+              />
+              <span>{badge}</span>
+            </div>
           )}
+
+          {/* Title & Subtitle */}
+          <div className="max-w-4xl space-y-3">
+            <h1
+              id="breadcrumb-hero-title"
+              className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl"
+            >
+              {title}
+            </h1>
+
+            {subtitle && (
+              <p className="font-body text-sm leading-relaxed text-slate-300 sm:text-base md:text-lg">
+                {subtitle}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };

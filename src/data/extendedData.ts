@@ -1,1135 +1,3074 @@
-import { ServiceItem, IndustryItem } from '@/types/adyanta';
+import { ServiceItem, IndustryItem } from "@/types/adyanta";
+
+/* -------------------------------------------------------------------------- */
+/* SERVICES                                                                   */
+/* -------------------------------------------------------------------------- */
 
 export const ALL_22_SERVICES: ServiceItem[] = [
   {
-    id: 'srv-1',
-    slug: 'custom-software-development',
-    title: 'Custom Software Development',
-    category: 'Engineering & Software',
-    shortDesc: 'Bespoke, secure, and scalable enterprise software platforms tailored to your exact operational workflows.',
-    overview: 'ADYANTA Technologies delivers end-to-end custom software engineering designed from ground-up for enterprise resilience, data sovereignty, and unconstrained scalability.',
-    businessProblems: ['Rigid commercial off-the-shelf software limiting unique workflows', 'High recurring licensing fees with zero intellectual property ownership', 'Siloed data across legacy databases preventing unified reporting'],
-    solution: 'We architect bespoke software systems with modular clean architectures, microservices or modular monoliths, strict API contracts, and high-performance databases.',
-    features: ['Custom Enterprise Architectures', 'Domain-Driven Design (DDD)', 'Role-Based Access Control & Auditing', 'Automated CI/CD Deployment', 'Source Code Ownership'],
-    benefits: ['100% IP ownership and custom fit', 'Zero per-seat licensing bloat', 'Rapid adaptation to regulatory or market shifts'],
-    technologies: ['PHP 8.3 / Laravel 13', 'React / TypeScript', 'PostgreSQL / MySQL', 'Docker', 'Redis'],
+    id: "srv-1",
+    slug: "custom-software-development",
+    title: "Custom Software Development",
+    category: "Engineering & Software",
+    shortDesc:
+      "Custom, secure, scalable software applications designed around your business workflows, operational requirements, integrations, and long-term growth.",
+    overview:
+      "ADYANTA Technologies provides end-to-end custom software development for businesses, enterprises, institutions, and public-sector organizations. We design web-based business applications, internal platforms, workflow systems, enterprise portals, SaaS products, and specialized digital solutions around the client's actual operational processes.",
+    businessProblems: [
+      "Off-the-shelf software that does not match unique business workflows",
+      "Disconnected departments, spreadsheets, legacy applications, and duplicated data",
+      "Recurring software licensing costs without sufficient control over customization",
+    ],
+    solution:
+      "We architect tailored software platforms using modular architectures, clearly defined APIs, secure authentication, role-based permissions, optimized relational databases, background processing, integrations, testing, and deployment practices aligned with the project scope.",
+    features: [
+      "Custom Enterprise Application Architecture",
+      "Modular Monolith or Service-Oriented Architecture",
+      "Role-Based Access Control & Audit Logging",
+      "REST API Development & Integrations",
+      "Automated Testing & CI/CD Workflows",
+    ],
+    benefits: [
+      "Software aligned with your actual business processes",
+      "Greater control over features, integrations, and future enhancements",
+      "Centralized operational data and improved workflow visibility",
+    ],
+    technologies: [
+      "PHP / Laravel",
+      "React / TypeScript",
+      "PostgreSQL / MySQL",
+      "Docker",
+      "Redis",
+    ],
     process: [
-      { step: '01', title: 'Domain Discovery', desc: 'In-depth workflow mapping, stakeholder interviews, and technical constraint modeling.' },
-      { step: '02', title: 'System Architecture', desc: 'Data modeling, API schema definitions, security posture, and wireframe blueprints.' },
-      { step: '03', title: 'Agile Engineering', desc: 'Sprint-based development, automated testing, and bi-weekly milestone demonstrations.' },
-      { step: '04', title: 'Hardening & Deployment', desc: 'Penetration testing, load verification, zero-downtime deployment, and knowledge transfer.' },
+      {
+        step: "01",
+        title: "Business & Domain Discovery",
+        desc: "Map business workflows, stakeholder requirements, operational bottlenecks, user roles, data sources, and technical constraints.",
+      },
+      {
+        step: "02",
+        title: "System Architecture",
+        desc: "Define database models, application boundaries, API contracts, security controls, user journeys, and deployment architecture.",
+      },
+      {
+        step: "03",
+        title: "Agile Engineering",
+        desc: "Build the application in structured milestones with testing, code reviews, API integration, and regular feature validation.",
+      },
+      {
+        step: "04",
+        title: "Security, QA & Deployment",
+        desc: "Complete functional testing, security checks, performance verification, deployment configuration, documentation, and knowledge transfer.",
+      },
     ],
-    useCases: ['Core municipal service portals', 'Custom logistics dispatch software', 'Proprietary B2B trading platforms'],
-    deliverables: ['Full verified source code', 'Comprehensive architecture documentation', 'Deployment automated scripts', 'Operational training guides'],
+    useCases: [
+      "Custom enterprise business applications",
+      "Municipal and e-governance service portals",
+      "Industrial B2B platforms and workflow systems",
+    ],
+    deliverables: [
+      "Production-ready application source code",
+      "Database schema and migration assets",
+      "Technical architecture documentation",
+      "Deployment and operational documentation",
+    ],
     faqs: [
-      { question: 'Do we own the full source code and intellectual property?', answer: 'Yes, 100% of the developed code, database schemas, and IP belong to your organization upon project completion.' },
-      { question: 'How do you ensure security during software development?', answer: 'We adhere to OWASP Top 10 guidelines, conduct static code analysis, enforce parameterized queries, and implement granular role-based authorization.' },
+      {
+        question:
+          "Can ADYANTA build software specifically around our existing business workflow?",
+        answer:
+          "Yes. The application can be designed around your actual departments, approval stages, data structures, user roles, integrations, reports, and operational processes instead of forcing the organization into a fixed software template.",
+      },
+      {
+        question:
+          "Can custom software integrate with our existing ERP, CRM, APIs, or databases?",
+        answer:
+          "Yes. Depending on the available interfaces and security requirements, we can integrate custom applications with approved APIs, databases, payment systems, communication providers, ERP platforms, CRM systems, and internal business tools.",
+      },
     ],
-    relatedServices: ['laravel-development', 'react-development', 'cloud-devops-infrastructure'],
-    relatedIndustries: ['government-municipal', 'manufacturing-engineering', 'real-estate-infrastructure'],
+    relatedServices: [
+      "laravel-development",
+      "react-development",
+      "cloud-devops-infrastructure",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "manufacturing-engineering",
+      "real-estate-infrastructure",
+    ],
   },
+
   {
-    id: 'srv-2',
-    slug: 'laravel-development',
-    title: 'Laravel 13 & PHP Development',
-    category: 'Backend Engineering',
-    shortDesc: 'Robust, elegant, and secure backends built with Laravel 13, Eloquent ORM, queued jobs, and high-volume caching.',
-    overview: 'Our flagship engineering competency. We build high-throughput municipal and industrial platforms on PHP 8.3 and Laravel 13 that reliably serve millions of transactions.',
-    businessProblems: ['Unmaintainable spaghetti codebases built by non-standard developers', 'Slow database query performance under peak traffic', 'Fragile third-party API integrations that crash under load'],
-    solution: 'Engineered with clean architectural patterns (Repository, Service Layer, Form Requests, Queues, Jobs, Events) ensuring rock-solid stability and straightforward future maintenance.',
-    features: ['Laravel 13 Modern Syntax', 'Database Read/Write Separation', 'Redis Queuing & Caching Layer', 'Automated Feature & Unit Testing', 'RESTful & GraphQL API Engines'],
-    benefits: ['Rapid development cycle without sacrificing architectural rigor', 'Extreme stability under high civic and commercial traffic', 'Extensive ecosystem with mature security tooling'],
-    technologies: ['Laravel 13', 'PHP 8.3', 'MySQL / MariaDB', 'Redis', 'Nginx', 'Docker'],
+    id: "srv-2",
+    slug: "laravel-development",
+    title: "Laravel & PHP Development",
+    category: "Backend Engineering",
+    shortDesc:
+      "Modern Laravel and PHP backend development for enterprise applications, APIs, portals, dashboards, workflow platforms, and data-driven systems.",
+    overview:
+      "ADYANTA Technologies develops secure and maintainable backend systems using Laravel and modern PHP. Our Laravel development approach focuses on clean application architecture, validation, authorization, database performance, APIs, queues, caching, integrations, testing, and long-term maintainability.",
+    businessProblems: [
+      "Difficult-to-maintain legacy PHP applications and tightly coupled code",
+      "Slow queries and inefficient database operations as application usage grows",
+      "Unreliable third-party integrations and background processes",
+    ],
+    solution:
+      "We use structured Laravel application patterns including service layers, Form Requests, policies, queues, jobs, events, API resources, database optimization, automated tests, and secure configuration practices.",
+    features: [
+      "Modern Laravel Application Architecture",
+      "Eloquent ORM & Database Optimization",
+      "Redis Queues, Jobs & Caching",
+      "REST API Development",
+      "Feature, Unit & Integration Testing",
+    ],
+    benefits: [
+      "Maintainable backend architecture for long-term development",
+      "Better application performance and operational visibility",
+      "Flexible foundations for APIs, admin panels, portals, and enterprise systems",
+    ],
+    technologies: [
+      "Laravel",
+      "Modern PHP",
+      "MySQL / MariaDB",
+      "Redis",
+      "Nginx",
+      "Docker",
+    ],
     process: [
-      { step: '01', title: 'Schema & Model Design', desc: 'Normalized database relations, indexing strategies, and transactional boundaries.' },
-      { step: '02', title: 'Service Layer Construction', desc: 'Encapsulating domain rules away from controllers for modular testability.' },
-      { step: '03', title: 'Queue & Cache Optimization', desc: 'Offloading intensive tasks like PDF generation and notifications to Redis background workers.' },
-      { step: '04', title: 'Security Audit & Profiling', desc: 'Zero N+1 query leaks, CSRF protection, and SQL injection immunization.' },
+      {
+        step: "01",
+        title: "Database & Domain Design",
+        desc: "Define entities, relationships, indexes, transactions, constraints, and data ownership before implementation.",
+      },
+      {
+        step: "02",
+        title: "Backend Architecture",
+        desc: "Separate routing, validation, authorization, domain rules, services, jobs, events, and infrastructure concerns.",
+      },
+      {
+        step: "03",
+        title: "API, Queue & Cache Engineering",
+        desc: "Build reliable APIs and move intensive processing into background queues where appropriate while using caching strategically.",
+      },
+      {
+        step: "04",
+        title: "Security & Performance Review",
+        desc: "Review authorization, validation, database access, rate limiting, logging, query efficiency, and production configuration.",
+      },
     ],
-    useCases: ['Statutory marriage registration systems', 'Fire department NOC portals', 'Industrial equipment configuration engines'],
-    deliverables: ['Tested Laravel codebase', 'Migration scripts & seeders', 'Postman API collection', 'Deployment configuration'],
+    useCases: [
+      "Municipal registration and citizen service portals",
+      "Fire NOC and regulatory workflow applications",
+      "Industrial portals, ERP modules, and business APIs",
+    ],
+    deliverables: [
+      "Production Laravel application",
+      "Database migrations and seeders",
+      "API documentation and collections",
+      "Deployment configuration",
+    ],
     faqs: [
-      { question: 'Why choose Laravel over other backend frameworks?', answer: 'Laravel provides the ideal balance of development velocity, cryptographic security, queue management, and deep developer talent availability in India and globally.' },
+      {
+        question:
+          "Why is Laravel suitable for enterprise web applications?",
+        answer:
+          "Laravel provides a mature application ecosystem covering routing, validation, authentication, authorization, database access, queues, caching, scheduled tasks, notifications, testing, and API development, making it suitable for many custom business applications.",
+      },
+      {
+        question:
+          "Can ADYANTA modernize an existing Laravel or PHP application?",
+        answer:
+          "Yes. Existing applications can be assessed for architecture, security, performance, technical debt, dependency versions, database design, and deployment issues before a phased modernization plan is prepared.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'php-development', 'api-development'],
-    relatedIndustries: ['government-municipal', 'manufacturing-engineering', 'bfsi-finance'],
+    relatedServices: [
+      "custom-software-development",
+      "php-development",
+      "api-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "manufacturing-engineering",
+      "bfsi-finance",
+    ],
   },
+
   {
-    id: 'srv-3',
-    slug: 'php-development',
-    title: 'Modern PHP Engineering',
-    category: 'Backend Engineering',
-    shortDesc: 'High-performance PHP 8.3 solutions with strict typing, OPcache acceleration, and clean object-oriented architecture.',
-    overview: 'Modern PHP is lightning fast, strictly typed, and powers enterprise systems globally. We develop custom PHP microservices, CLI automation daemons, and data synchronization workers.',
-    businessProblems: ['Outdated legacy PHP 5/7 applications creating security liabilities', 'Memory leaks in batch processing jobs', 'Unstructured code without test coverage'],
-    solution: 'Refactored or greenfield PHP 8.3 implementations utilizing modern JIT compilation, strict scalar typing, attribute routing, and PSR standards.',
-    features: ['Strict Type Enforcement', 'OPcache & JIT Optimization', 'PSR-12 Standard Compliance', 'CLI Automation Daemons', 'Database Abstraction Layers'],
-    benefits: ['Sub-millisecond execution times on Linux servers', 'Broad server compatibility across government data centers', 'Lower operational hosting expenditure'],
-    technologies: ['PHP 8.3', 'Composer', 'PHPStan Level 8', 'Pest PHP / PHPUnit', 'MariaDB'],
+    id: "srv-3",
+    slug: "php-development",
+    title: "Modern PHP Development",
+    category: "Backend Engineering",
+    shortDesc:
+      "Modern PHP application development, modernization, API engineering, automation workers, and performance-focused backend solutions.",
+    overview:
+      "ADYANTA Technologies develops and modernizes PHP applications using current engineering practices, strict typing where appropriate, reusable services, testing, secure database access, performance profiling, and standards-based development.",
+    businessProblems: [
+      "Legacy PHP applications running on unsupported versions or frameworks",
+      "Unstructured backend code with limited automated test coverage",
+      "Slow batch jobs, repeated database work, and difficult maintenance",
+    ],
+    solution:
+      "We build or modernize PHP systems using object-oriented architecture, dependency management, reusable components, database optimization, testing, background workers, secure coding practices, and deployment automation.",
+    features: [
+      "Modern Object-Oriented PHP",
+      "Strict Typing & Static Analysis",
+      "PSR-Oriented Development",
+      "CLI & Background Automation",
+      "Database and Application Performance Optimization",
+    ],
+    benefits: [
+      "Improved code maintainability and developer productivity",
+      "More predictable backend performance",
+      "A stronger foundation for APIs, integrations, and future modernization",
+    ],
+    technologies: [
+      "Modern PHP",
+      "Composer",
+      "PHPStan",
+      "PHPUnit / Pest",
+      "MySQL / MariaDB",
+    ],
     process: [
-      { step: '01', title: 'Static Analysis', desc: 'Analyzing existing code or specifications to enforce strict typing.' },
-      { step: '02', title: 'Architecture Framing', desc: 'Decoupling business logic into modular components.' },
-      { step: '03', title: 'High-Performance Coding', desc: 'Writing memory-efficient algorithms and batch streams.' },
-      { step: '04', title: 'Performance Benchmarking', desc: 'Profiling with Xdebug and Blackfire to eliminate latency.' },
+      {
+        step: "01",
+        title: "Application Assessment",
+        desc: "Review existing code, dependencies, architecture, database access, runtime constraints, and business-critical workflows.",
+      },
+      {
+        step: "02",
+        title: "Architecture Modernization",
+        desc: "Separate business logic, persistence, integrations, controllers, commands, and reusable components.",
+      },
+      {
+        step: "03",
+        title: "Secure PHP Engineering",
+        desc: "Implement validation, authorization, safe database access, error handling, logging, testing, and maintainable coding patterns.",
+      },
+      {
+        step: "04",
+        title: "Performance Verification",
+        desc: "Profile expensive operations, optimize SQL and memory usage, and validate backend performance against expected workloads.",
+      },
     ],
-    useCases: ['Government data migration pipelines', 'High-speed payment webhook receivers', 'Municipal licensing batch generators'],
-    deliverables: ['Production-ready PHP codebase', 'Unit test suites', 'Server provisioning manifests'],
+    useCases: [
+      "Legacy PHP application modernization",
+      "Government and enterprise data processing",
+      "API services, automation workers, and integrations",
+    ],
+    deliverables: [
+      "Production-ready PHP codebase",
+      "Automated test suite",
+      "Migration and deployment assets",
+      "Technical modernization documentation",
+    ],
     faqs: [
-      { question: 'Can you migrate legacy PHP 5.6 systems to PHP 8.3?', answer: 'Yes. We specialize in zero-downtime refactoring and stepwise migration of legacy PHP systems to modern, secure PHP versions.' },
+      {
+        question:
+          "Can ADYANTA migrate an old PHP application to a modern PHP environment?",
+        answer:
+          "Yes. We can assess the legacy application and plan dependency upgrades, code refactoring, database compatibility work, security remediation, testing, and staged deployment according to the application's complexity.",
+      },
     ],
-    relatedServices: ['laravel-development', 'legacy-modernization', 'api-development'],
-    relatedIndustries: ['government-municipal', 'retail-ecommerce', 'education-elearning'],
+    relatedServices: [
+      "laravel-development",
+      "legacy-modernization",
+      "api-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "retail-ecommerce",
+      "education-elearning",
+    ],
   },
+
   {
-    id: 'srv-4',
-    slug: 'react-development',
-    title: 'React & TypeScript Development',
-    category: 'Frontend Engineering',
-    shortDesc: 'Fluid, type-safe, and lightning-fast web user interfaces crafted with React, TypeScript, and modern component systems.',
-    overview: 'We build reactive, accessible, and responsive user experiences for municipal citizens, corporate executives, and industrial operators using modern React with TypeScript.',
-    businessProblems: ['Sluggish client interfaces that frustrate citizens and customers', 'Runtime JavaScript crashes caused by untyped state mutations', 'Inconsistent UI styling across multi-team deliverables'],
-    solution: 'Component-driven frontends built with TypeScript, atomic design principles, accessible ARIA attributes, and state management optimized for zero re-render waste.',
-    features: ['100% Strict TypeScript', 'Atomic Component Architecture', 'Responsive Mobile-First Layouts', 'WCAG 2.1 AA Accessibility', 'Optimized Bundle Code-Splitting'],
-    benefits: ['Zero silent JavaScript runtime crashes', 'Blazing-fast page transitions and interactive controls', 'Accessible to all citizens on mobile and desktop'],
-    technologies: ['React 18', 'TypeScript', 'Tailwind CSS', 'Vite', 'Lucide Icons', 'Zustand / Context'],
+    id: "srv-4",
+    slug: "react-development",
+    title: "React & TypeScript Development",
+    category: "Frontend Engineering",
+    shortDesc:
+      "Responsive, accessible, type-safe React and TypeScript interfaces for corporate websites, enterprise portals, dashboards, SaaS applications, and business systems.",
+    overview:
+      "ADYANTA Technologies builds modern React and TypeScript frontends for citizen services, enterprise dashboards, B2B applications, internal portals, SaaS platforms, and corporate websites. The focus is on reusable components, accessibility, responsive layouts, maintainable state management, and efficient rendering.",
+    businessProblems: [
+      "Slow or inconsistent user interfaces across devices",
+      "Runtime JavaScript issues caused by weak type safety and unstructured frontend code",
+      "Repeated UI patterns without a consistent component system",
+    ],
+    solution:
+      "We create component-driven React applications using TypeScript, reusable design systems, responsive layouts, accessible interaction patterns, API-driven data flows, and performance-conscious frontend architecture.",
+    features: [
+      "Strict TypeScript Application Structure",
+      "Reusable Component Architecture",
+      "Responsive Mobile-First UI",
+      "Accessible Interaction Patterns",
+      "Code Splitting and Frontend Performance Optimization",
+    ],
+    benefits: [
+      "Consistent and maintainable user interfaces",
+      "Better developer feedback through static typing",
+      "Scalable frontend architecture for growing applications",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite",
+      "Lucide Icons",
+      "Context / Zustand",
+    ],
     process: [
-      { step: '01', title: 'Design Token Definition', desc: 'Establishing typography, color variables, spacing, and component hierarchies.' },
-      { step: '02', title: 'Component Library Assembly', desc: 'Crafting accessible UI atoms, molecules, and organisms.' },
-      { step: '03', title: 'State & API Integration', desc: 'Connecting backend REST endpoints with robust loading and error states.' },
-      { step: '04', title: 'Lighthouse & Bundle Audit', desc: 'Auditing for 95+ performance, accessibility, and SEO scores.' },
+      {
+        step: "01",
+        title: "UI & Interaction Architecture",
+        desc: "Define page hierarchy, reusable components, responsive behavior, form patterns, states, and interaction requirements.",
+      },
+      {
+        step: "02",
+        title: "Component System",
+        desc: "Build reusable UI primitives and page-level components with consistent spacing, typography, states, and accessibility.",
+      },
+      {
+        step: "03",
+        title: "API & State Integration",
+        desc: "Connect frontend components to backend APIs with validation, loading states, error handling, caching, and predictable state updates.",
+      },
+      {
+        step: "04",
+        title: "Performance & Accessibility QA",
+        desc: "Review bundle size, rendering behavior, responsiveness, semantic markup, keyboard access, and major user journeys.",
+      },
     ],
-    useCases: ['Citizen welfare application portals', 'B2B equipment visual configurators', 'Executive KPI analytics dashboards'],
-    deliverables: ['Modular React component library', 'Type definition files', 'Production optimized build bundles'],
+    useCases: [
+      "Citizen service and welfare portals",
+      "B2B product and technical catalogues",
+      "Executive dashboards and enterprise applications",
+    ],
+    deliverables: [
+      "Reusable React component system",
+      "TypeScript source and interfaces",
+      "Production-optimized frontend build",
+      "Frontend architecture documentation",
+    ],
     faqs: [
-      { question: 'Why is TypeScript critical for enterprise React applications?', answer: 'TypeScript catches interface discrepancies at compile-time, preventing breaking bugs during live citizen or client interactions.' },
+      {
+        question:
+          "Why use TypeScript for large React applications?",
+        answer:
+          "TypeScript can identify many interface, state, and data contract issues during development and can improve maintainability as the application grows across multiple modules and developers.",
+      },
     ],
-    relatedServices: ['web-development', 'custom-software-development', 'ui-ux-design'],
-    relatedIndustries: ['government-municipal', 'real-estate-infrastructure', 'healthcare-hospitals'],
+    relatedServices: [
+      "web-development",
+      "custom-software-development",
+      "ui-ux-design",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "real-estate-infrastructure",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-5',
-    slug: 'web-development',
-    title: 'Enterprise Web Applications',
-    category: 'Full-Stack Development',
-    shortDesc: 'Bespoke corporate websites, high-authority portals, and digital hubs that convey prestige and drive measurable inbound business.',
-    overview: 'From architectural showcases to complex transactional portals, ADYANTA engineers corporate web platforms that blend visual luxury with uncompromising technical precision.',
-    businessProblems: ['Generic WordPress templates that degrade enterprise credibility', 'Slow load speeds driving away high-ticket industrial buyers', 'Inability to scale when marketing campaigns generate surge traffic'],
-    solution: 'Custom-coded corporate platforms combining server-rendered or statically optimized pages, deep semantic SEO schema, and robust administrative control.',
-    features: ['Luxury Corporate Design Language', 'Deep Semantic SEO & Schema Markup', 'Fast Global Asset Delivery', 'CMS Content Autonomy', 'Integrated Lead Funnels'],
-    benefits: ['Command premium market positioning and investor trust', 'Rank high on Google for high-intent search queries', 'Seamless administrative content updates'],
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Node.js / Laravel', 'Cloudflare CDN'],
+    id: "srv-5",
+    slug: "web-development",
+    title: "Enterprise Web Development",
+    category: "Full-Stack Development",
+    shortDesc:
+      "Custom corporate websites, business portals, enterprise web applications, CMS platforms, and SEO-focused digital experiences.",
+    overview:
+      "ADYANTA Technologies develops high-performance websites and web applications for businesses, institutions, manufacturers, real-estate companies, public-sector organizations, and professional service firms. Projects combine structured information architecture, responsive design, backend functionality, content management, technical SEO, and lead-generation workflows.",
+    businessProblems: [
+      "Generic templates that do not reflect the organization's products or expertise",
+      "Poor website performance and mobile usability",
+      "Websites that provide information but lack structured enquiry and conversion workflows",
+    ],
+    solution:
+      "We build custom websites and web applications with semantic page structures, responsive UI, CMS integration, secure forms, optimized media delivery, structured data support, analytics readiness, and measurable enquiry pathways.",
+    features: [
+      "Custom Corporate Website Architecture",
+      "Technical SEO & Structured Data Support",
+      "Responsive and Accessible UI",
+      "CMS and Content Management",
+      "Lead Forms, WhatsApp & CRM Integrations",
+    ],
+    benefits: [
+      "Clearer presentation of products and services",
+      "Better user experience across mobile and desktop",
+      "A stronger technical foundation for organic search visibility",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite",
+      "Laravel / Node.js",
+      "CDN Infrastructure",
+    ],
     process: [
-      { step: '01', title: 'Information Architecture', desc: 'Structuring navigation, user journeys, and conversion paths.' },
-      { step: '02', title: 'Visual System Design', desc: 'Crafting bespoke typography, luxury colors, and interactive layouts.' },
-      { step: '03', title: 'Full-Stack Assembly', desc: 'Writing clean semantic HTML, modular components, and backend endpoints.' },
-      { step: '04', title: 'SEO & Performance Tuning', desc: 'Validating OpenGraph, JSON-LD schemas, sitemaps, and Core Web Vitals.' },
+      {
+        step: "01",
+        title: "Information Architecture",
+        desc: "Structure navigation, pages, service hierarchies, internal linking, and enquiry journeys around user search intent.",
+      },
+      {
+        step: "02",
+        title: "Design System",
+        desc: "Create a consistent visual system covering typography, spacing, cards, forms, CTAs, responsive behavior, and content hierarchy.",
+      },
+      {
+        step: "03",
+        title: "Full-Stack Development",
+        desc: "Implement frontend interfaces, backend functionality, CMS controls, forms, APIs, integrations, and required business workflows.",
+      },
+      {
+        step: "04",
+        title: "SEO & Performance QA",
+        desc: "Review metadata, canonical URLs, structured data, indexability, image optimization, Core Web Vitals, forms, analytics, and deployment readiness.",
+      },
     ],
-    useCases: ['Panvel Municipal Corporation main portal', 'Shiv Shakkti Process Equipment industrial platform', 'Bhairaav Group developer website'],
-    deliverables: ['Production deployment', 'Comprehensive CMS training', 'SEO schema documentation', 'Source repository'],
+    useCases: [
+      "Corporate and technology company websites",
+      "Industrial B2B product platforms",
+      "Government and municipal information portals",
+    ],
+    deliverables: [
+      "Production-ready website or web application",
+      "CMS and content management setup",
+      "SEO and technical documentation",
+      "Deployment-ready source repository",
+    ],
     faqs: [
-      { question: 'How do you balance luxury aesthetics with high-speed performance?', answer: 'We use modern CSS utility frameworks, WebP images, lazy-loading, and decoupled rendering so visual richness never compromises load time.' },
+      {
+        question:
+          "Can ADYANTA build an SEO-friendly website from scratch?",
+        answer:
+          "Yes. SEO considerations can be built into the information architecture, page hierarchy, semantic markup, internal links, metadata, structured data, performance, indexability, and content organization from the beginning.",
+      },
     ],
-    relatedServices: ['react-development', 'technical-seo', 'ui-ux-design'],
-    relatedIndustries: ['real-estate-infrastructure', 'manufacturing-engineering', 'government-municipal'],
+    relatedServices: [
+      "react-development",
+      "technical-seo",
+      "ui-ux-design",
+    ],
+    relatedIndustries: [
+      "real-estate-infrastructure",
+      "manufacturing-engineering",
+      "government-municipal",
+    ],
   },
+
   {
-    id: 'srv-6',
-    slug: 'mobile-app-development',
-    title: 'Mobile App Development (Android & iOS)',
-    category: 'Mobile Engineering',
-    shortDesc: 'Native and cross-platform mobile apps for citizen services, field operations, driver logistics, and enterprise mobility.',
-    overview: 'ADYANTA builds resilient mobile applications that work offline, sync deterministically with enterprise backends, and deliver smooth 60fps performance on Android and iOS.',
-    businessProblems: ['Apps that freeze or crash on entry-level Android devices used by citizens', 'Loss of field data when connectivity drops on remote industrial sites', 'Expensive dual-codebase maintenance for Android and iOS'],
-    solution: 'Cross-platform React Native and Flutter engineering with local SQLite caching, background push notifications, and cryptographic biometric authentication.',
-    features: ['Offline-First Local Sync', 'Native Hardware Integration (GPS, Camera, Biometrics)', 'Bi-directional Real-time Sync', 'Push Notifications Engine', 'App Store & Play Store Compliance'],
-    benefits: ['Single codebase serving both Android and iOS efficiently', 'Reliable field operation in low-network rural or industrial zones', 'High app store review ratings and user satisfaction'],
-    technologies: ['React Native', 'TypeScript', 'Expo', 'SQLite', 'Tailwind Native', 'Firebase Cloud Messaging'],
+    id: "srv-6",
+    slug: "mobile-app-development",
+    title: "Mobile App Development (Android & iOS)",
+    category: "Mobile Engineering",
+    shortDesc:
+      "Business and enterprise mobile applications for Android and iOS, including field operations, logistics, citizen services, and offline-capable workflows.",
+    overview:
+      "ADYANTA Technologies develops mobile applications for businesses, field teams, logistics operators, service organizations, institutions, and citizen-facing use cases. Applications can connect to enterprise APIs, support local data storage, background synchronization, push notifications, and device capabilities such as GPS and camera access.",
+    businessProblems: [
+      "Mobile applications that perform poorly on lower-end devices",
+      "Loss of field data when network connectivity becomes unavailable",
+      "Separate maintenance requirements across multiple mobile codebases",
+    ],
+    solution:
+      "We design mobile experiences around the actual field workflow, using API-connected mobile applications, local persistence where required, synchronization logic, offline states, secure authentication, and device integrations.",
+    features: [
+      "Offline-Capable Application Workflows",
+      "GPS, Camera & Device Integration",
+      "API-Based Data Synchronization",
+      "Push Notifications",
+      "Android & iOS Deployment Support",
+    ],
+    benefits: [
+      "Better field productivity and data capture",
+      "More reliable workflows in variable connectivity",
+      "Centralized synchronization with existing enterprise systems",
+    ],
+    technologies: [
+      "React Native",
+      "TypeScript",
+      "Expo",
+      "SQLite",
+      "Firebase Cloud Messaging",
+      "REST APIs",
+    ],
     process: [
-      { step: '01', title: 'Mobile UX Journey', desc: 'Touch-optimized navigation, thumb-zone ergonomics, and offline flows.' },
-      { step: '02', title: 'Local DB & State Setup', desc: 'Designing offline conflict resolution algorithms and local caching.' },
-      { step: '03', title: 'Native Bridge Implementation', desc: 'Wiring GPS location, camera document capture, and push alerts.' },
-      { step: '04', title: 'Device Matrix QA', desc: 'Rigorous testing across screen resolutions, Android versions, and battery profiles.' },
+      {
+        step: "01",
+        title: "Mobile Workflow Mapping",
+        desc: "Define mobile tasks, user roles, offline states, device capabilities, notifications, and API requirements.",
+      },
+      {
+        step: "02",
+        title: "Local Data & Sync Design",
+        desc: "Define local storage, synchronization strategy, validation rules, conflict handling, and data recovery behavior.",
+      },
+      {
+        step: "03",
+        title: "Native Feature Integration",
+        desc: "Integrate camera capture, GPS, push notifications, secure storage, and other device capabilities required by the application.",
+      },
+      {
+        step: "04",
+        title: "Device QA & Release",
+        desc: "Test supported devices, screen sizes, connection states, permissions, app flows, and store-release requirements.",
+      },
     ],
-    useCases: ['Citizen grievance reporting apps', 'Shop-floor inspection checklists', 'Logistics delivery dispatch and proof-of-delivery'],
-    deliverables: ['Signed APK / IPA binaries', 'App store listing assets', 'Backend API connectors', 'Source code'],
+    useCases: [
+      "Field inspection and survey applications",
+      "Logistics driver dispatch and proof-of-delivery apps",
+      "Citizen reporting and service applications",
+    ],
+    deliverables: [
+      "Android and/or iOS application build",
+      "Backend API integration",
+      "Source code and environment documentation",
+      "Release and deployment support",
+    ],
     faqs: [
-      { question: 'Do your mobile apps function without an internet connection?', answer: 'Yes. Our offline-first architecture records user entries locally and automatically synchronizes when connectivity is restored.' },
+      {
+        question:
+          "Can a business mobile application continue working when internet connectivity is unavailable?",
+        answer:
+          "Yes. For suitable workflows, offline-capable architecture can store selected data locally and synchronize approved changes with the backend after connectivity is restored.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'react-development', 'api-development'],
-    relatedIndustries: ['government-municipal', 'logistics-supply-chain', 'healthcare-hospitals'],
+    relatedServices: [
+      "custom-software-development",
+      "react-development",
+      "api-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "logistics-supply-chain",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-7',
-    slug: 'erp-development',
-    title: 'Enterprise ERP Systems',
-    category: 'Enterprise Solutions',
-    shortDesc: 'Custom enterprise resource planning systems unifying inventory, procurement, production, accounting, and departmental workflows.',
-    overview: 'Tailored ERP platforms engineered to mirror your exact manufacturing, distribution, or municipal operational hierarchies without forced off-the-shelf compromises.',
-    businessProblems: ['Off-the-shelf ERPs requiring costly custom consultants and painful updates', 'Fragmented spreadsheets across sales, store, and accounts departments', 'Lack of real-time material inventory visibility causing plant stoppages'],
-    solution: 'Modular, role-gated ERP systems that connect bill-of-materials (BOM), purchase orders, vendor invoices, dispatch notes, and statutory GST reports.',
-    features: ['Automated Bill of Materials (BOM)', 'Multi-Warehouse Inventory Tracking', 'Purchase & Vendor Ledger Automation', 'Role-Based Departmental Approvals', 'Statutory GST & Tax Compliance'],
-    benefits: ['Zero recurring per-user licensing fees', 'Exact alignment with company SOPs and approval hierarchies', 'Instant executive oversight into plant margins and stock levels'],
-    technologies: ['Laravel Core', 'React Frontend', 'PostgreSQL', 'Redis Queue', 'PDF Report Generator'],
+    id: "srv-7",
+    slug: "erp-development",
+    title: "Custom ERP Software Development",
+    category: "Enterprise Solutions",
+    shortDesc:
+      "Custom ERP systems for inventory, procurement, production, sales, finance, approvals, reporting, and integrated business operations.",
+    overview:
+      "ADYANTA Technologies develops ERP systems tailored to manufacturing, distribution, service, and enterprise workflows. Instead of forcing a business into a rigid standard process, the platform can be structured around departments, approval hierarchies, inventory rules, reporting needs, procurement, production, finance, and integrations.",
+    businessProblems: [
+      "Multiple spreadsheets and disconnected departmental systems",
+      "Limited real-time visibility into inventory, purchasing, production, and operations",
+      "Standard ERP software that requires extensive customization to fit the business",
+    ],
+    solution:
+      "We build modular ERP platforms with role-based access, structured master data, approval workflows, transaction ledgers, reporting, document generation, notifications, and integrations with relevant business systems.",
+    features: [
+      "Inventory & Warehouse Management",
+      "Purchase & Vendor Management",
+      "Production and Workflow Modules",
+      "Role-Based Approvals",
+      "Business MIS & Reporting",
+    ],
+    benefits: [
+      "Centralized business data and operational visibility",
+      "Better consistency across departments",
+      "ERP workflows aligned with the organization's actual processes",
+    ],
+    technologies: [
+      "Laravel",
+      "React",
+      "PostgreSQL / MySQL",
+      "Redis",
+      "PDF Reporting",
+    ],
     process: [
-      { step: '01', title: 'Process Mapping', desc: 'Tracing material, document, and approval flows across all company desks.' },
-      { step: '02', title: 'Ledger & Schema Architecture', desc: 'Designing double-entry audit ledgers and atomic stock registers.' },
-      { step: '03', title: 'Module-by-Module Delivery', desc: 'Iterative rollout from Procurement and Stores to Production and Billing.' },
-      { step: '04', title: 'Data Migration & Staff Training', desc: 'Importing historical records and conducting role-based on-site workshops.' },
+      {
+        step: "01",
+        title: "Process & Department Mapping",
+        desc: "Map purchasing, stores, production, sales, finance, approvals, users, reports, and inter-department dependencies.",
+      },
+      {
+        step: "02",
+        title: "ERP Data Architecture",
+        desc: "Design master tables, transactional records, inventory movements, permissions, and audit structures.",
+      },
+      {
+        step: "03",
+        title: "Module-Based Development",
+        desc: "Deliver core modules in prioritized milestones with integrated reporting and approval workflows.",
+      },
+      {
+        step: "04",
+        title: "Migration, Training & Rollout",
+        desc: "Validate historical data, configure user roles, conduct training, and release the system in controlled stages.",
+      },
     ],
-    useCases: ['Chemical process plant ERP', 'Heavy equipment manufacturing inventory system', 'Municipal departmental asset tracking'],
-    deliverables: ['Custom ERP web portal', 'Role privilege configuration', 'Database backup daemon', 'User operation manual'],
+    useCases: [
+      "Manufacturing ERP and inventory management",
+      "Procurement and vendor management systems",
+      "Multi-department enterprise operations platforms",
+    ],
+    deliverables: [
+      "Custom ERP web application",
+      "Role and permission configuration",
+      "Data migration utilities",
+      "ERP user and administration documentation",
+    ],
     faqs: [
-      { question: 'How is a custom ADYANTA ERP different from SAP or Tally?', answer: 'Unlike rigid software, an ADYANTA ERP is built around your specific workflow, offers zero per-user recurring fees, and provides full source code ownership.' },
+      {
+        question:
+          "Can a custom ERP be designed around our company's existing SOPs?",
+        answer:
+          "Yes. The system can be designed around approved SOPs, approval matrices, inventory rules, departments, reports, documents, and operational requirements rather than forcing the organization to adopt unrelated workflows.",
+      },
     ],
-    relatedServices: ['crm-development', 'hrms-development', 'custom-software-development'],
-    relatedIndustries: ['manufacturing-engineering', 'logistics-supply-chain', 'energy-utilities'],
+    relatedServices: [
+      "crm-development",
+      "hrms-development",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "manufacturing-engineering",
+      "logistics-supply-chain",
+      "energy-utilities",
+    ],
   },
+
   {
-    id: 'srv-8',
-    slug: 'crm-development',
-    title: 'CRM Systems & Sales Automation',
-    category: 'Enterprise Solutions',
-    shortDesc: 'High-visibility sales pipelines, omnichannel lead capture, automated WhatsApp notifications, and customer lifetime value tracking.',
-    overview: 'We build custom CRM systems designed for B2B engineering firms, luxury real estate developers, and municipal service desks to track every opportunity from inception to close.',
-    businessProblems: ['High-value client inquiries getting lost in salesperson WhatsApp chats', 'Lack of lead source attribution across advertising channels', 'Zero automated follow-up reminders leading to cold deals'],
-    solution: 'Centralized CRM pipelines with multi-source ingestion (website forms, WhatsApp clicks, phone inquiries), automated lead assignment, and interaction histories.',
-    features: ['Multi-Stage Kanban Pipelines', 'Automated Lead Attribution & UTM Tracking', 'WhatsApp & Email Automation', 'Quotation & Proposal Generation', 'Sales Performance Analytics'],
-    benefits: ['Zero lost leads across marketing and referral channels', 'Shortened deal closing cycles with automated alerts', 'Full accountability for sales desk and account managers'],
-    technologies: ['React', 'Laravel', 'Tailwind CSS', 'WhatsApp Business API', 'PostgreSQL'],
+    id: "srv-8",
+    slug: "crm-development",
+    title: "CRM Software & Sales Automation",
+    category: "Enterprise Solutions",
+    shortDesc:
+      "Custom CRM platforms for lead management, sales pipelines, enquiry tracking, follow-ups, team workflows, quotations, and customer communication.",
+    overview:
+      "ADYANTA Technologies develops CRM applications for B2B companies, real-estate businesses, service organizations, manufacturers, and enterprise sales teams. The platform can centralize enquiries from websites, landing pages, referrals, communication channels, and other approved lead sources.",
+    businessProblems: [
+      "Customer enquiries scattered across email, spreadsheets, phone calls, and messaging apps",
+      "Limited visibility into lead ownership and follow-up status",
+      "Inconsistent sales processes and weak source attribution",
+    ],
+    solution:
+      "We build centralized CRM systems with lead pipelines, assignment rules, activity history, reminders, follow-up workflows, quotation management, source tracking, reporting, and approved communication integrations.",
+    features: [
+      "Lead & Opportunity Pipelines",
+      "Lead Source & Campaign Attribution",
+      "Follow-Up Reminders and Activity History",
+      "Quotation & Proposal Workflows",
+      "Sales Performance Dashboards",
+    ],
+    benefits: [
+      "Centralized visibility over leads and opportunities",
+      "More consistent follow-up processes",
+      "Better understanding of enquiry sources and sales activity",
+    ],
+    technologies: [
+      "React",
+      "Laravel",
+      "Tailwind CSS",
+      "WhatsApp Business APIs",
+      "PostgreSQL / MySQL",
+    ],
     process: [
-      { step: '01', title: 'Sales Funnel Definition', desc: 'Configuring deal stages, qualification criteria, and assignment rules.' },
-      { step: '02', title: 'Channel Ingestion Setup', desc: 'Connecting web forms, landing pages, and WhatsApp webhooks.' },
-      { step: '03', title: 'Follow-up Automation Engine', desc: 'Building SLA escalation alerts and pre-written response templates.' },
-      { step: '04', title: 'Executive Dashboarding', desc: 'Visualizing conversion rates, pipeline values, and team quotas.' },
+      {
+        step: "01",
+        title: "Sales Funnel Definition",
+        desc: "Define lead stages, qualification rules, teams, assignments, follow-up states, and conversion milestones.",
+      },
+      {
+        step: "02",
+        title: "Lead Source Integration",
+        desc: "Connect approved website forms, APIs, landing pages, imports, and communication sources into a central lead workflow.",
+      },
+      {
+        step: "03",
+        title: "Automation Setup",
+        desc: "Configure notifications, reminders, assignment rules, status transitions, task generation, and workflow escalations.",
+      },
+      {
+        step: "04",
+        title: "Reporting & Dashboarding",
+        desc: "Create dashboards for lead volume, pipeline stages, response activity, source attribution, and team performance.",
+      },
     ],
-    useCases: ['Luxury real estate site-visit CRM', 'Industrial machinery RFQ tracking', 'Municipal grievance escalation desk'],
-    deliverables: ['Live CRM application', 'CSV import/export utilities', 'API webhook connectors', 'Admin guide'],
+    useCases: [
+      "Industrial RFQ and sales enquiry management",
+      "Real-estate lead and site-visit management",
+      "Corporate service sales pipeline automation",
+    ],
+    deliverables: [
+      "Production CRM application",
+      "Lead import and export utilities",
+      "API and webhook connectors",
+      "CRM administration guide",
+    ],
     faqs: [
-      { question: 'Can the CRM integrate directly with WhatsApp for two-way client chat?', answer: 'Yes, we integrate with official WhatsApp Business APIs to trigger automated templates and route citizen or buyer replies to assigned team members.' },
+      {
+        question:
+          "Can ADYANTA integrate website enquiries and approved WhatsApp business workflows into a CRM?",
+        answer:
+          "Yes. Depending on the available APIs and account setup, website forms, approved WhatsApp Business integrations, and other lead sources can be connected to the CRM for centralized enquiry management.",
+      },
     ],
-    relatedServices: ['erp-development', 'workflow-automation', 'custom-software-development'],
-    relatedIndustries: ['real-estate-infrastructure', 'manufacturing-engineering', 'professional-services'],
+    relatedServices: [
+      "erp-development",
+      "workflow-automation",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "real-estate-infrastructure",
+      "manufacturing-engineering",
+      "professional-services",
+    ],
   },
+
   {
-    id: 'srv-9',
-    slug: 'hrms-development',
-    title: 'HRMS & Workforce Automation',
-    category: 'Enterprise Solutions',
-    shortDesc: 'Digital employee lifecycle platforms featuring biometric attendance integration, leave management, payroll, and compliance.',
-    overview: 'Streamline human resource operations with custom HRMS platforms engineered for manufacturing plants, corporate offices, and municipal contract workforces.',
-    businessProblems: ['Manual attendance registers prone to proxy entries and clerical calculation errors', 'Disorganized employee document storage creating labor law compliance risks', 'Time-consuming monthly payroll calculations with complex overtime rules'],
-    solution: 'Automated workforce portals integrating biometric hardware, configurable shift schedules, automated salary slip generation, and statutory PF/ESIC deductions.',
-    features: ['Biometric Device API Sync', 'Configurable Leave & Shift Management', 'Automated Payroll & Payslip Generation', 'Statutory PF, ESIC & PT Deduction Rules', 'Self-Service Employee Portal'],
-    benefits: ['100% accurate salary computation in minutes', 'Total transparency for employees regarding leave and benefits', 'Full compliance with Indian and regional labor regulations'],
-    technologies: ['Laravel', 'React', 'ZKTeco / Matrix Device SDKs', 'MySQL', 'PDF Engines'],
+    id: "srv-9",
+    slug: "hrms-development",
+    title: "HRMS & Workforce Management Software",
+    category: "Enterprise Solutions",
+    shortDesc:
+      "HRMS platforms for employee records, attendance, leave, payroll workflows, workforce operations, approvals, and employee self-service.",
+    overview:
+      "ADYANTA Technologies builds HRMS and workforce management platforms for corporate offices, manufacturing environments, service organizations, and distributed teams. Systems can manage employee records, attendance, leave, shift rules, payroll inputs, documents, approvals, notifications, and employee self-service.",
+    businessProblems: [
+      "Manual attendance and leave management",
+      "Time-consuming payroll preparation and employee document administration",
+      "Disconnected employee records across departments or branches",
+    ],
+    solution:
+      "We develop configurable HRMS applications with attendance integration, employee profiles, leave workflows, shift management, payroll inputs, document repositories, approval chains, notifications, and reporting.",
+    features: [
+      "Employee Lifecycle Management",
+      "Attendance & Shift Management",
+      "Leave & Approval Workflows",
+      "Payroll Input Management",
+      "Employee Self-Service Portal",
+    ],
+    benefits: [
+      "Centralized employee and workforce records",
+      "Reduced manual administrative work",
+      "Better visibility into attendance, leave, shifts, and HR processes",
+    ],
+    technologies: [
+      "Laravel",
+      "React",
+      "MySQL / PostgreSQL",
+      "Biometric Device APIs",
+      "PDF Generation",
+    ],
     process: [
-      { step: '01', title: 'Policy Configuration', desc: 'Encoding company leave rules, shift allowances, and deduction structures.' },
-      { step: '02', title: 'Hardware Integration', desc: 'Connecting on-premise biometric punch machines via API push daemons.' },
-      { step: '03', title: 'Payroll Formula Validation', desc: 'Verifying tax brackets, overtime multipliers, and automated rounding.' },
-      { step: '04', title: 'Employee Rollout', desc: 'Deploying self-service mobile-friendly portals for attendance and payslips.' },
+      {
+        step: "01",
+        title: "HR Policy Mapping",
+        desc: "Map employee structures, attendance rules, leave policies, shifts, approval chains, and payroll inputs.",
+      },
+      {
+        step: "02",
+        title: "Attendance & Employee Setup",
+        desc: "Configure employee records, departments, branches, shifts, attendance sources, and self-service permissions.",
+      },
+      {
+        step: "03",
+        title: "HR Workflow Development",
+        desc: "Build leave, attendance correction, approval, document, and payroll-related workflows.",
+      },
+      {
+        step: "04",
+        title: "Validation & Rollout",
+        desc: "Test attendance rules, permissions, reporting, employee access, integrations, and administrative processes before rollout.",
+      },
     ],
-    useCases: ['Plant worker biometric shift tracking', 'Corporate multi-branch leave management', 'Municipal contract sanitation worker registry'],
-    deliverables: ['HRMS portal', 'Hardware sync bridge', 'Payroll formula test report', 'Staff training session'],
+    useCases: [
+      "Manufacturing workforce attendance systems",
+      "Corporate HR and employee self-service portals",
+      "Multi-branch workforce management",
+    ],
+    deliverables: [
+      "HRMS application",
+      "Attendance and device integration layer",
+      "Role and permission configuration",
+      "HR administration documentation",
+    ],
     faqs: [
-      { question: 'Can the system calculate complex shift rotations and overtime for factory workers?', answer: 'Yes. Our attendance engine handles rotational night shifts, grace periods, half-days, and custom overtime multipliers with full audit logs.' },
+      {
+        question:
+          "Can HRMS software support custom attendance, shift, and overtime rules?",
+        answer:
+          "Yes. Attendance and shift logic can be designed around the organization's approved working patterns, grace rules, leave policies, overtime rules, and operational requirements.",
+      },
     ],
-    relatedServices: ['erp-development', 'workflow-automation', 'custom-software-development'],
-    relatedIndustries: ['manufacturing-engineering', 'healthcare-hospitals', 'logistics-supply-chain'],
+    relatedServices: [
+      "erp-development",
+      "workflow-automation",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "manufacturing-engineering",
+      "healthcare-hospitals",
+      "logistics-supply-chain",
+    ],
   },
+
   {
-    id: 'srv-10',
-    slug: 'saas-development',
-    title: 'SaaS Platform Engineering',
-    category: 'Product Engineering',
-    shortDesc: 'Multi-tenant cloud platforms built for high scalability, recurring subscription billing, and enterprise customer isolation.',
-    overview: 'We transform visionary domain concepts into market-ready Software-as-a-Service platforms engineered with multi-tenant data safety, subscription gateways, and API-first architectures.',
-    businessProblems: ['Architectural failure to isolate tenant data leading to cross-tenant privacy leaks', 'Difficulty managing tier upgrades, feature flagging, and metered usage', 'High infrastructure costs from inefficient server provisioning'],
-    solution: 'Multi-tenant SaaS architectures utilizing database-per-tenant or schema-scoped isolation, Stripe/Razorpay automated subscription handling, and granular feature toggles.',
-    features: ['Multi-Tenant Data Isolation', 'Automated Recurring Billing & Proration', 'Feature Gating & Tier Management', 'Self-Service Customer Onboarding', 'Tenant Administration MIS'],
-    benefits: ['Rapid path from MVP to scalable commercial revenue', 'Bank-grade tenant security ensuring zero cross-customer data leakage', 'Efficient horizontal scaling with predictable cloud costs'],
-    technologies: ['React', 'TypeScript', 'Laravel / Node.js', 'PostgreSQL', 'Stripe / Razorpay', 'AWS'],
+    id: "srv-10",
+    slug: "saas-development",
+    title: "SaaS Platform Development",
+    category: "Product Engineering",
+    shortDesc:
+      "Scalable SaaS product engineering for multi-tenant applications, subscription workflows, dashboards, APIs, and customer self-service.",
+    overview:
+      "ADYANTA Technologies develops SaaS platforms from product discovery and architecture through application development, tenant management, billing integrations, administration, analytics, deployment, and ongoing optimization.",
+    businessProblems: [
+      "Poor tenant isolation in early-stage SaaS architecture",
+      "Difficult subscription, plan, entitlement, and usage management",
+      "Infrastructure architecture that becomes expensive as customers increase",
+    ],
+    solution:
+      "We design SaaS applications around a suitable multi-tenant model, access controls, subscription workflows, feature entitlements, customer onboarding, usage tracking, APIs, observability, and scalable deployment patterns.",
+    features: [
+      "Multi-Tenant Application Architecture",
+      "Subscription and Plan Management",
+      "Feature & Permission Controls",
+      "Customer Self-Service Administration",
+      "Usage and Platform Reporting",
+    ],
+    benefits: [
+      "A scalable architecture for growing customer volumes",
+      "Clear separation of customer data and permissions",
+      "Flexible product plans and future feature expansion",
+    ],
+    technologies: [
+      "React",
+      "TypeScript",
+      "Laravel / Node.js",
+      "PostgreSQL",
+      "Stripe / Razorpay",
+      "Cloud Infrastructure",
+    ],
     process: [
-      { step: '01', title: 'Tenancy Model Selection', desc: 'Choosing between shared database with tenant_id vs discrete schema isolation.' },
-      { step: '02', title: 'Billing & Plan Architecture', desc: 'Configuring trial periods, feature tiers, and subscription webhooks.' },
-      { step: '03', title: 'Core Product Sprints', desc: 'Engineering differentiating business features with automated tests.' },
-      { step: '04', title: 'Launch & Metrics Deck', desc: 'Setting up churn analytics, tenant usage quotas, and health monitors.' },
+      {
+        step: "01",
+        title: "Product & Tenancy Architecture",
+        desc: "Define user roles, tenant boundaries, data isolation strategy, product modules, and system architecture.",
+      },
+      {
+        step: "02",
+        title: "Plans & Entitlements",
+        desc: "Design subscription tiers, feature access, usage limits, billing states, and administrative controls.",
+      },
+      {
+        step: "03",
+        title: "Core Product Development",
+        desc: "Develop customer-facing workflows, administration, APIs, integrations, reporting, and automated tests.",
+      },
+      {
+        step: "04",
+        title: "Launch & Operational Monitoring",
+        desc: "Prepare deployment, observability, backups, application metrics, error monitoring, and support workflows.",
+      },
     ],
-    useCases: ['B2B procurement micro-SaaS', 'Civic vendor verification platform', 'Clinic appointment and records SaaS'],
-    deliverables: ['Production SaaS codebase', 'Billing webhook integrations', 'Admin super-portal', 'Architecture schema'],
+    useCases: [
+      "B2B SaaS business platforms",
+      "Workflow and operations management SaaS",
+      "Customer portals and subscription-based applications",
+    ],
+    deliverables: [
+      "Production SaaS application",
+      "Tenant and admin management",
+      "Subscription integration support",
+      "Technical architecture documentation",
+    ],
     faqs: [
-      { question: 'How do you ensure data isolation in multi-tenant SaaS?', answer: 'We implement scoped global query filters and strict tenant identification middleware, with optional separate schema or database provisioning for enterprise tiers.' },
+      {
+        question:
+          "How can SaaS applications keep customer data separated?",
+        answer:
+          "The architecture can use appropriate tenant identification, authorization, scoped queries, isolated schemas or databases where required, and consistent access controls based on the application's security and operational requirements.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'react-development', 'cloud-devops-infrastructure'],
-    relatedIndustries: ['startups-incubators', 'bfsi-finance', 'retail-ecommerce'],
+    relatedServices: [
+      "custom-software-development",
+      "react-development",
+      "cloud-devops-infrastructure",
+    ],
+    relatedIndustries: [
+      "startups-incubators",
+      "bfsi-finance",
+      "retail-ecommerce",
+    ],
   },
+
   {
-    id: 'srv-11',
-    slug: 'ai-solutions',
-    title: 'AI & Machine Learning Solutions',
-    category: 'Artificial Intelligence',
-    shortDesc: 'Practical enterprise artificial intelligence: predictive maintenance, automated document OCR, and custom data processing models.',
-    overview: 'We design and deploy practical, deterministic AI systems that solve real business bottlenecks rather than speculative gimmicks—delivering clear operational ROI.',
-    businessProblems: ['Massive manual data entry from scanned PDFs, invoices, and citizen IDs', 'Unpredictable equipment breakdowns in industrial plants causing expensive downtime', 'Inability to detect fraudulent applications in civic or commercial grant portals'],
-    solution: 'Document OCR processing pipelines, predictive machine learning models, and automated anomaly detection algorithms integrated directly into your existing software.',
-    features: ['Document OCR & Entity Extraction', 'Predictive Equipment Health Models', 'Anomaly & Fraud Detection Algorithms', 'Classification & Categorization APIs', 'Secure On-Premise / Sovereign Inference'],
-    benefits: ['Slash manual document indexing time by up to 90%', 'Anticipate equipment failures before catastrophic plant shutdowns occur', 'Prevent fraudulent duplicate civic benefit claims automatically'],
-    technologies: ['Python', 'FastAPI', 'PyTorch / Scikit-learn', 'Tesseract OCR', 'Docker', 'Redis'],
+    id: "srv-11",
+    slug: "ai-solutions",
+    title: "AI & Machine Learning Solutions",
+    category: "Artificial Intelligence",
+    shortDesc:
+      "Practical AI and machine learning solutions for document processing, classification, anomaly detection, prediction, and business automation.",
+    overview:
+      "ADYANTA Technologies develops practical AI systems for organizations that want to automate selected business processes using structured data, machine learning, computer vision, document processing, or intelligent classification. AI is integrated into real operational workflows rather than treated as an isolated demonstration.",
+    businessProblems: [
+      "Large amounts of manual document processing and data extraction",
+      "Difficulty identifying patterns, anomalies, or classification signals at scale",
+      "Operational teams spending excessive time on repetitive analysis",
+    ],
+    solution:
+      "We design AI pipelines using suitable models and supporting application services for OCR, document extraction, classification, forecasting, anomaly detection, and other approved use cases.",
+    features: [
+      "Document OCR & Data Extraction",
+      "Classification & Categorization",
+      "Anomaly Detection",
+      "Predictive Model Integration",
+      "Private or Controlled AI Inference Options",
+    ],
+    benefits: [
+      "Automation of repetitive data-processing tasks",
+      "Faster analysis of large document and operational datasets",
+      "AI capabilities integrated directly into existing business workflows",
+    ],
+    technologies: [
+      "Python",
+      "FastAPI",
+      "PyTorch / Scikit-learn",
+      "OCR Technologies",
+      "Docker",
+      "Redis",
+    ],
     process: [
-      { step: '01', title: 'Data Audit & Cleaning', desc: 'Inspecting existing datasets, removing biases, and establishing baselines.' },
-      { step: '02', title: 'Model Selection & Training', desc: 'Training lightweight, explainable models tuned for specific accuracy goals.' },
-      { step: '03', title: 'API Wrapper & Pipeline', desc: 'Exposing low-latency REST endpoints containerized in Docker.' },
-      { step: '04', title: 'Integration & Feedback Loop', desc: 'Integrating into core web/mobile apps with automated accuracy auditing.' },
+      {
+        step: "01",
+        title: "Data & Use-Case Assessment",
+        desc: "Identify the business process, available data, expected outcome, quality constraints, and measurable success criteria.",
+      },
+      {
+        step: "02",
+        title: "Model & Pipeline Design",
+        desc: "Select suitable algorithms, data processing methods, validation strategies, and infrastructure requirements.",
+      },
+      {
+        step: "03",
+        title: "Model Service Development",
+        desc: "Expose approved AI capabilities through secure application services, APIs, batch processing, or workflow integrations.",
+      },
+      {
+        step: "04",
+        title: "Evaluation & Integration",
+        desc: "Test output quality, monitor failure cases, connect the service to the business application, and document operational usage.",
+      },
     ],
-    useCases: ['Municipal identity card automated OCR', 'Process equipment vibration anomaly detection', 'Invoice data extraction for ERP'],
-    deliverables: ['Trained model weights', 'FastAPI microservice container', 'Performance accuracy benchmark report', 'Integration SDK'],
+    useCases: [
+      "Automated document and invoice data extraction",
+      "Business data classification and anomaly detection",
+      "Industrial and enterprise process intelligence",
+    ],
+    deliverables: [
+      "AI or ML service implementation",
+      "Model or inference integration",
+      "Evaluation and test documentation",
+      "Application integration layer",
+    ],
     faqs: [
-      { question: 'Does our proprietary data get shared with external AI companies?', answer: 'No. We deploy self-hosted or sovereign cloud inference where your enterprise data never leaves your private virtual infrastructure.' },
+      {
+        question:
+          "Can AI be deployed without sending sensitive business data to a public AI service?",
+        answer:
+          "Depending on the use case and infrastructure, AI processing can be deployed in private or controlled environments using suitable self-hosted models, APIs, or secured inference services.",
+      },
     ],
-    relatedServices: ['ai-chatbots', 'workflow-automation', 'custom-software-development'],
-    relatedIndustries: ['manufacturing-engineering', 'government-municipal', 'bfsi-finance'],
+    relatedServices: [
+      "ai-chatbots",
+      "workflow-automation",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "manufacturing-engineering",
+      "government-municipal",
+      "bfsi-finance",
+    ],
   },
+
   {
-    id: 'srv-12',
-    slug: 'ai-chatbots',
-    title: 'AI Chatbots & Virtual Assistants',
-    category: 'Artificial Intelligence',
-    shortDesc: 'Grounded enterprise AI chatbots that answer customer queries accurately, capture leads, and hand off to human WhatsApp agents.',
-    overview: 'Empower your website visitors with 24/7 intelligent conversational assistance. Our bots are strictly grounded in your verified company knowledge to prevent hallucinations.',
-    businessProblems: ['Visitors abandoning websites after business hours when sales desks are offline', 'Support teams bogged down answering the same 20 repetitive questions all day', 'AI chatbots giving false, fabricated pricing or hallucinated promises'],
-    solution: 'Retrieval-Augmented Generation (RAG) and keyword-verified conversational engines that provide exact approved answers and capture qualified contact details directly into CRM.',
-    features: ['Grounded Knowledge Base Retrieval', 'Zero-Hallucination Guardrails', 'In-Chat Lead Capture Form', 'Instant Human WhatsApp Handoff', 'Multi-Language Support (English, Hindi, Marathi)'],
-    benefits: ['Convert after-hours visitors into qualified sales pipeline deals', 'Instant response times under 500ms for routine citizen inquiries', 'Seamless escalation to human sales engineers on WhatsApp'],
-    technologies: ['React Widget', 'Vector Embeddings', 'FastAPI / Node.js', 'WhatsApp Cloud API', 'CRM Webhooks'],
+    id: "srv-12",
+    slug: "ai-chatbots",
+    title: "AI Chatbots & Virtual Assistants",
+    category: "Artificial Intelligence",
+    shortDesc:
+      "Grounded AI chatbots for websites and business applications that answer approved knowledge, qualify enquiries, and support human handoff.",
+    overview:
+      "ADYANTA Technologies builds business-focused AI chatbots and virtual assistants using curated knowledge bases, retrieval-based approaches, response boundaries, lead capture workflows, and approved human handoff channels. The objective is to make useful information available while reducing unsupported answers.",
+    businessProblems: [
+      "Website visitors needing answers outside office hours",
+      "Support teams repeatedly answering common product or service questions",
+      "Uncontrolled chatbot responses that may provide incorrect business information",
+    ],
+    solution:
+      "We combine structured business knowledge, retrieval mechanisms, response guardrails, conversation flows, lead capture, and human escalation to create practical enterprise chatbot experiences.",
+    features: [
+      "Grounded Knowledge Base Retrieval",
+      "Response Guardrails",
+      "Lead Capture Within Conversation",
+      "Human Handoff Workflows",
+      "Multilingual Conversation Support",
+    ],
+    benefits: [
+      "Faster answers to repetitive customer questions",
+      "Better capture of high-intent enquiries",
+      "Clearer escalation from automated support to human teams",
+    ],
+    technologies: [
+      "React Chat Widget",
+      "Vector Search / Embeddings",
+      "FastAPI / Node.js",
+      "WhatsApp Business APIs",
+      "CRM Webhooks",
+    ],
     process: [
-      { step: '01', title: 'Knowledge Base Curation', desc: 'Compiling verified company facts, services, case studies, and FAQs.' },
-      { step: '02', title: 'Guardrail Formulation', desc: 'Configuring strict boundary prompts that restrict output to verified facts.' },
-      { step: '03', title: 'Widget Embedding & Theming', desc: 'Styling the floating launcher, mobile drawer, and quick prompt pills.' },
-      { step: '04', title: 'CRM & WhatsApp Bridge', desc: 'Testing automated lead ingestion and direct phone routing.' },
+      {
+        step: "01",
+        title: "Knowledge Base Preparation",
+        desc: "Organize approved company information including services, products, FAQs, policies, case studies, and contact details.",
+      },
+      {
+        step: "02",
+        title: "Conversation & Safety Design",
+        desc: "Define permitted topics, fallback behavior, escalation paths, structured answers, and response boundaries.",
+      },
+      {
+        step: "03",
+        title: "Website Integration",
+        desc: "Embed and theme the chatbot widget for desktop and mobile while connecting approved APIs and knowledge services.",
+      },
+      {
+        step: "04",
+        title: "Lead & Human Handoff",
+        desc: "Connect conversation intent to lead capture, CRM workflows, contact forms, WhatsApp, or another approved human channel.",
+      },
     ],
-    useCases: ['Civic portal citizen guidance assistant', 'Industrial machinery RFQ qualification bot', 'Corporate services consultative assistant'],
-    deliverables: ['Embeddable lightweight chatbot widget', 'Knowledge base management CMS', 'Transcript logging database', 'WhatsApp integration bridge'],
+    useCases: [
+      "Corporate website information assistants",
+      "Industrial product and RFQ qualification chatbots",
+      "Citizen or customer support guidance assistants",
+    ],
+    deliverables: [
+      "Embeddable chatbot interface",
+      "Knowledge-base integration",
+      "Conversation and transcript infrastructure",
+      "CRM or human-handoff integration",
+    ],
     faqs: [
-      { question: 'How do you prevent the AI chatbot from inventing false information?', answer: 'We enforce strict retrieval boundaries: if an inquiry is not supported by verified entries in your CMS knowledge base, the bot politely directs the user to WhatsApp or our contact desk.' },
+      {
+        question:
+          "How can an enterprise chatbot reduce unsupported answers?",
+        answer:
+          "The chatbot can be designed to prioritize approved knowledge, use retrieval-based responses, define explicit fallback behavior, and escalate questions that require a human response or information outside the supported knowledge base.",
+      },
     ],
-    relatedServices: ['ai-solutions', 'crm-development', 'workflow-automation'],
-    relatedIndustries: ['government-municipal', 'real-estate-infrastructure', 'healthcare-hospitals'],
+    relatedServices: [
+      "ai-solutions",
+      "crm-development",
+      "workflow-automation",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "real-estate-infrastructure",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-13',
-    slug: 'workflow-automation',
-    title: 'Robotic Process & Workflow Automation',
-    category: 'Enterprise Solutions',
-    shortDesc: 'Eliminate manual repetitive clerical tasks, file transfers, and spreadsheet reconciliations with automated digital state machines.',
-    overview: 'We connect disparate software, legacy databases, and communication channels into seamless automated workflows that run reliably without human intervention.',
-    businessProblems: ['Clerical workers spending hours daily copy-pasting data between software systems', 'Delayed inter-department approvals causing project bottlenecks', 'Human errors in data entry creating accounting and shipment discrepancies'],
-    solution: 'Event-driven automation engines with conditional branching, error retries, audit logs, and automated notifications across email, SMS, and WhatsApp.',
-    features: ['Event-Driven Triggers & Webhooks', 'Automated Document Generation (PDF/Excel)', 'Multi-Channel Escalation Alerts', 'Audit Logging & Replay Capabilities', 'Legacy Database Connectors'],
-    benefits: ['Reclaim hundreds of team hours every month', 'Reduce workflow turnaround times from days to seconds', 'Eliminate clerical transcription mistakes entirely'],
-    technologies: ['Node.js', 'Python', 'Redis Queue', 'Docker', 'REST / Webhooks', 'Cron Schedulers'],
+    id: "srv-13",
+    slug: "workflow-automation",
+    title: "Business Workflow Automation",
+    category: "Enterprise Solutions",
+    shortDesc:
+      "Automate approvals, notifications, document workflows, repetitive operations, data movement, and cross-system business processes.",
+    overview:
+      "ADYANTA Technologies builds workflow automation systems that connect departments, applications, notifications, documents, approval rules, and operational data into structured digital processes. This can replace repetitive manual coordination with traceable application workflows.",
+    businessProblems: [
+      "Employees repeating the same data-entry and approval tasks",
+      "Business processes dependent on email chains and spreadsheets",
+      "Limited visibility into pending approvals and operational bottlenecks",
+    ],
+    solution:
+      "We design event-driven and rule-based workflows with configurable states, approvals, retries, escalation logic, notifications, audit trails, document generation, and integration support.",
+    features: [
+      "Approval and State-Based Workflows",
+      "Webhook and Event Triggers",
+      "Automated Document Generation",
+      "Notification and Escalation Rules",
+      "Audit Trails and Process Logs",
+    ],
+    benefits: [
+      "Less repetitive administrative work",
+      "Better visibility into operational status",
+      "More consistent execution of repeatable processes",
+    ],
+    technologies: [
+      "Node.js",
+      "Python",
+      "Laravel",
+      "Redis",
+      "REST APIs / Webhooks",
+      "Scheduled Workers",
+    ],
     process: [
-      { step: '01', title: 'Bottleneck Identification', desc: 'Timing and profiling repetitive manual operational tasks.' },
-      { step: '02', title: 'Trigger & Action Modeling', desc: 'Mapping inputs, transformations, validations, and destination outputs.' },
-      { step: '03', title: 'Robust Worker Deployment', desc: 'Implementing idempotent background workers with automated retries.' },
-      { step: '04', title: 'Exception Monitoring', desc: 'Configuring instant alert channels if external APIs timeout or reject payloads.' },
+      {
+        step: "01",
+        title: "Process Discovery",
+        desc: "Identify manual steps, dependencies, approvals, inputs, outputs, exceptions, and timing requirements.",
+      },
+      {
+        step: "02",
+        title: "Workflow Modeling",
+        desc: "Translate the business process into states, conditions, assignments, notifications, approvals, and escalation rules.",
+      },
+      {
+        step: "03",
+        title: "Automation Development",
+        desc: "Build reliable workers, integrations, document generation, notifications, and activity logging.",
+      },
+      {
+        step: "04",
+        title: "Exception Handling & Monitoring",
+        desc: "Add retries, failure queues, administrator alerts, logs, and verification tools for operational reliability.",
+      },
     ],
-    useCases: ['Automated municipal NOC digital signing and dispatch', 'ERP inventory threshold replenishment triggers', 'Lead auto-assignment and salesperson WhatsApp notification'],
-    deliverables: ['Custom automation worker daemon', 'Webhooks configuration guide', 'SLA monitoring dashboard'],
+    useCases: [
+      "Departmental approval and clearance workflows",
+      "ERP and CRM automation",
+      "Document, notification, and reporting automation",
+    ],
+    deliverables: [
+      "Workflow automation services",
+      "Integration and webhook configuration",
+      "Operational monitoring setup",
+      "Workflow documentation",
+    ],
     faqs: [
-      { question: 'What happens if an automated workflow encounters an invalid data entry?', answer: 'Our workflows use graceful failure handling: invalid records are diverted to a quarantine queue with instant alerts sent to administrators for resolution.' },
+      {
+        question:
+          "Can workflow automation connect more than one business application?",
+        answer:
+          "Yes. Where APIs, database interfaces, or approved integration methods are available, workflows can connect systems and pass validated information between them.",
+      },
     ],
-    relatedServices: ['erp-development', 'custom-software-development', 'system-integrations'],
-    relatedIndustries: ['logistics-supply-chain', 'manufacturing-engineering', 'government-municipal'],
+    relatedServices: [
+      "erp-development",
+      "custom-software-development",
+      "system-integrations",
+    ],
+    relatedIndustries: [
+      "logistics-supply-chain",
+      "manufacturing-engineering",
+      "government-municipal",
+    ],
   },
+
   {
-    id: 'srv-14',
-    slug: 'api-development',
-    title: 'API Development & Microservices',
-    category: 'Backend Engineering',
-    shortDesc: 'High-performance RESTful and GraphQL APIs engineered with OpenAPI specifications, rate limiting, and sub-50ms response times.',
-    overview: 'Build the foundational nervous system of your digital ecosystem. We engineer secure, well-documented, and versioned APIs that connect web, mobile, and partner systems.',
-    businessProblems: ['Fragile, undocumented APIs that break mobile apps during server updates', 'Uncontrolled API endpoints vulnerable to scraping and DDoS abuse', 'Slow endpoint response times crippling customer-facing mobile applications'],
-    solution: 'OpenAPI-specified REST and GraphQL microservices equipped with Redis caching, JWT authentication, rate-limiting, and automated contract testing.',
-    features: ['Strict OpenAPI 3.0 Documentation', 'Token-Based Auth (JWT / OAuth2 / API Keys)', 'Rate Limiting & Throttling Protection', 'Database Query Optimization & Caching', 'Semantic Versioning (v1, v2)'],
-    benefits: ['Effortless integration for mobile apps, IoT devices, and external partners', 'Immunity against automated scraping and brute-force attacks', 'Clear documentation allowing rapid multi-developer collaboration'],
-    technologies: ['Laravel 13', 'FastAPI', 'Node.js', 'Redis', 'Swagger / Postman', 'Docker'],
+    id: "srv-14",
+    slug: "api-development",
+    title: "API Development & Microservices",
+    category: "Backend Engineering",
+    shortDesc:
+      "Secure REST and API services for websites, mobile apps, enterprise systems, third-party integrations, and digital platforms.",
+    overview:
+      "ADYANTA Technologies develops structured APIs for web applications, mobile applications, internal systems, partners, and third-party integrations. API design includes authentication, validation, versioning, error handling, documentation, rate controls, logging, and performance considerations.",
+    businessProblems: [
+      "Undocumented APIs that are difficult for development teams to consume",
+      "Inconsistent endpoint behavior across web and mobile applications",
+      "Weak authentication, validation, or traffic controls on public-facing APIs",
+    ],
+    solution:
+      "We build versioned REST APIs and service layers using clear request and response contracts, authentication, validation, authorization, rate controls, structured errors, logging, caching where appropriate, and automated testing.",
+    features: [
+      "Versioned REST API Architecture",
+      "OAuth / JWT / API Key Authentication",
+      "Rate Limiting & Validation",
+      "OpenAPI / Swagger Documentation",
+      "Automated API Testing",
+    ],
+    benefits: [
+      "Consistent integration between digital products",
+      "Easier mobile, partner, and third-party integration",
+      "Better maintainability and observability of application services",
+    ],
+    technologies: [
+      "Laravel",
+      "FastAPI",
+      "Node.js",
+      "Redis",
+      "Swagger / OpenAPI",
+      "Postman",
+    ],
     process: [
-      { step: '01', title: 'Contract-First Spec', desc: 'Drafting request and response schemas using OpenAPI specifications.' },
-      { step: '02', title: 'Security & Auth Layer', desc: 'Implementing token verification, role scopes, and rate throttles.' },
-      { step: '03', title: 'High-Throughput Logic', desc: 'Writing lean database queries with eager loading and caching.' },
-      { step: '04', title: 'Automated Load Testing', desc: 'Verifying throughput under simulated concurrent user surges.' },
+      {
+        step: "01",
+        title: "API Contract Definition",
+        desc: "Define resources, requests, responses, validation rules, status codes, authentication, and versioning requirements.",
+      },
+      {
+        step: "02",
+        title: "Security & Access Layer",
+        desc: "Implement authentication, authorization scopes, validation, rate limits, and endpoint protection.",
+      },
+      {
+        step: "03",
+        title: "Business Logic & Data Layer",
+        desc: "Implement efficient queries, service logic, serialization, logging, and controlled external integrations.",
+      },
+      {
+        step: "04",
+        title: "Documentation & Load Verification",
+        desc: "Validate API behavior, publish documentation, test common integrations, and measure performance against project requirements.",
+      },
     ],
-    useCases: ['Municipal public service APIs for smart city dashboards', 'Payment gateway verification webhooks', 'B2B distributor order submission APIs'],
-    deliverables: ['Live API microservice', 'Interactive Swagger / Postman documentation', 'Integration test suite'],
+    useCases: [
+      "Mobile application backend APIs",
+      "ERP, CRM, payment, and third-party integrations",
+      "Partner and public-service APIs",
+    ],
+    deliverables: [
+      "Production API services",
+      "OpenAPI / Postman documentation",
+      "API authentication and integration configuration",
+      "Automated test coverage for critical endpoints",
+    ],
     faqs: [
-      { question: 'Do you provide interactive API documentation for our external integration partners?', answer: 'Yes, we supply complete Swagger/OpenAPI documentation and Postman collections with functional example payloads.' },
+      {
+        question:
+          "Can ADYANTA provide API documentation for external developers?",
+        answer:
+          "Yes. API projects can include OpenAPI or Postman documentation with request examples, authentication requirements, response structures, validation rules, and common integration scenarios.",
+      },
     ],
-    relatedServices: ['laravel-development', 'custom-software-development', 'system-integrations'],
-    relatedIndustries: ['bfsi-finance', 'telecommunications-isp', 'government-municipal'],
+    relatedServices: [
+      "laravel-development",
+      "custom-software-development",
+      "system-integrations",
+    ],
+    relatedIndustries: [
+      "bfsi-finance",
+      "telecommunications-isp",
+      "government-municipal",
+    ],
   },
+
   {
-    id: 'srv-15',
-    slug: 'cloud-devops-infrastructure',
-    title: 'Cloud & DevOps Infrastructure',
-    category: 'Cloud & Infrastructure',
-    shortDesc: 'Sovereign cloud architectures, containerized Docker deployments, CI/CD pipelines, and high-availability Linux servers.',
-    overview: 'ADYANTA deploys and manages cloud infrastructure prioritizing data sovereignty, automated backups, and 99.9% uptime on Indian Sovereign Clouds, AWS, or private VPS.',
-    businessProblems: ['Unscheduled downtime during peak business hours causing revenue and reputation loss', 'Manual deployment processes leading to accidental file overrides and bugs', 'Regulatory violations caused by storing sensitive citizen data on foreign clouds'],
-    solution: 'Infrastructure-as-Code (IaC) architectures with automated Git push-to-deploy pipelines, daily encrypted offsite backups, and sovereign data residency compliance.',
-    features: ['Sovereign Indian Cloud Deployment (Mumbai / Hyderabad)', 'Docker Container Orchestration', 'Automated Git CI/CD Deployments', 'Automated Daily Encrypted Backups', '24/7 Server Health & Uptime Monitoring'],
-    benefits: ['Zero-downtime application updates via automated blue-green deployments', '100% compliance with Indian data sovereignty mandates', 'Guaranteed recovery within minutes in case of hardware disaster'],
-    technologies: ['AWS', 'DigitalOcean', 'Docker', 'Nginx', 'GitHub Actions', 'Linux Ubuntu Server'],
+    id: "srv-15",
+    slug: "cloud-devops-infrastructure",
+    title: "Cloud & DevOps Infrastructure",
+    category: "Cloud & Infrastructure",
+    shortDesc:
+      "Cloud deployment, Linux server administration, containerization, monitoring, backups, CI/CD, security hardening, and scalable infrastructure.",
+    overview:
+      "ADYANTA Technologies helps organizations deploy and maintain web applications, APIs, databases, and enterprise systems on cloud, dedicated, private, or on-premise infrastructure according to project requirements. Infrastructure planning considers performance, security, backup, observability, deployment, and operational continuity.",
+    businessProblems: [
+      "Unreliable server environments and avoidable deployment failures",
+      "Manual deployments that create inconsistent production states",
+      "Insufficient backups, monitoring, or recovery procedures",
+    ],
+    solution:
+      "We configure hardened Linux environments, containerized applications where appropriate, automated deployment pipelines, monitoring, backups, SSL, server access controls, and recovery procedures.",
+    features: [
+      "Cloud and Dedicated Server Deployment",
+      "Docker-Based Application Hosting",
+      "Automated CI/CD Deployment",
+      "Backup & Recovery Configuration",
+      "Infrastructure Monitoring",
+    ],
+    benefits: [
+      "More predictable deployment and server operations",
+      "Improved visibility into application and infrastructure health",
+      "Stronger backup and recovery readiness",
+    ],
+    technologies: [
+      "AWS",
+      "DigitalOcean",
+      "Docker",
+      "Nginx",
+      "GitHub Actions",
+      "Linux",
+    ],
     process: [
-      { step: '01', title: 'Infrastructure Audit', desc: 'Evaluating bandwidth, compute, database IOPS, and regulatory constraints.' },
-      { step: '02', title: 'Server Hardening & Provisioning', desc: 'Configuring firewalls, SSH keys, SSL certificates, and fail2ban.' },
-      { step: '03', title: 'CI/CD Pipeline Construction', desc: 'Automating build, test, and container deployment scripts.' },
-      { step: '04', title: 'Backup & Monitoring Setup', desc: 'Scheduling automated offsite snapshot backups and downtime alert webhooks.' },
+      {
+        step: "01",
+        title: "Infrastructure Assessment",
+        desc: "Review application requirements, traffic patterns, database needs, storage, networking, security, and hosting constraints.",
+      },
+      {
+        step: "02",
+        title: "Provisioning & Hardening",
+        desc: "Configure servers, networking, firewall rules, SSL, SSH controls, application runtime, and required services.",
+      },
+      {
+        step: "03",
+        title: "Deployment Automation",
+        desc: "Set up version-controlled deployment workflows, environment configuration, migrations, health checks, and release procedures.",
+      },
+      {
+        step: "04",
+        title: "Monitoring & Recovery",
+        desc: "Implement monitoring, backup verification, alerting, operational runbooks, and recovery procedures appropriate to the system.",
+      },
     ],
-    useCases: ['Panvel Municipal Corporation civic server cluster', 'High-bandwidth industrial catalog CDN', 'Mission-critical database disaster recovery replication'],
-    deliverables: ['Hardened cloud server environment', 'Automated CI/CD pipelines', 'Backup and recovery runbook', 'Monitoring dashboard'],
+    useCases: [
+      "Enterprise web application hosting",
+      "Government and institutional application deployment",
+      "Industrial portals and API infrastructure",
+    ],
+    deliverables: [
+      "Configured application infrastructure",
+      "Deployment and CI/CD setup",
+      "Backup and recovery procedures",
+      "Infrastructure documentation",
+    ],
     faqs: [
-      { question: 'Can you deploy on government State Data Centers (SDC) or private Indian VPS?', answer: 'Yes. All our infrastructure manifests support sovereign Indian cloud providers, government SDCs, and on-premise institutional hardware.' },
+      {
+        question:
+          "Can ADYANTA deploy applications on private or organization-controlled infrastructure?",
+        answer:
+          "Yes. Depending on the project, deployment can be prepared for dedicated servers, private cloud environments, on-premise infrastructure, approved data centers, or public cloud providers.",
+      },
     ],
-    relatedServices: ['devops-automation', 'cybersecurity-application-security', 'custom-software-development'],
-    relatedIndustries: ['government-municipal', 'bfsi-finance', 'healthcare-hospitals'],
+    relatedServices: [
+      "devops-automation",
+      "cybersecurity-application-security",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "bfsi-finance",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-16',
-    slug: 'devops-automation',
-    title: 'DevOps Automation & CI/CD Pipelines',
-    category: 'Cloud & Infrastructure',
-    shortDesc: 'Continuous integration, automated regression testing, and zero-downtime release pipelines for fast, reliable deployments.',
-    overview: 'Accelerate your software delivery while eliminating release anxiety. We implement robust CI/CD pipelines that test, build, and deploy your code automatically on every push.',
-    businessProblems: ['Manual FTP uploads causing broken production environments', 'Bugs slipping into production because developers skip manual testing', 'Lengthy release cycles requiring weekend maintenance windows'],
-    solution: 'Automated GitHub Actions and GitLab CI pipelines that run linters, static security checks, unit test suites, and zero-downtime deployment scripts.',
-    features: ['Automated Linting & Test Verification', 'Zero-Downtime Atomic Deployments', 'Environment Variable Secret Vaulting', 'Automated Rollback on Failure', 'Branch-Based Preview Environments'],
-    benefits: ['Ship new software updates multiple times a day with complete confidence', 'Catch bugs before they ever reach production servers', 'Zero manual server tinkering by developers'],
-    technologies: ['GitHub Actions', 'Docker', 'Bash / Shell', 'Composer / NPM', 'Linux Systemd'],
+    id: "srv-16",
+    slug: "devops-automation",
+    title: "DevOps Automation & CI/CD",
+    category: "Cloud & Infrastructure",
+    shortDesc:
+      "Automated build, test, deployment, release, rollback, and environment workflows for faster and more reliable software delivery.",
+    overview:
+      "ADYANTA Technologies implements practical CI/CD and DevOps workflows that connect source control, automated testing, builds, deployment steps, environment configuration, monitoring, and release management.",
+    businessProblems: [
+      "Manual file uploads and error-prone server changes",
+      "Production bugs caused by inconsistent testing or deployment procedures",
+      "Slow release processes that make software updates difficult to manage",
+    ],
+    solution:
+      "We create automated pipelines for code validation, testing, application builds, deployments, migrations, environment configuration, and controlled rollback procedures.",
+    features: [
+      "Automated Build and Test Pipelines",
+      "Environment-Based Deployments",
+      "Deployment Automation",
+      "Rollback and Failure Handling",
+      "Release Monitoring and Notifications",
+    ],
+    benefits: [
+      "More repeatable releases",
+      "Earlier detection of deployment and code issues",
+      "Reduced dependence on manual production procedures",
+    ],
+    technologies: [
+      "GitHub Actions",
+      "Docker",
+      "Shell / Bash",
+      "Composer / NPM",
+      "Linux",
+      "Systemd",
+    ],
     process: [
-      { step: '01', title: 'Workflow Mapping', desc: 'Defining branching strategies (main, staging, feature) and release gates.' },
-      { step: '02', title: 'Pipeline Scripting', desc: 'Writing automated test runners, artifact builders, and deploy hooks.' },
-      { step: '03', title: 'Zero-Downtime Symlink Setup', desc: 'Configuring atomic symlink directory switching to eliminate user interruption.' },
-      { step: '04', title: 'Failure Notification Alerting', desc: 'Wiring Slack/WhatsApp alerts for pipeline build statuses.' },
+      {
+        step: "01",
+        title: "Repository & Branch Strategy",
+        desc: "Define source-control structure, environments, branch workflows, approvals, and release responsibilities.",
+      },
+      {
+        step: "02",
+        title: "Pipeline Development",
+        desc: "Automate linting, tests, builds, artifact generation, deployment, and environment-specific configuration.",
+      },
+      {
+        step: "03",
+        title: "Release Safety Controls",
+        desc: "Add deployment checks, backups, migrations, health checks, controlled release steps, and rollback procedures.",
+      },
+      {
+        step: "04",
+        title: "Operational Monitoring",
+        desc: "Connect deployment results with logs, alerts, service health checks, and incident response procedures.",
+      },
     ],
-    useCases: ['Automated municipal portal patch releases', 'E-commerce weekly feature rollouts', 'Multi-tenant SaaS automated deployments'],
-    deliverables: ['CI/CD configuration files', 'Deployment scripts', 'Secrets management guidelines'],
+    useCases: [
+      "Laravel and React application deployment",
+      "SaaS release automation",
+      "Corporate and enterprise application maintenance",
+    ],
+    deliverables: [
+      "CI/CD workflow configuration",
+      "Deployment scripts",
+      "Release and rollback procedures",
+      "Environment management documentation",
+    ],
     faqs: [
-      { question: 'What is atomic zero-downtime deployment?', answer: 'The new code version is fully compiled in an isolated directory and then switched instantaneously via a symbolic link, ensuring active users experience zero interruption.' },
+      {
+        question:
+          "Can CI/CD workflows include automated testing before production deployment?",
+        answer:
+          "Yes. Pipelines can run linting, unit tests, integration tests, static analysis, build checks, and other project-specific validations before an approved release is deployed.",
+      },
     ],
-    relatedServices: ['cloud-devops-infrastructure', 'custom-software-development', 'laravel-development'],
-    relatedIndustries: ['it-ites-services', 'startups-incubators', 'smes-enterprises'],
+    relatedServices: [
+      "cloud-devops-infrastructure",
+      "custom-software-development",
+      "laravel-development",
+    ],
+    relatedIndustries: [
+      "it-ites-services",
+      "startups-incubators",
+      "smes-enterprises",
+    ],
   },
+
   {
-    id: 'srv-17',
-    slug: 'cybersecurity-application-security',
-    title: 'Cybersecurity & Application Hardening',
-    category: 'Security & Compliance',
-    shortDesc: 'Vulnerability assessments, penetration testing, CERT-In compliance engineering, and OWASP Top 10 remediation.',
-    overview: 'Protect your enterprise reputation and citizen data. We audit, harden, and defend web applications against injection attacks, data breaches, and unauthorized privilege escalation.',
-    businessProblems: ['Vulnerabilities in web platforms exposing citizen Aadhaar/PAN records', 'Ransomware attacks locking critical operational databases', 'Failure to pass mandatory government cybersecurity audits'],
-    solution: 'Rigorous application hardening: Content Security Policy (CSP), SQL injection immunization, brute-force protection, encrypted data vaults, and comprehensive security audits.',
-    features: ['OWASP Top 10 Vulnerability Remediation', 'CERT-In Compliance Readiness', 'Encrypted Data Storage (AES-256)', 'Granular Role-Based Access Control', 'Automated Intrusion Detection & Rate Throttling'],
-    benefits: ['Pass government and enterprise security audits on the first attempt', 'Protect confidential client and citizen data from catastrophic leaks', 'Ensure business continuity with hardened server defenses'],
-    technologies: ['OWASP ZAP', 'Fail2ban', 'ModSecurity WAF', 'SSL/TLS 1.3', 'Argon2id Hashing'],
+    id: "srv-17",
+    slug: "cybersecurity-application-security",
+    title: "Cybersecurity & Application Security",
+    category: "Security & Compliance",
+    shortDesc:
+      "Application security reviews, secure coding improvements, access-control hardening, vulnerability remediation, and security-focused deployment practices.",
+    overview:
+      "ADYANTA Technologies provides application security and cybersecurity engineering for web applications, APIs, enterprise platforms, portals, and infrastructure. Security work can include vulnerability review, secure authentication, authorization, input validation, file security, HTTP security headers, logging, hardening, and remediation.",
+    businessProblems: [
+      "Security weaknesses in public-facing web applications",
+      "Excessive permissions and weak access controls",
+      "Insufficient validation, secure file handling, logging, monitoring, or patch management",
+    ],
+    solution:
+      "We review application and infrastructure attack surfaces and apply practical security controls covering authentication, authorization, input validation, secure storage, session protection, file uploads, API security, rate limiting, and infrastructure hardening.",
+    features: [
+      "OWASP-Oriented Application Security Review",
+      "Authentication & Authorization Hardening",
+      "Secure File and Input Handling",
+      "Security Headers & Rate Controls",
+      "Vulnerability Remediation",
+    ],
+    benefits: [
+      "Reduced exposure to common application security weaknesses",
+      "Stronger access control and auditability",
+      "Better security readiness for enterprise and institutional deployments",
+    ],
+    technologies: [
+      "OWASP ZAP",
+      "ModSecurity / WAF",
+      "SSL/TLS",
+      "Fail2ban",
+      "Security Logging",
+    ],
     process: [
-      { step: '01', title: 'Threat Surface Assessment', desc: 'Mapping open ports, authentication endpoints, and file upload vectors.' },
-      { step: '02', title: 'Penetration Testing', desc: 'Simulating SQL injection, XSS, CSRF, and broken access control exploits.' },
-      { step: '03', title: 'Code & Server Hardening', desc: 'Refactoring vulnerable endpoints, locking down permissions, and applying strict HTTP headers.' },
-      { step: '04', title: 'Verification Audit Report', desc: 'Delivering detailed documentation verifying remediation compliance.' },
+      {
+        step: "01",
+        title: "Security Surface Review",
+        desc: "Identify public endpoints, authentication flows, file uploads, APIs, administrative routes, and infrastructure entry points.",
+      },
+      {
+        step: "02",
+        title: "Application Security Assessment",
+        desc: "Review common weaknesses such as injection risks, access-control issues, input validation problems, insecure file handling, and session weaknesses.",
+      },
+      {
+        step: "03",
+        title: "Remediation & Hardening",
+        desc: "Apply code, configuration, access-control, infrastructure, and monitoring improvements according to the identified risks.",
+      },
+      {
+        step: "04",
+        title: "Verification & Documentation",
+        desc: "Retest the relevant controls and document findings, remediation status, and recommended ongoing security practices.",
+      },
     ],
-    useCases: ['Municipal financial welfare disbursements', 'Fire Brigade NOC issuance platforms', 'Proprietary industrial CAD blueprint vaults'],
-    deliverables: ['Security audit report', 'Remediation patches applied', 'Security policy runbook'],
+    useCases: [
+      "Enterprise web application security",
+      "Government and institutional portals",
+      "Secure API and administrative application hardening",
+    ],
+    deliverables: [
+      "Security assessment findings",
+      "Remediation implementation",
+      "Application hardening checklist",
+      "Security recommendations and documentation",
+    ],
     faqs: [
-      { question: 'Can you help our web portal pass a government security audit (e.g. CERT-In empanelled auditor)?', answer: 'Yes. We systematically address all vulnerability parameters required by government auditors to ensure unconditional clearance.' },
+      {
+        question:
+          "Can ADYANTA help prepare an application for an independent security assessment?",
+        answer:
+          "Yes. We can identify and remediate common application and infrastructure weaknesses and prepare technical documentation before an organization's independent security or compliance assessment.",
+      },
     ],
-    relatedServices: ['cloud-devops-infrastructure', 'custom-software-development', 'laravel-development'],
-    relatedIndustries: ['government-municipal', 'bfsi-finance', 'healthcare-hospitals'],
+    relatedServices: [
+      "cloud-devops-infrastructure",
+      "custom-software-development",
+      "laravel-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "bfsi-finance",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-18',
-    slug: 'ecommerce-portals',
-    title: 'E-Commerce & B2B Portals',
-    category: 'Commercial Applications',
-    shortDesc: 'High-speed technical product catalogs, parametric B2B quotation carts, and secure payment-integrated commercial portals.',
-    overview: 'Whether engineering high-volume retail e-commerce or complex B2B industrial RFQ portals, ADYANTA delivers platforms that maximize commercial conversion.',
-    businessProblems: ['Generic consumer store templates unable to handle complex B2B pricing matrices', 'Slow catalog load times leading to dropped carts', 'Lack of automated invoice and shipping label generation'],
-    solution: 'Parametric product catalogs with customer-specific pricing tiers, GST-compliant invoicing, automated shipping webhooks, and secure checkout gateways.',
-    features: ['Parametric Filtering & Technical Datasheets', 'Customer Tier Pricing & Credit Terms', 'Automated GST Invoicing & Waybills', 'Multi-Currency & Incoterms Support', 'Payment Gateway Integration (Razorpay, Stripe)'],
-    benefits: ['Capture high-value corporate purchase orders online effortlessly', 'Accelerate the quoting process from days to instant self-checkout', 'Seamless synchronization with warehouse inventory registers'],
-    technologies: ['React', 'Laravel', 'Tailwind CSS', 'PostgreSQL', 'Razorpay', 'Redis'],
+    id: "srv-18",
+    slug: "ecommerce-portals",
+    title: "E-Commerce & B2B Commerce Portals",
+    category: "Commercial Applications",
+    shortDesc:
+      "Custom e-commerce and B2B commerce platforms with product catalogues, technical specifications, enquiries, payments, orders, and customer workflows.",
+    overview:
+      "ADYANTA Technologies builds e-commerce and B2B commerce platforms for manufacturers, distributors, retailers, and service businesses. Platforms can support product discovery, technical specification filters, customer accounts, quotations, payments, orders, inventory integration, and business-specific pricing rules.",
+    businessProblems: [
+      "Standard storefronts that cannot represent complex B2B purchasing workflows",
+      "Poor product discovery and technical information architecture",
+      "Disconnected catalogue, enquiry, payment, and order processes",
+    ],
+    solution:
+      "We create commerce platforms with flexible product structures, category and attribute management, RFQ workflows, customer accounts, pricing rules, payment integrations, order processing, and business-specific administration.",
+    features: [
+      "Technical Product Catalogues",
+      "B2B RFQ and Enquiry Workflows",
+      "Customer and Pricing Management",
+      "Payment Gateway Integration",
+      "Order and Inventory Integration",
+    ],
+    benefits: [
+      "Better digital product discovery",
+      "Centralized catalogue and enquiry management",
+      "Commerce workflows adapted to B2B or D2C requirements",
+    ],
+    technologies: [
+      "React",
+      "Laravel",
+      "Tailwind CSS",
+      "PostgreSQL / MySQL",
+      "Razorpay",
+      "Redis",
+    ],
     process: [
-      { step: '01', title: 'Catalog Architecture', desc: 'Structuring attributes, categories, SKU hierarchies, and search indexing.' },
-      { step: '02', title: 'Pricing & Cart Rules', desc: 'Configuring quantity discounts, tax rules, and delivery freight matrices.' },
-      { step: '03', title: 'Payment & Checkout Engine', desc: 'Integrating secure tokenized payment flows and automated receipts.' },
-      { step: '04', title: 'ERP Inventory Integration', desc: 'Wiring real-time stock deduction and dispatch tracking.' },
+      {
+        step: "01",
+        title: "Catalog & Product Architecture",
+        desc: "Structure categories, products, variants, attributes, technical documents, pricing, and search/filter requirements.",
+      },
+      {
+        step: "02",
+        title: "Commerce Workflow Design",
+        desc: "Define product enquiry, RFQ, account, checkout, payment, order, shipping, and notification workflows.",
+      },
+      {
+        step: "03",
+        title: "Payment & Business Integration",
+        desc: "Connect payment providers, ERP or inventory systems, customer workflows, and order management where required.",
+      },
+      {
+        step: "04",
+        title: "QA & Launch",
+        desc: "Validate catalogues, checkout, payment states, order workflows, mobile behavior, admin processes, and analytics.",
+      },
     ],
-    useCases: ['Industrial process equipment RFQ catalog', 'B2B electrical component wholesale store', 'D2C luxury lifestyle brand portal'],
-    deliverables: ['Complete e-commerce platform', 'Payment gateway certification', 'Admin store manager', 'Order fulfillment guide'],
+    useCases: [
+      "Industrial equipment and technical product catalogues",
+      "B2B wholesale portals",
+      "Retail and D2C commerce websites",
+    ],
+    deliverables: [
+      "Production commerce platform",
+      "Product and catalogue management",
+      "Payment integration",
+      "Order and administration workflows",
+    ],
     faqs: [
-      { question: 'Can the portal support both instant online payments and formal Request-for-Quotation (RFQ) modes?', answer: 'Yes. Our hybrid commercial engine allows standard items to be purchased directly while complex engineering assemblies route through formal RFQ generation.' },
+      {
+        question:
+          "Can an e-commerce portal support both direct purchase and RFQ-based sales?",
+        answer:
+          "Yes. The platform can be designed so standard products can follow an online purchase flow while complex or configurable products use an enquiry or Request-for-Quotation workflow.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'web-development', 'erp-development'],
-    relatedIndustries: ['manufacturing-engineering', 'retail-ecommerce', 'ecommerce-platforms'],
+    relatedServices: [
+      "custom-software-development",
+      "web-development",
+      "erp-development",
+    ],
+    relatedIndustries: [
+      "manufacturing-engineering",
+      "retail-ecommerce",
+      "ecommerce-platforms",
+    ],
   },
+
   {
-    id: 'srv-19',
-    slug: 'system-integrations',
-    title: 'Enterprise System Integrations',
-    category: 'Integration & Middleware',
-    shortDesc: 'Connecting legacy databases, government portals, ERPs, payment gateways, SMS providers, and cloud services seamlessly.',
-    overview: 'Break down operational silos. We build reliable middleware and data bridges that synchronize critical information across disparate enterprise and government applications.',
-    businessProblems: ['Islands of data trapped in disparate legacy software requiring duplicate manual entry', 'Failed sync scripts corrupting accounting balances across systems', 'Lack of real-time event propagation between departments'],
-    solution: 'Idempotent integration middleware utilizing message brokers, queue workers, schema transformers, and automated error recovery to keep all your systems perfectly aligned.',
-    features: ['Bi-directional Database Synchronization', 'REST & SOAP Webhook Connectors', 'Message Queues & Event Handlers', 'Payload Validation & Schema Mapping', 'Automated Reconciliation Audits'],
-    benefits: ['Single source of truth across all organizational software', 'Zero double-entry workload for administrative staff', 'Immediate notification across departments when critical events occur'],
-    technologies: ['Node.js', 'Python', 'Redis', 'RabbitMQ', 'PostgreSQL', 'Docker'],
+    id: "srv-19",
+    slug: "system-integrations",
+    title: "Enterprise System Integration",
+    category: "Integration & Middleware",
+    shortDesc:
+      "Secure integrations connecting websites, mobile apps, ERPs, CRMs, payment gateways, databases, communication services, and third-party platforms.",
+    overview:
+      "ADYANTA Technologies builds middleware and integration services that connect applications and reduce manual data exchange. Integrations can include REST APIs, webhooks, database synchronization, payment services, SMS and messaging systems, internal applications, and approved third-party platforms.",
+    businessProblems: [
+      "Data trapped inside disconnected applications",
+      "Manual re-entry of information between teams and software platforms",
+      "Unreliable synchronization processes without clear logging or recovery procedures",
+    ],
+    solution:
+      "We design integration layers with validation, transformation, queue processing, retries, reconciliation, logging, monitoring, and controlled data movement according to the connected systems.",
+    features: [
+      "REST API and Webhook Integrations",
+      "Database and Data Synchronization",
+      "Message Queues & Background Processing",
+      "Data Validation & Transformation",
+      "Integration Logging and Reconciliation",
+    ],
+    benefits: [
+      "Reduced duplicate data entry",
+      "More connected business systems",
+      "Better visibility into integration failures and data flow",
+    ],
+    technologies: [
+      "Node.js",
+      "Python",
+      "Laravel",
+      "Redis",
+      "RabbitMQ",
+      "PostgreSQL",
+    ],
     process: [
-      { step: '01', title: 'Endpoint Discovery', desc: 'Auditing API capabilities, authentication models, and data formats of both systems.' },
-      { step: '02', title: 'Transformation Logic', desc: 'Mapping and validating data types, date formats, and status enums.' },
-      { step: '03', title: 'Queue & Worker Deployment', desc: 'Implementing reliable retry workers to handle temporary network dropped packets.' },
-      { step: '04', title: 'Reconciliation Testing', desc: 'Verifying that transactions match 100% across both destination databases.' },
+      {
+        step: "01",
+        title: "Integration Discovery",
+        desc: "Review source and destination systems, available APIs, authentication, data formats, limits, and business rules.",
+      },
+      {
+        step: "02",
+        title: "Data Mapping",
+        desc: "Define field mappings, transformations, validation, identifiers, statuses, and synchronization direction.",
+      },
+      {
+        step: "03",
+        title: "Middleware Development",
+        desc: "Build connectors, workers, queues, retries, validation, logs, alerts, and controlled data transfer processes.",
+      },
+      {
+        step: "04",
+        title: "Reconciliation & Monitoring",
+        desc: "Verify synchronization accuracy and provide tools for failed records, retries, audit records, and operational monitoring.",
+      },
     ],
-    useCases: ['Municipal portal integration with treasury payment systems', 'CRM lead synchronization with manufacturing plant ERP', 'Website inquiry routing into corporate WhatsApp queues'],
-    deliverables: ['Middleware microservice', 'Data mapping dictionary', 'Integration health monitor'],
+    useCases: [
+      "ERP and CRM synchronization",
+      "Payment, SMS, WhatsApp, and communication integrations",
+      "Legacy application and database integration",
+    ],
+    deliverables: [
+      "Integration or middleware services",
+      "Data mapping documentation",
+      "API and webhook configuration",
+      "Monitoring and troubleshooting documentation",
+    ],
     faqs: [
-      { question: 'Can you integrate modern web platforms with old on-premise legacy database servers?', answer: 'Yes. We construct secure tunneling bridges and read-only replica adapters to extract and synchronize legacy data safely.' },
+      {
+        question:
+          "Can ADYANTA connect a modern application with an older legacy database?",
+        answer:
+          "Yes. Depending on the legacy system's access model, we can use controlled database connectors, APIs, read replicas, export/import interfaces, or an integration layer to move approved data between systems.",
+      },
     ],
-    relatedServices: ['api-development', 'workflow-automation', 'custom-software-development'],
-    relatedIndustries: ['government-municipal', 'manufacturing-engineering', 'bfsi-finance'],
+    relatedServices: [
+      "api-development",
+      "workflow-automation",
+      "custom-software-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "manufacturing-engineering",
+      "bfsi-finance",
+    ],
   },
+
   {
-    id: 'srv-20',
-    slug: 'technical-seo',
-    title: 'Technical SEO & Web Performance',
-    category: 'Digital Optimization',
-    shortDesc: 'Core Web Vitals acceleration, structured schema injection, canonical URL architecture, and deep crawlability engineering.',
-    overview: 'SEO is an engineering discipline. We optimize server headers, DOM hierarchies, schema graphs, and rendering speeds so Google ranks your enterprise at the top for lucrative search terms.',
-    businessProblems: ['Websites invisible on Google searches despite expensive content creation', 'Failing Google Core Web Vitals resulting in search ranking penalties', 'Duplicate content and missing structured schema confusing search crawlers'],
-    solution: 'Deep technical SEO: JSON-LD structured schemas, semantic HTML5, sub-second LCP (Largest Contentful Paint), automated XML sitemaps, and robots.txt directives.',
-    features: ['100/100 Core Web Vitals Audits', 'Structured JSON-LD Schema Graphs', 'Canonical & OpenGraph Management', 'Dynamic XML Sitemaps & Robots Directives', 'Mobile Usability & Crawl Budget Optimization'],
-    benefits: ['Command page-one organic Google search rankings in target industries', 'Dramatically reduce Google ad spend by capturing high-intent organic traffic', 'Superior mobile user experience with zero layout shift (CLS)'],
-    technologies: ['Schema.org', 'Google Search Console', 'Lighthouse', 'Vite', 'Cloudflare Edge'],
+    id: "srv-20",
+    slug: "technical-seo",
+    title: "Technical SEO & Web Performance",
+    category: "Digital Optimization",
+    shortDesc:
+      "Technical SEO, crawlability, structured data, site architecture, Core Web Vitals, metadata, internal linking, and performance optimization.",
+    overview:
+      "ADYANTA Technologies approaches technical SEO as part of website engineering. We improve crawlability, semantic page structure, canonicalization, structured data, metadata, internal links, media handling, frontend performance, and indexability to create a stronger technical foundation for organic search.",
+    businessProblems: [
+      "Search engines unable to clearly understand website structure and page relationships",
+      "Slow pages, large assets, layout instability, or poor mobile usability",
+      "Duplicate URLs, weak internal linking, missing metadata, or incomplete structured data",
+    ],
+    solution:
+      "We implement technical SEO improvements across information architecture, HTML semantics, metadata, canonical URLs, robots directives, XML sitemaps, JSON-LD structured data, media optimization, rendering, and performance.",
+    features: [
+      "Technical Crawl & Indexability Review",
+      "JSON-LD Structured Data",
+      "Canonical and Metadata Management",
+      "XML Sitemap and Robots Configuration",
+      "Core Web Vitals and Frontend Performance Optimization",
+    ],
+    benefits: [
+      "Clearer website structure for users and search engines",
+      "Improved technical foundation for organic visibility",
+      "Faster and more usable web experiences",
+    ],
+    technologies: [
+      "Schema.org",
+      "Google Search Console",
+      "Lighthouse",
+      "Vite",
+      "CDN / Edge Delivery",
+    ],
     process: [
-      { step: '01', title: 'Technical Crawl Audit', desc: 'Scanning for 404s, redirect chains, orphan pages, and slow assets.' },
-      { step: '02', title: 'Asset & Bundle Optimization', desc: 'Converting images to WebP/AVIF, deferring scripts, and inlining critical CSS.' },
-      { step: '03', title: 'Schema Graph Implementation', desc: 'Encoding Organization, Service, LocalBusiness, FAQ, and Article schemas.' },
-      { step: '04', title: 'Search Console Verification', desc: 'Submitting clean sitemaps and monitoring index coverage in Google Search Console.' },
+      {
+        step: "01",
+        title: "Technical SEO Audit",
+        desc: "Review indexability, redirects, canonical URLs, metadata, internal links, broken pages, page structure, and crawl signals.",
+      },
+      {
+        step: "02",
+        title: "Performance Optimization",
+        desc: "Optimize images, JavaScript, CSS, fonts, rendering, caching, and asset delivery based on the actual application.",
+      },
+      {
+        step: "03",
+        title: "Structured Data & Semantic SEO",
+        desc: "Implement relevant Schema.org entities, semantic HTML, content hierarchy, internal links, and page-specific metadata.",
+      },
+      {
+        step: "04",
+        title: "Search Monitoring",
+        desc: "Validate sitemap and indexing setup, monitor Search Console data, and address technical issues discovered after deployment.",
+      },
     ],
-    useCases: ['Municipal civic portal indexing for citizen search queries', 'Industrial B2B equipment search dominance', 'Real estate developer local and national search visibility'],
-    deliverables: ['Audit and remediation report', 'JSON-LD schema implementations', 'Google Search Console verified setup'],
+    useCases: [
+      "Corporate and service websites",
+      "Industrial B2B websites and product catalogues",
+      "Local and regional business websites",
+    ],
+    deliverables: [
+      "Technical SEO audit",
+      "Implemented SEO improvements",
+      "Structured data configuration",
+      "Performance and crawlability documentation",
+    ],
     faqs: [
-      { question: 'What is the impact of Google Core Web Vitals on search rankings?', answer: 'Google uses Core Web Vitals (LCP, FID/INP, CLS) as a direct ranking signal; fast, stable pages are rewarded with higher organic visibility and lower bounce rates.' },
+      {
+        question:
+          "Does technical SEO guarantee a specific Google ranking?",
+        answer:
+          "No. Technical SEO improves crawlability, structure, performance, and search-engine understanding, but rankings depend on many factors including content quality, competition, relevance, authority, user behavior, and search intent.",
+      },
     ],
-    relatedServices: ['web-development', 'react-development', 'ui-ux-design'],
-    relatedIndustries: ['manufacturing-engineering', 'real-estate-infrastructure', 'healthcare-hospitals'],
+    relatedServices: [
+      "web-development",
+      "react-development",
+      "ui-ux-design",
+    ],
+    relatedIndustries: [
+      "manufacturing-engineering",
+      "real-estate-infrastructure",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-21',
-    slug: 'digital-transformation',
-    title: 'Digital Transformation & Advisory',
-    category: 'Consulting & Strategy',
-    shortDesc: 'Strategic technology roadmaps, legacy modernization blueprints, and engineering leadership for public and private organizations.',
-    overview: 'Transition your organization from antiquated, paper-heavy operations to agile, digital-first excellence with ADYANTA senior architectural consulting.',
-    businessProblems: ['Leadership uncertainty regarding which technology stack to invest in', 'Resistance to change among staff accustomed to legacy paper registers', 'Failed software procurement projects that drained budget with zero delivered value'],
-    solution: 'Pragmatic, milestone-driven digital transformation roadmaps based on proven municipal and industrial deployments with measurable KPIs at every phase.',
-    features: ['Architecture & Capability Audits', 'Technology Stack Evaluation & Selection', 'Risk Mitigation & Phased Roadmaps', 'Vendor & RFP Technical Specification Writing', 'Executive Change Management Guidance'],
-    benefits: ['Avoid multi-crore software procurement blunders', 'Secure buy-in from operational staff through intuitive interface design', 'Achieve clear, verifiable operational ROI within 90 days'],
-    technologies: ['Enterprise Architecture', 'BPMN 2.0', 'UML', 'Cloud Economics', 'Security Frameworks'],
+    id: "srv-21",
+    slug: "digital-transformation",
+    title: "Digital Transformation & Technology Advisory",
+    category: "Consulting & Strategy",
+    shortDesc:
+      "Technology strategy, process digitization, application modernization, architecture planning, and roadmap consulting for growing organizations.",
+    overview:
+      "ADYANTA Technologies helps businesses and institutions assess current technology environments, identify process bottlenecks, prioritize digital initiatives, and create practical software roadmaps. Advisory can cover applications, integrations, data, cloud, security, workflow automation, modernization, and implementation planning.",
+    businessProblems: [
+      "Uncertainty about which technology projects should be prioritized",
+      "Business processes still dependent on paper, spreadsheets, and disconnected tools",
+      "Technology investments that do not clearly map to operational requirements",
+    ],
+    solution:
+      "We create structured digital transformation roadmaps based on current-state analysis, stakeholder needs, business impact, technical dependencies, security requirements, and practical implementation stages.",
+    features: [
+      "Technology and Architecture Assessment",
+      "Business Process Digitization Planning",
+      "Legacy Modernization Roadmaps",
+      "Technical RFP and Requirement Support",
+      "Implementation Governance",
+    ],
+    benefits: [
+      "Clearer prioritization of technology initiatives",
+      "Better alignment between business operations and software",
+      "Reduced technical and implementation uncertainty",
+    ],
+    technologies: [
+      "Enterprise Architecture",
+      "BPMN",
+      "UML",
+      "Cloud Architecture",
+      "Security Frameworks",
+    ],
     process: [
-      { step: '01', title: 'Stakeholder Interviews', desc: 'Understanding operational friction across leadership, managers, and frontline workers.' },
-      { step: '02', title: 'System & Data Audit', desc: 'Documenting current software assets, data silos, and technical debt.' },
-      { step: '03', title: 'Strategic Roadmap Design', desc: 'Prioritizing projects based on immediate business impact vs technical complexity.' },
-      { step: '04', title: 'Execution Governance', desc: 'Providing engineering oversight during development and deployment phases.' },
+      {
+        step: "01",
+        title: "Stakeholder Discovery",
+        desc: "Understand business objectives, operational challenges, systems, users, data dependencies, and organizational priorities.",
+      },
+      {
+        step: "02",
+        title: "Current-State Assessment",
+        desc: "Review existing applications, technology stack, infrastructure, data flows, security posture, and process bottlenecks.",
+      },
+      {
+        step: "03",
+        title: "Transformation Roadmap",
+        desc: "Prioritize initiatives into practical phases with dependencies, architecture requirements, risks, and implementation milestones.",
+      },
+      {
+        step: "04",
+        title: "Execution Support",
+        desc: "Provide technical guidance, architecture oversight, vendor coordination, or implementation support as required.",
+      },
     ],
-    useCases: ['Municipal corporation paperless governance strategy', 'Industrial conglomerate legacy ERP modernization plan', 'Healthcare chain digital patient intake transformation'],
-    deliverables: ['Digital transformation master blueprint', 'Technology selection matrix', 'Project milestone schedule'],
+    useCases: [
+      "Business process digitization",
+      "Legacy ERP and application modernization",
+      "Enterprise software and cloud transformation planning",
+    ],
+    deliverables: [
+      "Digital transformation roadmap",
+      "Technology architecture documentation",
+      "Requirement and implementation plan",
+      "Technical decision recommendations",
+    ],
     faqs: [
-      { question: 'How do you ensure employees actually adopt the new digital platforms?', answer: 'We prioritize user ergonomics and conduct role-specific training sessions, designing interfaces so intuitive that they require zero formal manual reading.' },
+      {
+        question:
+          "Can ADYANTA help before software development begins?",
+        answer:
+          "Yes. Discovery, process mapping, technical assessment, architecture planning, requirement definition, and implementation roadmaps can be completed before full development begins.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'legacy-modernization', 'erp-development'],
-    relatedIndustries: ['government-municipal', 'manufacturing-engineering', 'healthcare-hospitals'],
+    relatedServices: [
+      "custom-software-development",
+      "legacy-modernization",
+      "erp-development",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "manufacturing-engineering",
+      "healthcare-hospitals",
+    ],
   },
+
   {
-    id: 'srv-22',
-    slug: 'legacy-modernization',
-    title: 'Legacy Modernization & Cloud Migration',
-    category: 'Engineering & Software',
-    shortDesc: 'Refactoring outdated, vulnerable systems into modern, cloud-native architectures with zero operational downtime.',
-    overview: 'Rescue your mission-critical applications from obsolete languages, unsupported servers, and security vulnerabilities without risking data loss or operational freeze.',
-    businessProblems: ['Critical business software running on ancient PHP 5, unsupported servers, or vulnerable frameworks', 'Fear of system crashes if modifications are attempted by current staff', 'Inability to integrate legacy systems with modern mobile apps or cloud APIs'],
-    solution: 'The Strangler Fig pattern migration: step-by-step extraction of legacy modules into modern Laravel/React microservices while keeping the core business running seamlessly.',
-    features: ['Zero-Downtime Data Migration', 'Strangler Fig Decoupling Pattern', 'Automated Data Validation Scripts', 'Clean Database Schema Normalization', 'Modern Security Hardening'],
-    benefits: ['Eliminate security vulnerabilities and server crash risks permanently', 'Unlock mobile app and API capabilities for your core business data', 'Preserve decades of valuable historical data without loss'],
-    technologies: ['PHP 8.3', 'Laravel 13', 'React', 'Docker', 'MySQL / PostgreSQL', 'Bash'],
+    id: "srv-22",
+    slug: "legacy-modernization",
+    title: "Legacy Modernization & Application Migration",
+    category: "Engineering & Software",
+    shortDesc:
+      "Modernize outdated applications, frameworks, databases, and infrastructure while preserving critical business data and workflows.",
+    overview:
+      "ADYANTA Technologies helps organizations modernize legacy software without treating existing systems as disposable. We assess older applications, dependencies, databases, integrations, security risks, and business-critical workflows before planning phased migration to maintainable modern architectures.",
+    businessProblems: [
+      "Unsupported software versions and outdated application frameworks",
+      "Critical business processes trapped inside difficult-to-maintain legacy systems",
+      "Legacy applications that cannot easily support new APIs, mobile applications, integrations, or modern infrastructure",
+    ],
+    solution:
+      "We use phased modernization strategies such as modular refactoring, API extraction, controlled data migration, parallel validation, incremental module replacement, and infrastructure modernization according to project risk.",
+    features: [
+      "Legacy Application Assessment",
+      "Incremental Module Modernization",
+      "Database Migration & Validation",
+      "API-Based Decoupling",
+      "Security and Infrastructure Modernization",
+    ],
+    benefits: [
+      "Extend the life of critical business applications",
+      "Reduce technical debt and security exposure",
+      "Create a clearer path toward APIs, mobile apps, cloud, and future integrations",
+    ],
+    technologies: [
+      "Modern PHP",
+      "Laravel",
+      "React",
+      "Docker",
+      "MySQL / PostgreSQL",
+      "Linux",
+    ],
     process: [
-      { step: '01', title: 'Legacy Code Profiling', desc: 'Mapping database relationships, hidden dependencies, and undocumented logic.' },
-      { step: '02', title: 'Parallel Schema Setup', desc: 'Creating normalized modern schemas with automated real-time replication.' },
-      { step: '03', title: 'Incremental Feature Porting', desc: 'Migrating one operational module at a time behind an API reverse proxy.' },
-      { step: '04', title: 'Decommissioning', desc: 'Retiring the legacy server once all workflows are certified on the new architecture.' },
+      {
+        step: "01",
+        title: "Legacy System Assessment",
+        desc: "Map code, databases, dependencies, integrations, user roles, undocumented business rules, and operational risks.",
+      },
+      {
+        step: "02",
+        title: "Modernization Strategy",
+        desc: "Select a suitable migration approach based on downtime constraints, business criticality, data complexity, and desired architecture.",
+      },
+      {
+        step: "03",
+        title: "Incremental Migration",
+        desc: "Modernize or extract modules in controlled phases while validating data and business behavior against the legacy system.",
+      },
+      {
+        step: "04",
+        title: "Cutover & Stabilization",
+        desc: "Complete final validation, migrate or synchronize approved data, switch production workflows, monitor the new platform, and document the architecture.",
+      },
     ],
-    useCases: ['Migrating civic licensing database from legacy PHP 5.4 to Laravel 13', 'Upgrading industrial desktop ERP to secure web cloud platform', 'Porting monolithic government database to sovereign cloud cluster'],
-    deliverables: ['Modernized codebase', 'Migrated verified database', 'Zero-downtime cutover report', 'Architecture manual'],
+    useCases: [
+      "Legacy PHP application modernization",
+      "Old ERP to modern web platform migration",
+      "Legacy database integration and application replacement",
+    ],
+    deliverables: [
+      "Modernized application codebase",
+      "Data migration and validation utilities",
+      "Migration and cutover documentation",
+      "New architecture and deployment documentation",
+    ],
     faqs: [
-      { question: 'Can legacy modernization be done without interrupting daily operations?', answer: 'Yes. We run the old and new systems in parallel with real-time bi-directional data replication until the new system is fully certified.' },
+      {
+        question:
+          "Can a legacy application be modernized without replacing the entire system at once?",
+        answer:
+          "Yes. A phased approach can modernize selected modules, APIs, interfaces, or infrastructure progressively while keeping critical business operations running during the transition.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'laravel-development', 'cloud-devops-infrastructure'],
-    relatedIndustries: ['government-municipal', 'manufacturing-engineering', 'bfsi-finance'],
+    relatedServices: [
+      "custom-software-development",
+      "laravel-development",
+      "cloud-devops-infrastructure",
+    ],
+    relatedIndustries: [
+      "government-municipal",
+      "manufacturing-engineering",
+      "bfsi-finance",
+    ],
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/* INDUSTRIES                                                                 */
+/* -------------------------------------------------------------------------- */
+
 export const ALL_21_INDUSTRIES: IndustryItem[] = [
   {
-    id: 'ind-1',
-    slug: 'government-municipal',
-    name: 'Municipal Corporations & Public Sector',
-    category: 'Public Administration',
-    overview: 'Specialized digital infrastructure empowering urban local bodies, municipal corporations, and statutory boards to deliver transparent citizen services.',
+    id: "ind-1",
+    slug: "government-municipal",
+    name: "Municipal Corporations & Government Technology",
+    category: "Public Administration",
+    overview:
+      "Digital platforms for municipal corporations, government departments, statutory bodies, citizen services, regulatory workflows, public information, applications, certificates, and departmental operations.",
     challenges: [
-      'High volume of paper applications leading to public frustration and loss of records',
-      'Complex inter-agency coordination between Fire, Police, and Engineering departments',
-      'Stringent security, auditability, and Right to Services (RTS) compliance requirements',
+      "Paper-based applications and fragmented citizen-service processes",
+      "Multiple departmental approvals and coordination requirements",
+      "High security, auditability, accessibility, and operational governance requirements",
     ],
     opportunities: [
-      'Transitioning to 100% faceless, contactless civic administration',
-      'Tamper-evident audit trails and verifiable QR-code digital certificates',
-      'Real-time municipal revenue collection through secure payment gateways',
+      "Digitizing citizen applications, registrations, licences, and service requests",
+      "Centralizing departmental workflows, records, notifications, and reporting",
+      "Improving public access to information through responsive and accessible digital portals",
     ],
-    relevantServices: ['custom-software-development', 'laravel-development', 'cybersecurity-application-security'],
-    relevantSolutions: ['e-governance-citizen-service-platforms', 'business-process-workflow-automation'],
-    workflowExample: 'Citizen applies for civic license online -> Uploads documents -> System verifies via automated rules -> Departmental officer digitally signs certificate -> Citizen downloads verifiable QR license.',
-    technologyOptions: ['Laravel 13', 'PHP 8.3', 'MariaDB', 'React / TypeScript', 'Redis', 'Docker'],
-    securityConsiderations: ['CERT-In security compliance', 'Role-based authorization', 'Encrypted citizen record storage'],
+    relevantServices: [
+      "custom-software-development",
+      "laravel-development",
+      "cybersecurity-application-security",
+    ],
+    relevantSolutions: [
+      "e-governance-citizen-service-platforms",
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Citizen submits an online application -> Uploads supporting documents -> Department reviews the application -> Required approvals are completed -> Status and final output are made available through the digital platform.",
+    technologyOptions: [
+      "Laravel",
+      "Modern PHP",
+      "MySQL / MariaDB",
+      "React / TypeScript",
+      "Redis",
+      "Docker",
+    ],
+    securityConsiderations: [
+      "Role-based access control",
+      "Secure administrative authentication",
+      "Audit logging and protected document access",
+    ],
     verifiedCaseStudies: [
-      'panvel-municipal-corporation-main-portal',
-      'pmc-fire-brigade-noc-application',
-      'umc-disability-welfare-scheme-portal',
-      'umc-marriage-registration-portal',
-      'pmc-marriage-registration-portal',
-      'umc-festival-pandal-registration',
-      'pmc-dog-license-portal',
-      'pmc-cat-license-portal',
+      "panvel-municipal-corporation-main-portal",
+      "pmc-fire-brigade-noc-application",
+      "umc-disability-welfare-scheme-portal",
+      "umc-marriage-registration-portal",
+      "pmc-marriage-registration-portal",
+      "umc-festival-pandal-registration",
+      "pmc-dog-license-portal",
+      "pmc-cat-license-portal",
     ],
     faqs: [
-      { question: 'Do your civic platforms comply with Maharashtra Right to Public Services Act (RTS)?', answer: 'Yes. Our systems feature statutory SLA clocks, automated escalation timers, and citizen SMS tracking to ensure RTS compliance.' },
+      {
+        question:
+          "Can ADYANTA build municipal citizen service and e-governance portals?",
+        answer:
+          "Yes. Municipal platforms can include online applications, document workflows, departmental dashboards, role-based approvals, status tracking, notifications, reporting, public information, and other approved citizen-service functions.",
+      },
     ],
   },
+
   {
-    id: 'ind-2',
-    slug: 'manufacturing-engineering',
-    name: 'Process Equipment & Manufacturing',
-    category: 'Industrial',
-    overview: 'Digital platforms, parametric product catalogs, and shop-floor ERP solutions built for heavy machinery, filtration, and process equipment manufacturers.',
+    id: "ind-2",
+    slug: "manufacturing-engineering",
+    name: "Manufacturing, Process Equipment & Engineering",
+    category: "Industrial",
+    overview:
+      "Technology solutions for manufacturers, process equipment companies, engineering organizations, EPC contractors, industrial suppliers, and B2B technical businesses.",
     challenges: [
-      'Complex technical parameters that cannot be conveyed via standard consumer e-commerce catalogs',
-      'International buyers in chemical and pharma sectors needing verifiable standard compliance (ASME/GMP)',
-      'Fragmented communication between sales engineers, estimators, and shop-floor production',
+      "Complex product specifications that are difficult to represent in generic catalogues",
+      "Manual coordination between sales, engineering, procurement, and production teams",
+      "Disconnected technical documents, RFQs, customer enquiries, and operational records",
     ],
     opportunities: [
-      'Global discovery through deep technical SEO and structured engineering specifications',
-      'Automated RFQ generation calculating sizing, pressure ratings, and metallurgical requirements',
-      'Centralized lead tracking ensuring no multi-million rupee industrial tender falls through the cracks',
+      "Technical B2B catalogues with structured specifications and search",
+      "Digital RFQ and enquiry workflows for engineering buyers",
+      "ERP, CRM, workflow automation, and business reporting for industrial operations",
     ],
-    relevantServices: ['web-development', 'erp-development', 'custom-software-development'],
-    relevantSolutions: ['industrial-b2b-commerce-rfq-systems', 'business-process-workflow-automation'],
-    workflowExample: 'EPC contractor enters design volume and pressure requirements -> System recommends standard or custom reactor models -> Generates comprehensive RFQ with technical drawings.',
-    technologyOptions: ['React TypeScript', 'Laravel Core API', 'PostgreSQL / MySQL', 'Redis Caching'],
-    securityConsiderations: ['Protection of proprietary CAD/engineering designs', 'Secure client portal access'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment'],
+    relevantServices: [
+      "web-development",
+      "erp-development",
+      "custom-software-development",
+    ],
+    relevantSolutions: [
+      "industrial-b2b-commerce-rfq-systems",
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Engineering buyer reviews technical product information -> Selects relevant specifications -> Submits structured RFQ -> Sales and engineering teams receive the enquiry -> Commercial and technical follow-up continues through the business workflow.",
+    technologyOptions: [
+      "React / TypeScript",
+      "Laravel",
+      "PostgreSQL / MySQL",
+      "Redis",
+      "REST APIs",
+    ],
+    securityConsiderations: [
+      "Protection of proprietary technical documents",
+      "Controlled access to client and engineering data",
+      "Secure RFQ and enquiry transmission",
+    ],
+    verifiedCaseStudies: ["shiv-shakkti-process-equipment"],
     faqs: [
-      { question: 'Can the platform handle multi-currency quotations for international industrial buyers?', answer: 'Yes, our RFQ engines support multi-currency pricing, Incoterms specification, and export documentation workflows.' },
+      {
+        question:
+          "Can an industrial website include technical specifications and RFQ functionality?",
+        answer:
+          "Yes. Industrial platforms can include structured product catalogues, specification filters, downloadable technical documents, configurable enquiry forms, and RFQ workflows based on the business process.",
+      },
     ],
   },
+
   {
-    id: 'ind-3',
-    slug: 'real-estate-infrastructure',
-    name: 'Real Estate Infrastructure & Construction',
-    category: 'Built Environment',
-    overview: 'High-end digital property showcases, mission-critical facility portals, and luxury developer platforms designed for institutional investors and discerning homebuyers.',
+    id: "ind-3",
+    slug: "real-estate-infrastructure",
+    name: "Real Estate, Construction & Infrastructure",
+    category: "Built Environment",
+    overview:
+      "Digital platforms for real-estate developers, builders, infrastructure companies, architecture firms, data-center organizations, and construction businesses.",
     challenges: [
-      'Standard real estate templates look generic and fail to inspire luxury or institutional confidence',
-      'Strict statutory RERA compliance requiring transparent milestone and document publication',
-      'Managing high-ticket lead lifecycles across sales desks and channel partners',
+      "Large volumes of property, project, technical, and compliance information",
+      "Difficulty maintaining consistent project information across marketing channels",
+      "Lead management and enquiry follow-up across sales teams and locations",
     ],
     opportunities: [
-      'Immersive digital property tours, interactive floor plans, and live construction updates',
-      'Direct CRM integration connecting ad campaigns, WhatsApp inquiries, and site-visit bookings',
-      'Institutional presentation of mission-critical MEP and hyperscale construction capabilities',
+      "High-quality property and infrastructure project websites",
+      "Structured project, location, amenity, and compliance information",
+      "Integrated enquiry, CRM, site-visit, and sales workflows",
     ],
-    relevantServices: ['web-development', 'custom-software-development', 'crm-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Prospective buyer explores project master plan -> Books private site consultation -> System notifies relationship manager and sends automated WhatsApp calendar invite.',
-    technologyOptions: ['React', 'TypeScript', 'Tailwind CSS', 'High-Bandwidth Asset CDN'],
-    securityConsiderations: ['RERA compliance verification', 'High-security client inquiry encryption'],
-    verifiedCaseStudies: ['jett4-data-center-construction', 'bhairaav-group-builders-developers', 'damian-corporate'],
+    relevantServices: [
+      "web-development",
+      "custom-software-development",
+      "crm-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Visitor explores a project -> Reviews project information, location, and amenities -> Submits an enquiry or site-visit request -> Sales team receives the lead -> Follow-up is managed through the CRM workflow.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "Tailwind CSS",
+      "CDN Infrastructure",
+    ],
+    securityConsiderations: [
+      "Secure lead and enquiry handling",
+      "Protected administrative access",
+      "Controlled document publishing",
+    ],
+    verifiedCaseStudies: [
+      "jett4-data-center-construction",
+      "bhairaav-group-builders-developers",
+      "damian-corporate",
+    ],
     faqs: [
-      { question: 'How do you ensure rapid loading of high-resolution architectural photography?', answer: 'We employ modern WebP formats, responsive image srcset attributes, and edge CDN distribution to guarantee instant visual rendering.' },
+      {
+        question:
+          "Can ADYANTA develop real-estate websites with lead capture and CRM integration?",
+        answer:
+          "Yes. Real-estate websites can include project pages, galleries, location information, enquiry forms, site-visit workflows, CRM integrations, WhatsApp contact paths, and other business-specific features.",
+      },
     ],
   },
+
   {
-    id: 'ind-4',
-    slug: 'healthcare-hospitals',
-    name: 'Healthcare, Clinics & Hospital Systems',
-    category: 'Healthcare & Life Sciences',
-    overview: 'Secure patient management systems, outpatient booking engines, telemedicine platforms, and clinical diagnostic workflow portals.',
+    id: "ind-4",
+    slug: "healthcare-hospitals",
+    name: "Healthcare, Clinics & Hospital Technology",
+    category: "Healthcare & Life Sciences",
+    overview:
+      "Digital software for hospitals, clinics, healthcare organizations, patient workflows, appointments, administration, internal operations, and healthcare-related applications.",
     challenges: [
-      'Strict health data privacy compliance (HIPAA, DISHA)',
-      'High patient drop-off on slow, complicated appointment scheduling forms',
-      'Disconnected doctor schedules across multiple clinic branches',
+      "Sensitive information requiring controlled access and secure handling",
+      "Complex appointment, patient, staff, and departmental workflows",
+      "Need for simple and accessible experiences for patients and staff",
     ],
     opportunities: [
-      'Instant WhatsApp appointment booking and automated visit reminders',
-      'Secure digital health record vaults accessible by QR code',
-      'Multi-branch doctor consultation rota synchronization',
+      "Digital appointment and patient-service workflows",
+      "Secure portals for approved healthcare operations",
+      "Integration between internal systems, APIs, notifications, and support channels",
     ],
-    relevantServices: ['custom-software-development', 'react-development', 'mobile-app-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Patient selects specialty & doctor -> Chooses open slot -> Receives instant WhatsApp confirmation with clinic directions -> Doctor accesses records securely.',
-    technologyOptions: ['React', 'Laravel', 'PostgreSQL', 'Twilio / WhatsApp API'],
-    securityConsiderations: ['End-to-end patient record encryption', 'Role-based access by doctor/nurse credentials'],
-    verifiedCaseStudies: ['umc-disability-welfare-scheme-portal'],
+    relevantServices: [
+      "custom-software-development",
+      "react-development",
+      "mobile-app-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Patient or staff user selects the required service -> Completes the relevant form -> The request is routed to the appropriate department -> Status and follow-up are managed digitally.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "PostgreSQL",
+      "REST APIs",
+      "Secure Cloud Infrastructure",
+    ],
+    securityConsiderations: [
+      "Role-based access to sensitive records",
+      "Secure authentication and authorization",
+      "Controlled storage and transmission of sensitive information",
+    ],
+    verifiedCaseStudies: ["umc-disability-welfare-scheme-portal"],
     faqs: [
-      { question: 'Can the hospital portal integrate with our on-premise pathology lab software?', answer: 'Yes, we build secure API bridges that ingest lab test results and automatically notify patients when reports are ready.' },
+      {
+        question:
+          "Can healthcare applications be integrated with existing internal systems?",
+        answer:
+          "Yes. Where suitable APIs or approved integration methods are available, healthcare applications can exchange controlled data with existing systems, communication services, scheduling tools, and administrative platforms.",
+      },
     ],
   },
+
   {
-    id: 'ind-5',
-    slug: 'pharmaceuticals-life-sciences',
-    name: 'Pharmaceuticals & Life Sciences',
-    category: 'Healthcare & Life Sciences',
-    overview: 'Compliant product registries, batch serialization portals, and distributor order management software adhering to US FDA 21 CFR Part 11 and WHO-GMP norms.',
+    id: "ind-5",
+    slug: "pharmaceuticals-life-sciences",
+    name: "Pharmaceuticals & Life Sciences",
+    category: "Healthcare & Life Sciences",
+    overview:
+      "Enterprise software, product information platforms, documentation workflows, compliance-oriented systems, and business applications for pharmaceutical and life-science organizations.",
     challenges: [
-      'Stringent regulatory tracking across formulation, testing, and batch distribution',
-      'Counterfeit drug prevention in complex multi-tier supply chains',
-      'Maintaining tamper-proof electronic records and digital signature audits',
+      "Structured management of batches, products, records, and operational information",
+      "Need for traceable approvals and controlled electronic records",
+      "Complex coordination between manufacturing, quality, distribution, and commercial teams",
     ],
     opportunities: [
-      'QR-code serialization verification for end customers and chemists',
-      'Automated distributor order booking with real-time stock allocation',
-      'Audit-ready electronic batch manufacturing records (eBMR)',
+      "Digital product and documentation workflows",
+      "Traceable approvals, records, and audit trails",
+      "ERP, CRM, workflow, and integration platforms for operational teams",
     ],
-    relevantServices: ['custom-software-development', 'erp-development', 'cybersecurity-application-security'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Distributor scans batch barcode -> System validates manufacturing date & authenticity -> Confirms stock replenishment in ERP.',
-    technologyOptions: ['Laravel', 'PostgreSQL', 'Docker', 'Redis'],
-    securityConsiderations: ['21 CFR Part 11 electronic signature audit trails', 'AES-256 database encryption'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment'],
+    relevantServices: [
+      "custom-software-development",
+      "erp-development",
+      "cybersecurity-application-security",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Authorized user enters or imports operational information -> System validates required fields -> Relevant department reviews the record -> Approved information is stored with a traceable activity history.",
+    technologyOptions: [
+      "Laravel",
+      "PostgreSQL",
+      "Docker",
+      "Redis",
+      "Secure APIs",
+    ],
+    securityConsiderations: [
+      "Controlled access to quality and operational records",
+      "Audit logging",
+      "Secure storage of business and compliance information",
+    ],
+    verifiedCaseStudies: ["shiv-shakkti-process-equipment"],
     faqs: [
-      { question: 'Do your pharma portals support automated audit trails for regulatory inspectors?', answer: 'Yes, every data entry, approval, and status change is logged with immutable timestamps and user signatures.' },
+      {
+        question:
+          "Can pharmaceutical software include detailed audit trails and role-based approvals?",
+        answer:
+          "Yes. Enterprise applications can include role-specific permissions, approval steps, activity logging, document history, and traceability features according to the organization's requirements and compliance framework.",
+      },
     ],
   },
+
   {
-    id: 'ind-6',
-    slug: 'education-elearning',
-    name: 'Education & E-Learning Institutions',
-    category: 'Education',
-    overview: 'Student information systems, online admission management, campus fee payment engines, and learning management systems (LMS).',
+    id: "ind-6",
+    slug: "education-elearning",
+    name: "Education & E-Learning Platforms",
+    category: "Education",
+    overview:
+      "Web and mobile software for schools, colleges, training organizations, education businesses, admissions, student administration, online learning, fees, and communication.",
     challenges: [
-      'Overwhelming admission enquiry volumes during academic intake periods',
-      'Delayed fee collection reconciliation causing accounting friction',
-      'Disjointed student performance tracking across terms',
+      "High-volume admission and enquiry processes",
+      "Manual student records and administrative workflows",
+      "Need for accessible digital experiences for students, parents, faculty, and staff",
     ],
     opportunities: [
-      'Online paperless admission portals with instant document verification',
-      'Automated fee collection via UPI/Netbanking with zero reconciliation lag',
-      'Student and parent self-service portal for marks and attendance',
+      "Online admission and document submission",
+      "Student and parent self-service portals",
+      "Learning, communication, payment, attendance, and reporting workflows",
     ],
-    relevantServices: ['web-development', 'mobile-app-development', 'custom-software-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Student fills digital admission form -> Uploads marksheets -> Merit list generated automatically -> Parent pays fee online -> ID card generated.',
-    technologyOptions: ['React', 'Laravel', 'MySQL', 'Razorpay'],
-    securityConsiderations: ['Student personal data privacy protection', 'Secure payment tokenization'],
-    verifiedCaseStudies: ['panvel-municipal-corporation-main-portal'],
+    relevantServices: [
+      "web-development",
+      "mobile-app-development",
+      "custom-software-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Student or parent begins an application -> Submits required details and documents -> Institution reviews the application -> Fees or next steps are communicated -> Status remains available through the portal.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "MySQL",
+      "Payment APIs",
+      "Cloud Infrastructure",
+    ],
+    securityConsiderations: [
+      "Student information access controls",
+      "Secure payment handling",
+      "Role-based administration",
+    ],
+    verifiedCaseStudies: [
+      "panvel-municipal-corporation-main-portal",
+    ],
     faqs: [
-      { question: 'Can the admission portal handle heavy traffic spikes on result declaration days?', answer: 'Yes, our scalable architecture and Redis caching layers easily handle tens of thousands of simultaneous parents checking admission lists.' },
+      {
+        question:
+          "Can education portals support online admissions, documents, fees, and student dashboards?",
+        answer:
+          "Yes. Education platforms can combine admissions, document uploads, fees, applications, attendance, notifications, dashboards, and other institution-specific workflows.",
+      },
     ],
   },
+
   {
-    id: 'ind-7',
-    slug: 'bfsi-finance',
-    name: 'Banking, Financial Services & Insurance (BFSI)',
-    category: 'Finance',
-    overview: 'High-security financial portals, loan origination workflows, insurance claim processing engines, and investment analytics decks.',
+    id: "ind-7",
+    slug: "bfsi-finance",
+    name: "Banking, Financial Services & Insurance",
+    category: "Finance",
+    overview:
+      "Secure enterprise software and workflow systems for financial services, insurance, internal operations, customer platforms, document workflows, and API-driven processes.",
     challenges: [
-      'RBI, SEBI, and IRDAI strict compliance requirements',
-      'High risk of fraud in digital KYC and loan disbursement',
-      'Legacy core banking software unable to communicate with modern mobile apps',
+      "Strict security, authorization, auditing, and data-protection requirements",
+      "Complex customer onboarding and document-processing workflows",
+      "Legacy systems that require controlled integration with modern applications",
     ],
     opportunities: [
-      'Automated instant Aadhaar/PAN e-KYC verification',
-      'Algorithmic loan eligibility scoring based on bank statement parsing',
-      'Frictionless digital insurance onboarding and claims tracking',
+      "Digital customer and internal workflows",
+      "API-based integration with approved financial systems",
+      "Workflow automation, document processing, reporting, and secure portals",
     ],
-    relevantServices: ['custom-software-development', 'cybersecurity-application-security', 'api-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Borrower inputs loan amount & uploads statements -> System calculates debt-to-income ratio -> Underwriter reviews score -> Approves disbursement via payment gateway.',
-    technologyOptions: ['Laravel', 'React', 'PostgreSQL', 'Docker', 'HSM Encryption'],
-    securityConsiderations: ['Bank-grade TLS 1.3 encryption', 'Two-factor auth and biometric login'],
-    verifiedCaseStudies: ['umc-disability-welfare-scheme-portal'],
+    relevantServices: [
+      "custom-software-development",
+      "cybersecurity-application-security",
+      "api-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Customer or employee submits structured information -> System validates the data -> Authorized team reviews the request -> Required approvals are recorded -> Application status is updated.",
+    technologyOptions: [
+      "Laravel",
+      "React",
+      "PostgreSQL",
+      "Docker",
+      "Secure API Infrastructure",
+    ],
+    securityConsiderations: [
+      "Strong authentication and authorization",
+      "Protection of sensitive financial data",
+      "Detailed access and activity logging",
+    ],
+    verifiedCaseStudies: [
+      "umc-disability-welfare-scheme-portal",
+    ],
     faqs: [
-      { question: 'How do you ensure financial data security in web portals?', answer: 'We implement zero data leakage architectures, tokenized payloads, encrypted database columns, and regular third-party penetration audits.' },
+      {
+        question:
+          "Can financial software integrate with existing APIs and enterprise systems?",
+        answer:
+          "Yes. Approved APIs and controlled integration layers can connect customer-facing applications, internal workflows, document systems, notification services, and other enterprise platforms.",
+      },
     ],
   },
+
   {
-    id: 'ind-8',
-    slug: 'retail-ecommerce',
-    name: 'Retail & Consumer Goods (CPG)',
-    category: 'Retail',
-    overview: 'Omnichannel retail inventory platforms, store point-of-sale integrations, and customer loyalty management solutions.',
+    id: "ind-8",
+    slug: "retail-ecommerce",
+    name: "Retail & Consumer Businesses",
+    category: "Retail",
+    overview:
+      "Retail technology solutions for e-commerce, inventory, customer management, store operations, product catalogues, loyalty workflows, and omnichannel business processes.",
     challenges: [
-      'Inventory mismatch between physical retail stores and digital storefronts',
-      'Slow checkout counters during holiday retail rushes',
-      'Lack of unified customer purchase history across outlets',
+      "Inventory discrepancies between online and offline sales channels",
+      "Manual order, customer, and fulfilment processes",
+      "Limited visibility into customer activity and product performance",
     ],
     opportunities: [
-      'Real-time multi-store inventory synchronization',
-      'Cloud point-of-sale with barcode scanning and instant UPI receipts',
-      'Targeted WhatsApp promotions based on previous buying habits',
+      "Integrated e-commerce and inventory workflows",
+      "Customer accounts and personalized business journeys",
+      "Automated notifications, reporting, payments, and fulfilment operations",
     ],
-    relevantServices: ['ecommerce-portals', 'mobile-app-development', 'custom-software-development'],
-    relevantSolutions: ['industrial-b2b-commerce-rfq-systems'],
-    workflowExample: 'Item purchased in store -> POS deducts inventory instantly -> Syncs with central warehouse -> Updates online availability in milliseconds.',
-    technologyOptions: ['React', 'Laravel', 'Redis', 'PostgreSQL'],
-    securityConsiderations: ['PCI-DSS payment compliance', 'Customer phone number encryption'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment'],
+    relevantServices: [
+      "ecommerce-portals",
+      "mobile-app-development",
+      "custom-software-development",
+    ],
+    relevantSolutions: [
+      "industrial-b2b-commerce-rfq-systems",
+    ],
+    workflowExample:
+      "Customer discovers a product -> Places an order or enquiry -> Payment or approval is completed -> Order data moves into the fulfilment process -> Customer receives status updates.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "Redis",
+      "PostgreSQL / MySQL",
+      "Payment APIs",
+    ],
+    securityConsiderations: [
+      "Secure customer account handling",
+      "Payment integration security",
+      "Controlled access to business and order information",
+    ],
+    verifiedCaseStudies: [
+      "shiv-shakkti-process-equipment",
+    ],
     faqs: [
-      { question: 'Can the POS operate if store internet goes down temporarily?', answer: 'Yes, our retail POS features offline local SQLite caching that queues transactions and synchronizes automatically upon reconnect.' },
+      {
+        question:
+          "Can a retail platform connect e-commerce, inventory, orders, and customer data?",
+        answer:
+          "Yes. A custom retail platform can connect product information, inventory, orders, customer records, payments, fulfilment, notifications, and reporting based on the business workflow.",
+      },
     ],
   },
+
   {
-    id: 'ind-9',
-    slug: 'ecommerce-platforms',
-    name: 'E-Commerce & Marketplace Platforms',
-    category: 'Retail',
-    overview: 'Scalable multi-vendor marketplaces, B2B wholesale portals, and direct-to-consumer (D2C) brand flagships.',
+    id: "ind-9",
+    slug: "ecommerce-platforms",
+    name: "E-Commerce & Marketplace Platforms",
+    category: "Retail",
+    overview:
+      "Scalable B2B and B2C commerce platforms for multi-vendor marketplaces, wholesale businesses, direct-to-consumer brands, and digital product catalogues.",
     challenges: [
-      'Managing vendor commissions, split payouts, and multi-warehouse shipments',
-      'High server costs during flash sales and marketing promotional events',
-      'Complex returns, replacement, and automated refund lifecycles',
+      "Multiple vendors, products, pricing models, and fulfilment workflows",
+      "Complex order, refund, commission, and payment processes",
+      "Need for scalable catalogues and customer experiences",
     ],
     opportunities: [
-      'Automated vendor onboarding, product approval, and payout splitting',
-      'Elastic cloud autoscaling handling thousands of concurrent checkouts',
-      'AI-powered product recommendations boosting average order value (AOV)',
+      "Multi-vendor onboarding and administration",
+      "B2B pricing and RFQ workflows",
+      "Product, order, payment, vendor, and customer management from a central platform",
     ],
-    relevantServices: ['ecommerce-portals', 'cloud-devops-infrastructure', 'api-development'],
-    relevantSolutions: ['industrial-b2b-commerce-rfq-systems'],
-    workflowExample: 'Buyer orders from multiple vendors -> System splits orders -> Sends dispatch alerts to each seller -> Reconciles escrow payment upon delivery.',
-    technologyOptions: ['React', 'TypeScript', 'Laravel 13', 'Redis', 'Razorpay Route'],
-    securityConsiderations: ['Escrow payment protection', 'Anti-fraud checkout checks'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment'],
+    relevantServices: [
+      "ecommerce-portals",
+      "cloud-devops-infrastructure",
+      "api-development",
+    ],
+    relevantSolutions: [
+      "industrial-b2b-commerce-rfq-systems",
+    ],
+    workflowExample:
+      "Vendor or administrator creates product information -> Product is reviewed and published -> Customer submits enquiry or places an order -> Relevant seller receives the order -> Payment and fulfilment follow the configured workflow.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "Redis",
+      "Payment APIs",
+    ],
+    securityConsiderations: [
+      "Vendor-specific access control",
+      "Secure customer and payment information",
+      "Order and transaction auditability",
+    ],
+    verifiedCaseStudies: [
+      "shiv-shakkti-process-equipment",
+    ],
     faqs: [
-      { question: 'Can you handle split payments between marketplace owner and third-party vendors?', answer: 'Yes, we integrate automated marketplace split-payout APIs that instantly disburse commission fees and vendor earnings.' },
+      {
+        question:
+          "Can a marketplace support multiple vendors and different pricing rules?",
+        answer:
+          "Yes. Multi-vendor applications can include vendor accounts, product management, pricing rules, order routing, commissions, permissions, customer accounts, and platform administration.",
+      },
     ],
   },
+
   {
-    id: 'ind-10',
-    slug: 'logistics-supply-chain',
-    name: 'Logistics, Warehousing & Supply Chain',
-    category: 'Logistics',
-    overview: 'Warehouse management systems (WMS), consignment tracking engines, cross-docking portals, and freight rate management tools.',
+    id: "ind-10",
+    slug: "logistics-supply-chain",
+    name: "Logistics, Warehousing & Supply Chain",
+    category: "Logistics",
+    overview:
+      "Digital logistics and supply-chain software for warehouse operations, dispatch, inventory movement, field delivery, tracking, documents, and enterprise workflow automation.",
     challenges: [
-      'Misplaced shipments in large multi-zone transit warehouses',
-      'Lack of real-time consignment status visibility for enterprise consignees',
-      'Manual bill-of-lading calculations and toll/fuel surcharge reconciliations',
+      "Limited visibility into shipment and warehouse status",
+      "Manual warehouse and dispatch processes",
+      "Disconnected driver, vehicle, order, customer, and proof-of-delivery information",
     ],
     opportunities: [
-      'Barcode and QR scanner mobile integration for rapid warehouse binning',
-      'Live container and parcel tracking with automated delivery SMS/WhatsApp alerts',
-      'Automated freight invoicing with contractual volumetric weight calculations',
+      "Warehouse and inventory workflow automation",
+      "Mobile driver and field-operation applications",
+      "Real-time operational dashboards, notifications, and delivery records",
     ],
-    relevantServices: ['custom-software-development', 'mobile-app-development', 'workflow-automation'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Package arrives at hub -> Scanned into bin -> Assigned to delivery vehicle -> Driver marks delivered with photo signature -> Real-time status update.',
-    technologyOptions: ['Laravel', 'React Native', 'MySQL', 'Redis'],
-    securityConsiderations: ['Proof-of-delivery cryptographic audit', 'Restricted driver access'],
-    verifiedCaseStudies: ['jett4-data-center-construction'],
+    relevantServices: [
+      "custom-software-development",
+      "mobile-app-development",
+      "workflow-automation",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Shipment is received -> Warehouse scans or records the item -> Dispatch assigns the shipment -> Driver or field operator receives the task -> Delivery completion and supporting evidence are recorded digitally.",
+    technologyOptions: [
+      "Laravel",
+      "React Native",
+      "MySQL / PostgreSQL",
+      "Redis",
+      "GPS / Barcode APIs",
+    ],
+    securityConsiderations: [
+      "Restricted driver and dispatcher permissions",
+      "Secure proof-of-delivery records",
+      "Protection of customer and shipment data",
+    ],
+    verifiedCaseStudies: [
+      "jett4-data-center-construction",
+    ],
     faqs: [
-      { question: 'Can the WMS integrate with handheld Android barcode scanners?', answer: 'Yes, our mobile web and React Native apps are optimized for physical hardware barcode triggers and industrial rugged devices.' },
+      {
+        question:
+          "Can logistics software support mobile delivery operations and proof of delivery?",
+        answer:
+          "Yes. Mobile applications can capture delivery status, photographs, signatures, GPS information, notes, and other required field data and synchronize those records with the backend system.",
+      },
     ],
   },
+
   {
-    id: 'ind-11',
-    slug: 'transportation-fleet',
-    name: 'Transportation & Fleet Systems',
-    category: 'Logistics',
-    overview: 'Vehicle fleet maintenance portals, driver dispatch systems, fuel efficiency tracking, and route schedule optimization.',
+    id: "ind-11",
+    slug: "transportation-fleet",
+    name: "Transportation & Fleet Management",
+    category: "Logistics",
+    overview:
+      "Fleet management software for vehicles, drivers, maintenance, schedules, documents, dispatch, operational records, and location-aware workflows.",
     challenges: [
-      'Unscheduled vehicle breakdowns due to neglected routine service intervals',
-      'Unauthorized fuel pilferage and unmonitored driver detour mileage',
-      'Complicated compliance tracking for commercial vehicle permits and insurance',
+      "Manual vehicle maintenance and document renewal tracking",
+      "Limited visibility into vehicle activity and field operations",
+      "Disconnected fleet records across transport teams and branches",
     ],
     opportunities: [
-      'Automated maintenance triggers based on vehicle odometer and engine hours',
-      'GPS integration with geofence breach and idle time alerts',
-      'Centralized digital vault for fitness certificates, RTO permits, and insurance renewals',
+      "Centralized digital vehicle and driver records",
+      "Maintenance, permit, insurance, and compliance reminders",
+      "Mobile and API integrations for dispatch and fleet operations",
     ],
-    relevantServices: ['custom-software-development', 'mobile-app-development', 'api-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Fleet vehicle crosses maintenance threshold -> System alerts fleet manager -> Generates workshop job card -> Updates vehicle health log.',
-    technologyOptions: ['Laravel', 'React Native', 'PostgreSQL', 'GPS Telemetry APIs'],
-    securityConsiderations: ['Vehicle location data encryption', 'Driver profile privacy'],
-    verifiedCaseStudies: ['pmc-fire-brigade-noc-application'],
+    relevantServices: [
+      "custom-software-development",
+      "mobile-app-development",
+      "api-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Vehicle or driver reaches a configured maintenance or document milestone -> System creates an alert -> Fleet team reviews the task -> Required action is completed -> Vehicle record is updated.",
+    technologyOptions: [
+      "Laravel",
+      "React Native",
+      "PostgreSQL / MySQL",
+      "GPS APIs",
+      "REST APIs",
+    ],
+    securityConsiderations: [
+      "Controlled access to driver records",
+      "Protection of vehicle and location information",
+      "Audit logging for operational changes",
+    ],
+    verifiedCaseStudies: [
+      "pmc-fire-brigade-noc-application",
+    ],
     faqs: [
-      { question: 'Can the platform ingest live GPS telemetry from existing vehicle tracking hardware?', answer: 'Yes, our API ingestion workers parse standard GPS protocol packets (NMEA, Teltonika, Concox) in real time.' },
+      {
+        question:
+          "Can fleet software connect with existing GPS tracking systems?",
+        answer:
+          "Yes. Where the tracking provider exposes a suitable API or supported data protocol, the platform can ingest approved vehicle telemetry and make it available to operational workflows and dashboards.",
+      },
     ],
   },
+
   {
-    id: 'ind-12',
-    slug: 'automotive-dealerships',
-    name: 'Automotive & Dealership Networks',
-    category: 'Automotive',
-    overview: 'Multi-location automobile dealership management, test drive booking systems, workshop service scheduler, and OEM warranty claims.',
+    id: "ind-12",
+    slug: "automotive-dealerships",
+    name: "Automotive & Dealership Technology",
+    category: "Automotive",
+    overview:
+      "Digital solutions for dealerships, automotive service operations, customer enquiries, test-drive bookings, workshop workflows, and sales management.",
     challenges: [
-      'Prospective car buyers abandoning inquiries due to delayed dealership callbacks',
-      'Disorganized workshop service bays with long customer wait times',
-      'Delayed reimbursement on warranty claim submissions to automobile OEMs',
+      "Delayed response to customer enquiries and vehicle leads",
+      "Manual workshop scheduling and service coordination",
+      "Disconnected customer records across sales and service teams",
     ],
     opportunities: [
-      'Online test drive booking with automated salesperson WhatsApp calendar sync',
-      'Live workshop service tracker with SMS updates to car owners',
-      'Digital warranty documentation portal ensuring zero rejected OEM claims',
+      "Lead capture and CRM automation",
+      "Online test-drive and service booking workflows",
+      "Integrated customer communication and sales reporting",
     ],
-    relevantServices: ['crm-development', 'web-development', 'mobile-app-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Customer books test drive online -> Assigned to nearest dealership -> Sales executive arrives at customer location -> Submits feedback in mobile CRM.',
-    technologyOptions: ['React', 'Laravel', 'Tailwind CSS', 'WhatsApp Cloud API'],
-    securityConsiderations: ['Customer driving license verification data protection', 'Secure CRM access'],
-    verifiedCaseStudies: ['bhairaav-group-builders-developers'],
+    relevantServices: [
+      "crm-development",
+      "web-development",
+      "mobile-app-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Customer submits a vehicle or service enquiry -> Lead is assigned to an appropriate team -> Sales or service representative follows up -> Booking or next action is recorded in the system.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "Tailwind CSS",
+      "WhatsApp Business APIs",
+      "CRM Infrastructure",
+    ],
+    securityConsiderations: [
+      "Secure customer account access",
+      "Controlled sales and service permissions",
+      "Protection of customer contact information",
+    ],
+    verifiedCaseStudies: [
+      "bhairaav-group-builders-developers",
+    ],
     faqs: [
-      { question: 'Can the CRM track lead attribution across Facebook, Google ads, and showroom walk-ins?', answer: 'Yes, our multi-channel attribution tracks UTM parameters, phone click triggers, and walk-in records in a unified sales pipeline.' },
+      {
+        question:
+          "Can dealership websites connect enquiries directly with CRM workflows?",
+        answer:
+          "Yes. Website forms, campaign landing pages, booking forms, and other approved enquiry channels can feed a centralized CRM for assignment, follow-up, reporting, and sales management.",
+      },
     ],
   },
+
   {
-    id: 'ind-13',
-    slug: 'hospitality-tourism',
-    name: 'Hospitality & Tourism Management',
-    category: 'Hospitality',
-    overview: 'Luxury resort showcase portals, hotel room reservation engines, guest self-check-in platforms, and concierge workflow systems.',
+    id: "ind-13",
+    slug: "hospitality-tourism",
+    name: "Hospitality & Tourism Technology",
+    category: "Hospitality",
+    overview:
+      "Websites and digital systems for hotels, resorts, hospitality businesses, travel operators, event venues, and guest-service workflows.",
     challenges: [
-      'High commission commissions paid to Online Travel Agencies (OTAs) eating margins',
-      'Slow front-desk check-in queues creating poor first impressions',
-      'Fragmented banquet and event booking management',
+      "High dependency on disconnected booking and enquiry channels",
+      "Manual coordination between reservations, guest services, and events",
+      "Need for visually rich but performant websites",
     ],
     opportunities: [
-      'Direct zero-commission booking engine on the official hotel website',
-      'Mobile pre-arrival digital check-in with identity document upload',
-      'Banqueting and wedding event inquiry CRM with customized quotation proposals',
+      "Direct booking and enquiry experiences",
+      "Guest communication and digital service workflows",
+      "Event, banquet, property, and accommodation enquiry management",
     ],
-    relevantServices: ['web-development', 'custom-software-development', 'technical-seo'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Guest explores luxury suite -> Books direct with payment -> Receives WhatsApp welcome kit -> Checks in digitally via mobile.',
-    technologyOptions: ['React', 'TypeScript', 'Laravel', 'Payment Gateways'],
-    securityConsiderations: ['Guest identity card encryption', 'Secure tokenized booking deposits'],
-    verifiedCaseStudies: ['damian-corporate'],
+    relevantServices: [
+      "web-development",
+      "custom-software-development",
+      "technical-seo",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Guest explores accommodation or service details -> Submits booking or enquiry -> Reservation or sales team receives the request -> Confirmation and follow-up are managed through the configured workflow.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "Payment APIs",
+      "CDN Infrastructure",
+    ],
+    securityConsiderations: [
+      "Secure guest information",
+      "Protected booking and payment flows",
+      "Role-based access for reservation and operations teams",
+    ],
+    verifiedCaseStudies: [
+      "damian-corporate",
+    ],
     faqs: [
-      { question: 'How do you increase direct hotel bookings versus OTA listings?', answer: 'We engineer ultra-fast, luxury editorial website designs paired with technical SEO and direct WhatsApp inquiry buttons that convert high-ticket travelers.' },
+      {
+        question:
+          "Can hospitality websites combine strong visual design with technical SEO and performance?",
+        answer:
+          "Yes. A hospitality website can use optimized images, responsive layouts, structured content, technical SEO, caching, and efficient asset delivery while maintaining a visually rich presentation.",
+      },
     ],
   },
+
   {
-    id: 'ind-14',
-    slug: 'travel-booking',
-    name: 'Travel & Booking Engines',
-    category: 'Hospitality',
-    overview: 'Custom itinerary builders, corporate travel desk portals, holiday package quotation engines, and flight/bus API integrations.',
+    id: "ind-14",
+    slug: "travel-booking",
+    name: "Travel & Booking Platforms",
+    category: "Hospitality",
+    overview:
+      "Custom travel, booking, itinerary, enquiry, corporate travel, and package management software for travel businesses and service providers.",
     challenges: [
-      'Complex multi-city itinerary pricing calculations requiring manual agent effort',
-      'Handling sudden cancellation and partial refund workflows seamlessly',
-      'Maintaining fast response times when querying multiple third-party travel APIs',
+      "Complex itinerary, package, and pricing workflows",
+      "Multiple booking sources and external integration dependencies",
+      "Manual coordination of confirmations, documents, and customer communication",
     ],
     opportunities: [
-      'Interactive dynamic package builder calculating hotels and transit instantly',
-      'Automated voucher and e-ticket generation with WhatsApp delivery',
-      'Corporate credit limit tracking and manager travel approval hierarchies',
+      "Digital itinerary builders and quotation systems",
+      "Integrated booking, payment, and voucher workflows",
+      "Corporate travel approvals and customer self-service",
     ],
-    relevantServices: ['custom-software-development', 'api-development', 'ecommerce-portals'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Traveler chooses destination & dates -> Customizes hotel & excursions -> Instant quote generated -> Approves payment -> E-vouchers issued.',
-    technologyOptions: ['React', 'Laravel', 'Redis', 'PostgreSQL'],
-    securityConsiderations: ['Passenger passport data privacy', 'Strict payment gateway integration'],
-    verifiedCaseStudies: ['damian-corporate'],
+    relevantServices: [
+      "custom-software-development",
+      "api-development",
+      "ecommerce-portals",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Customer selects destination and travel requirements -> System builds or requests an itinerary -> Price and availability are reviewed -> Payment or approval is completed -> Booking documents and customer communication are generated.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "Redis",
+      "PostgreSQL",
+      "Third-Party Travel APIs",
+    ],
+    securityConsiderations: [
+      "Secure customer identity and booking information",
+      "Controlled access to financial records",
+      "Secure external API integrations",
+    ],
+    verifiedCaseStudies: [
+      "damian-corporate",
+    ],
     faqs: [
-      { question: 'Can the booking engine handle custom markup rules for sub-agents and corporate clients?', answer: 'Yes, we implement configurable B2B tier markups, credit periods, and commission calculations.' },
+      {
+        question:
+          "Can a travel platform integrate multiple external booking or service APIs?",
+        answer:
+          "Yes. Where third-party providers expose suitable APIs, a central platform can aggregate selected data and manage the resulting booking, pricing, confirmation, and customer workflows.",
+      },
     ],
   },
+
   {
-    id: 'ind-15',
-    slug: 'energy-utilities',
-    name: 'Energy, Power & Renewable Utilities',
-    category: 'Energy',
-    overview: 'Solar rooftop installation quotation portals, utility consumer metering systems, wind farm asset monitoring, and power tariff calculators.',
+    id: "ind-15",
+    slug: "energy-utilities",
+    name: "Energy, Power & Renewable Technology",
+    category: "Energy",
+    overview:
+      "Digital software for renewable energy companies, utility operations, field teams, customer services, project workflows, and energy-related business applications.",
     challenges: [
-      'Solar quotation calculations requiring complex irradiation and tariff formulas',
-      'Field installation delays due to poor site inspection documentation',
-      'Managing government subsidy documentation and grid net-metering approvals',
+      "Field teams managing inspections and documentation manually",
+      "Complex project, customer, asset, and approval workflows",
+      "Disconnected data across field operations and office teams",
     ],
     opportunities: [
-      'Interactive solar ROI calculator estimating monthly savings based on electricity bills',
-      'Mobile engineer site inspection app with roof measurement and shadow analysis',
-      'Automated subsidy application generator for state electricity distribution companies (DISCOMs)',
+      "Digital field inspection and survey applications",
+      "Customer enquiry and quotation workflows",
+      "Project, asset, documentation, and approval management",
     ],
-    relevantServices: ['custom-software-development', 'web-development', 'mobile-app-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Homeowner inputs monthly electric bill -> System calculates required solar kW & payback years -> Site engineer visits -> Submits DISCOM net-metering form.',
-    technologyOptions: ['React', 'Laravel', 'MySQL', 'GIS Mapping'],
-    securityConsiderations: ['Grid infrastructure telemetry protection', 'Customer billing data confidentiality'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment'],
+    relevantServices: [
+      "custom-software-development",
+      "web-development",
+      "mobile-app-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Customer or field team initiates a project request -> Site or technical information is collected -> Required assessment is completed -> Commercial or technical workflow continues -> Project status is tracked digitally.",
+    technologyOptions: [
+      "React",
+      "Laravel",
+      "MySQL / PostgreSQL",
+      "GIS / Mapping APIs",
+      "Mobile Applications",
+    ],
+    securityConsiderations: [
+      "Controlled access to customer and project data",
+      "Secure field applications",
+      "Protection of operational and infrastructure information",
+    ],
+    verifiedCaseStudies: [
+      "shiv-shakkti-process-equipment",
+    ],
     faqs: [
-      { question: 'Can the platform calculate state-specific solar subsidies and net-metering tariffs?', answer: 'Yes, our calculation engines encode state DISCOM tariff structures, net-metering rules, and central subsidy slabs.' },
+      {
+        question:
+          "Can energy companies use mobile applications for field inspections and reporting?",
+        answer:
+          "Yes. Mobile applications can capture forms, photographs, GPS information, site observations, measurements, documents, and workflow approvals and synchronize those records with the central platform.",
+      },
     ],
   },
+
   {
-    id: 'ind-16',
-    slug: 'telecommunications-isp',
-    name: 'Telecommunications & ISP Networks',
-    category: 'Technology & Telecom',
-    overview: 'Broadband customer onboarding, optical fiber cable (OFC) route asset management, bandwidth top-up portals, and support ticketing.',
+    id: "ind-16",
+    slug: "telecommunications-isp",
+    name: "Telecommunications & ISP Technology",
+    category: "Technology & Telecom",
+    overview:
+      "Software for ISPs and telecom businesses covering subscriber services, support workflows, customer portals, billing integration, field operations, and network-related business processes.",
     challenges: [
-      'Customer churn caused by slow resolution of fiber cut support tickets',
-      'Tedious manual verification of customer broadband installation addresses',
-      'Delayed recurring monthly broadband invoice delivery and payment tracking',
+      "Large customer and support volumes",
+      "Manual customer onboarding, service requests, and payment workflows",
+      "Need to connect customer-facing applications with existing network or billing systems",
     ],
     opportunities: [
-      'Automated online broadband plan purchase and self-service renewals',
-      'Field fiber technician dispatch app with geographic fault locator',
-      'Automated WhatsApp payment links and instant invoice generation',
+      "Customer self-service portals",
+      "Field technician and support workflows",
+      "Billing, payment, notification, and service integrations",
     ],
-    relevantServices: ['custom-software-development', 'mobile-app-development', 'api-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Customer reports fiber fault -> Ticket auto-routed to nearest beat technician -> Tech repairs splice -> Customer confirms resolution via OTP.',
-    technologyOptions: ['Laravel', 'React', 'RADIUS Server Connectors', 'PostgreSQL'],
-    securityConsiderations: ['Subscriber database encryption', 'RADIUS AAA credential security'],
-    verifiedCaseStudies: ['jett4-data-center-construction'],
+    relevantServices: [
+      "custom-software-development",
+      "mobile-app-development",
+      "api-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Customer submits a service request -> Support workflow creates and assigns the task -> Field or technical team processes the request -> Resolution is recorded -> Customer receives an updated status.",
+    technologyOptions: [
+      "Laravel",
+      "React",
+      "REST APIs",
+      "PostgreSQL / MySQL",
+      "Network System Integrations",
+    ],
+    securityConsiderations: [
+      "Subscriber data protection",
+      "Strong administrative access controls",
+      "Secure integration with billing and network systems",
+    ],
+    verifiedCaseStudies: [
+      "jett4-data-center-construction",
+    ],
     faqs: [
-      { question: 'Can the portal integrate with our billing RADIUS and MikroTik routers?', answer: 'Yes, we build direct API connectors with RADIUS billing engines and MikroTik routers to manage subscriber bandwidth pools.' },
+      {
+        question:
+          "Can an ISP customer portal connect with billing or network systems?",
+        answer:
+          "Yes. Depending on the available vendor APIs and access methods, the portal can connect customer records, service status, billing information, payments, support workflows, and other approved data.",
+      },
     ],
   },
+
   {
-    id: 'ind-17',
-    slug: 'professional-services',
-    name: 'Professional Services & Legal Practices',
-    category: 'Professional Services',
-    overview: 'High-authority law firm platforms, chartered accountant client file vaults, case calendar trackers, and professional billing systems.',
+    id: "ind-17",
+    slug: "professional-services",
+    name: "Professional Services & Consulting",
+    category: "Professional Services",
+    overview:
+      "Digital platforms for consulting firms, legal practices, accounting firms, agencies, architecture companies, and professional service organizations.",
     challenges: [
-      'Disorganized client file storage risking breach of advocate-client privilege',
-      'Missed statutory filing dates and court listing appearance deadlines',
-      'Unbillable hours spent compiling client invoices and expense receipts',
+      "Document-heavy workflows and client information spread across multiple tools",
+      "Difficulty tracking deadlines, assignments, approvals, and billable activities",
+      "Need for strong confidentiality and controlled access",
     ],
     opportunities: [
-      'Encrypted client matter vaults with access-restricted document sharing',
-      'Automated court listing diary pulling case hearing dates automatically',
-      'Retainer and hourly billing management with automated client payment links',
+      "Secure client portals and document management",
+      "Workflow, task, case, project, and deadline automation",
+      "CRM, billing, enquiry, and reporting systems",
     ],
-    relevantServices: ['web-development', 'custom-software-development', 'cybersecurity-application-security'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Client matter opened -> Documents uploaded to encrypted vault -> Hearing dates synced with High Court ledger -> Automated invoice dispatched upon milestone.',
-    technologyOptions: ['React', 'TypeScript', 'Laravel', 'PostgreSQL'],
-    securityConsiderations: ['Strict advocate-client privilege encryption', 'Zero public search engine indexing on private files'],
-    verifiedCaseStudies: ['damian-corporate'],
+    relevantServices: [
+      "web-development",
+      "custom-software-development",
+      "cybersecurity-application-security",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Client submits a requirement -> Professional team creates the internal task or matter -> Documents and updates are managed through controlled access -> Deliverables and follow-ups are tracked digitally.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "PostgreSQL",
+      "Secure File Storage",
+    ],
+    securityConsiderations: [
+      "Restricted client-document access",
+      "Role-based internal permissions",
+      "Private content and controlled sharing",
+    ],
+    verifiedCaseStudies: [
+      "damian-corporate",
+    ],
     faqs: [
-      { question: 'How do you guarantee confidentiality for sensitive client legal documents?', answer: 'We implement zero-knowledge client vaults where files are encrypted at rest with discrete keys and protected by role-based two-factor authentication.' },
+      {
+        question:
+          "Can professional service firms have secure client portals?",
+        answer:
+          "Yes. Client portals can include role-based access, document sharing, task visibility, enquiry workflows, approvals, notifications, and private content that is not intended for public access.",
+      },
     ],
   },
+
   {
-    id: 'ind-18',
-    slug: 'media-entertainment',
-    name: 'Media, Entertainment & Digital Publishing',
-    category: 'Media',
-    overview: 'Editorial news portals, high-traffic digital publications, video streaming catalogs, and intellectual property licensing decks.',
+    id: "ind-18",
+    slug: "media-entertainment",
+    name: "Media, Publishing & Digital Content",
+    category: "Media",
+    overview:
+      "Digital publishing websites, editorial platforms, content management systems, media catalogues, membership platforms, and performance-focused content experiences.",
     challenges: [
-      'Website crashing when breaking news stories generate viral traffic surges',
-      'Ad-blockers and slow page speeds diminishing programmatic ad revenue',
-      'Copyright infringement and unauthorized media content scraping',
+      "Large content volumes and complex publishing workflows",
+      "Traffic fluctuations around breaking news or high-interest content",
+      "Need for fast, mobile-friendly, crawlable content experiences",
     ],
     opportunities: [
-      'Headless CMS architectures delivering sub-second page loads across millions of readers',
-      'Optimized Core Web Vitals maximizing Google Discover and News organic inclusion',
-      'Subscription paywalls and premium member editorial content gating',
+      "Headless or API-driven publishing architectures",
+      "Structured content and technical SEO",
+      "Scalable content delivery and editorial workflows",
     ],
-    relevantServices: ['web-development', 'react-development', 'technical-seo'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Journalist publishes breaking report in CMS -> Edge CDN invalidates cache globally in 200ms -> Millions of readers access story instantly without server strain.',
-    technologyOptions: ['React', 'TypeScript', 'Cloudflare Edge Workers', 'Laravel Core API'],
-    securityConsiderations: ['Anti-scraping protection', 'DDoS mitigation via edge caching'],
-    verifiedCaseStudies: ['panvel-municipal-corporation-main-portal'],
+    relevantServices: [
+      "web-development",
+      "react-development",
+      "technical-seo",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Editor creates content -> Content is reviewed and approved -> Article or media item is published -> Cached or optimized content is distributed to visitors -> Analytics are collected for future decisions.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel APIs",
+      "CDN Infrastructure",
+      "Search / Content Systems",
+    ],
+    securityConsiderations: [
+      "Editorial role permissions",
+      "Administrative account protection",
+      "Content and media access controls",
+    ],
+    verifiedCaseStudies: [
+      "panvel-municipal-corporation-main-portal",
+    ],
     faqs: [
-      { question: 'Can the publication handle 100,000 concurrent readers during breaking news events?', answer: 'Yes. By leveraging edge caching, static generation, and decoupled database read-replicas, our architectures effortlessly scale to massive traffic spikes.' },
+      {
+        question:
+          "Can digital publishing websites be optimized for search engines and large content libraries?",
+        answer:
+          "Yes. The platform can use structured content, semantic page architecture, internal linking, metadata, XML sitemaps, optimized media, caching, and performance-focused frontend delivery.",
+      },
     ],
   },
+
   {
-    id: 'ind-19',
-    slug: 'it-ites-services',
-    name: 'IT & ITES Service Providers',
-    category: 'Technology & Telecom',
-    overview: 'Corporate technology showcase websites, offshore client collaboration hubs, developer resource allocation portals, and client SLA monitors.',
+    id: "ind-19",
+    slug: "it-ites-services",
+    name: "IT & ITES Companies",
+    category: "Technology & Telecom",
+    overview:
+      "Corporate websites, client portals, service platforms, project dashboards, CRM systems, and software solutions for IT and IT-enabled service organizations.",
     challenges: [
-      'Generic corporate agency websites failing to demonstrate technical authority to foreign clients',
-      'Tracking project milestone sign-offs across remote international clients',
-      'Difficulty presenting verified case studies and architectural prowess convincingly',
+      "Generic websites that fail to communicate technical expertise",
+      "Distributed teams and projects requiring better visibility",
+      "Need to present services, case studies, capabilities, and technical information clearly",
     ],
     opportunities: [
-      'Prestigious, international-grade corporate web platforms with deep technical case studies',
-      'Secure client portals displaying sprint burndown, milestone sign-offs, and staging demos',
-      'Transparent technical skill showcases highlighting specialized engineering competencies',
+      "Authority-focused corporate websites",
+      "Client portals and project collaboration platforms",
+      "CRM, project workflows, lead capture, and internal automation",
     ],
-    relevantServices: ['web-development', 'react-development', 'custom-software-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Prospective international client reviews verified case studies -> Requests architectural consultation -> Signs NDA digitally -> Accesses private project staging portal.',
-    technologyOptions: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Lucide Icons'],
-    securityConsiderations: ['Strict IP protection', 'Encrypted client communications'],
-    verifiedCaseStudies: ['jett4-data-center-construction', 'damian-corporate'],
+    relevantServices: [
+      "web-development",
+      "react-development",
+      "custom-software-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Prospective client explores service and case-study pages -> Submits an enquiry -> Sales or technical team evaluates the requirement -> Discovery and proposal workflows are managed through the internal platform.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite",
+      "Laravel / Node.js",
+    ],
+    securityConsiderations: [
+      "Confidential client information",
+      "Role-based access to project data",
+      "Secure document and staging environments",
+    ],
+    verifiedCaseStudies: [
+      "jett4-data-center-construction",
+      "damian-corporate",
+    ],
     faqs: [
-      { question: 'How does an authoritative corporate website help in winning offshore software contracts?', answer: 'Enterprise buyers require proof of engineering rigor: verified live deployments, architectural case studies, and modern UI that proves your team builds world-class systems.' },
+      {
+        question:
+          "Can ADYANTA build an IT company website with technical case studies and lead-generation workflows?",
+        answer:
+          "Yes. IT company websites can include service pages, solution pages, case studies, technology information, industry pages, contact forms, enquiry routing, analytics, and technical SEO.",
+      },
     ],
   },
+
   {
-    id: 'ind-20',
-    slug: 'startups-incubators',
-    name: 'Startups & Technology Incubators',
-    category: 'Innovation',
-    overview: 'Minimum Viable Product (MVP) rapid engineering, pitch-ready SaaS platforms, investor showcases, and founder incubation management portals.',
+    id: "ind-20",
+    slug: "startups-incubators",
+    name: "Startups & Technology Ventures",
+    category: "Innovation",
+    overview:
+      "MVP development, SaaS engineering, product prototypes, startup websites, investor-facing applications, and technology architecture support for new digital products.",
     challenges: [
-      'Running out of seed capital while stuck in endless development cycles with unreliable freelancers',
-      'Building brittle code that must be completely rewritten when early customer traction occurs',
-      'Difficulty demonstrating functioning software prototypes to institutional venture capital investors',
+      "Limited development resources and tight product-validation timelines",
+      "Need to balance MVP scope with future scalability",
+      "Unclear technical architecture during early product stages",
     ],
     opportunities: [
-      '6-to-8 week production-grade MVP launches built on solid, scalable Laravel/React foundations',
-      'Investor-ready demo software designed with modern luxury UI aesthetics',
-      'Clear technical architecture documentation that satisfies VC technical due diligence',
+      "Rapid development of focused MVP products",
+      "Scalable SaaS and business application foundations",
+      "Technical documentation and architecture suitable for future product growth",
     ],
-    relevantServices: ['custom-software-development', 'saas-development', 'react-development'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Founder outlines product hypothesis -> ADYANTA maps agile MVP backlog -> Delivers working software in 6 weeks -> Founder secures seed funding based on working metrics.',
-    technologyOptions: ['React', 'TypeScript', 'Laravel 13', 'PostgreSQL', 'Tailwind CSS'],
-    securityConsiderations: ['Founder intellectual property protection', 'Secure multi-tenant data structures'],
-    verifiedCaseStudies: ['jett4-data-center-construction'],
+    relevantServices: [
+      "custom-software-development",
+      "saas-development",
+      "react-development",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Founder or product team defines the business problem -> Product scope and user journeys are prioritized -> MVP is designed and developed -> Feedback is collected -> New product capabilities are added in subsequent phases.",
+    technologyOptions: [
+      "React",
+      "TypeScript",
+      "Laravel",
+      "PostgreSQL",
+      "Tailwind CSS",
+    ],
+    securityConsiderations: [
+      "Protection of startup intellectual property",
+      "Secure authentication and authorization",
+      "Tenant and customer data isolation where required",
+    ],
+    verifiedCaseStudies: [
+      "jett4-data-center-construction",
+    ],
     faqs: [
-      { question: 'Can you help us build a production-grade MVP on a fixed budget and timeline?', answer: 'Yes. We structure transparent, milestone-driven MVP sprints designed to deliver a robust, market-tested product within your capital runway.' },
+      {
+        question:
+          "Can ADYANTA help a startup build an MVP before full product development?",
+        answer:
+          "Yes. We can help define the initial scope, user journeys, architecture, core modules, integrations, and deployment requirements and then develop the MVP in prioritized milestones.",
+      },
     ],
   },
+
   {
-    id: 'ind-21',
-    slug: 'smes-enterprises',
-    name: 'SMEs & Enterprise Corporations',
-    category: 'Corporate',
-    overview: 'Custom workflow automation, internal intranet portals, executive MIS reporting dashboards, and enterprise cloud migrations for established businesses.',
+    id: "ind-21",
+    slug: "smes-enterprises",
+    name: "SMEs & Enterprise Organizations",
+    category: "Corporate",
+    overview:
+      "Custom software, ERP, CRM, workflow automation, dashboards, integrations, internal portals, and modernization services for established businesses and growing enterprises.",
     challenges: [
-      'Accumulated technical debt and fragmented departmental spreadsheets slowing business decisions',
-      'High recurring SaaS licensing costs draining operating margins',
-      'Difficulty finding reliable software partners who respect engineering deadlines',
+      "Disconnected spreadsheets, SaaS tools, legacy applications, and departmental data",
+      "Limited real-time visibility into operational performance",
+      "Technology systems that require excessive manual processes or customization",
     ],
     opportunities: [
-      'Consolidating all business metrics into a unified, executive dashboard',
-      'Eliminating repetitive clerical overhead through custom workflow automation',
-      'Owning 100% of your business software IP with zero perpetual licensing fees',
+      "Centralized business software and management dashboards",
+      "Custom workflow automation aligned with internal SOPs",
+      "Modernization of legacy applications and integration of existing systems",
     ],
-    relevantServices: ['custom-software-development', 'erp-development', 'legacy-modernization'],
-    relevantSolutions: ['business-process-workflow-automation'],
-    workflowExample: 'Leadership team identifies operational data lag -> Custom reporting deck deployed -> Eliminates 15 weekly manual reports -> Decisions made in real-time.',
-    technologyOptions: ['Laravel', 'React', 'PostgreSQL', 'Redis', 'Docker'],
-    securityConsiderations: ['Role-based executive data access', 'Audit trails across all financial edits'],
-    verifiedCaseStudies: ['shiv-shakkti-process-equipment', 'bhairaav-group-builders-developers'],
+    relevantServices: [
+      "custom-software-development",
+      "erp-development",
+      "legacy-modernization",
+    ],
+    relevantSolutions: [
+      "business-process-workflow-automation",
+    ],
+    workflowExample:
+      "Management identifies an operational bottleneck -> Current process and systems are assessed -> Digital workflow is designed -> Software modules and integrations are implemented -> Teams use reporting and automation to manage the new process.",
+    technologyOptions: [
+      "Laravel",
+      "React",
+      "PostgreSQL / MySQL",
+      "Redis",
+      "Docker",
+    ],
+    securityConsiderations: [
+      "Role-based access to business data",
+      "Audit trails for sensitive operational changes",
+      "Secure integrations and protected administrative interfaces",
+    ],
+    verifiedCaseStudies: [
+      "shiv-shakkti-process-equipment",
+      "bhairaav-group-builders-developers",
+    ],
     faqs: [
-      { question: 'Can ADYANTA replace multiple disconnected SaaS subscriptions with a single custom platform?', answer: 'Yes. We frequently consolidate 3 to 5 fragmented subscription tools into a unified, custom-built enterprise platform that saves recurring costs and unifies data.' },
+      {
+        question:
+          "Can ADYANTA consolidate disconnected business workflows into one custom platform?",
+        answer:
+          "Yes. Where practical, multiple manual or disconnected processes can be mapped into a centralized platform combining workflows, dashboards, integrations, user permissions, documents, notifications, and reporting.",
+      },
     ],
   },
 ];

@@ -30,7 +30,7 @@ export const COMPANY_INFO = {
   email: "adyantatechnologiespvtltd@gmail.com",
 
   location:
-    "Kamothe, Sector-34, Navi Mumbai, Maharashtra, India",
+    "239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India",
 
   hours: "Mon–Sat, 09:00 AM–07:00 PM IST",
 
@@ -57,661 +57,1296 @@ export const COMPANY_INFO = {
   },
 
   mission:
-    "Empowering enterprises, government organizations, and forward-thinking businesses with resilient digital platforms, sovereign e-governance systems, and forward-looking software architectures.",
+    "Empowering enterprises, government organizations, municipal bodies, and forward-thinking businesses with secure digital platforms, e-governance systems, custom software, AI automation, cloud infrastructure, and scalable software architectures.",
 
   vision:
-    "To bridge deep engineering foundations with infinite digital possibilities—advancing from origin to infinity through verifiable technology excellence.",
+    "To bridge strong engineering foundations with scalable digital possibilities by delivering secure, measurable, and future-ready technology solutions from origin to infinity.",
 };
+
+/* -------------------------------------------------------------------------- */
+/* VERIFIED PORTFOLIO                                                         */
+/* -------------------------------------------------------------------------- */
 
 export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
   {
-    id: 'port-1',
-    slug: 'panvel-municipal-corporation-main-portal',
-    name: 'Panvel Municipal Corporation – Main Portal',
-    client: 'Panvel Municipal Corporation (PMC)',
-    industry: 'Government & Municipal',
-    projectType: 'E-Governance Municipal Portal',
-    category: 'Government & Municipal',
-    technologies: ['React', 'Laravel', 'MySQL', 'High-Availability Infrastructure', 'Accessible Web Design'],
-    shortSummary: 'Official municipal web portal for citizen information, municipal notices, tender publications, departmental services, and public digital resources.',
-    businessProblem: 'Citizens and administrative staff faced fragmented civic communications, complex tender access, and paper-based public notice dissemination.',
-    projectObjective: 'Develop a centralized, high-security, accessible civic portal serving over 1.2M+ regional citizens with transparent public disclosure.',
-    solutionDelivered: 'Comprehensive e-governance CMS with role-based publisher permissions, multi-lingual notice publishing, tender archive, and departmental directory.',
-    modules: ['Civic Notice Board', 'E-Tender Repository', 'Department Directory', 'Citizen Feedback Pipeline', 'Accessible UI/UX'],
-    workflow: 'Content creation by municipal officers -> Approval by nodal authority -> Automated publishing with bilingual support and citizen push notifications.',
-    integrations: ['Municipal Document Repository', 'Public Notice Archive', 'Official SMS Gateway'],
-    liveUrl: 'https://panvelcorporation.com',
+    id: "port-1",
+    slug: "panvel-municipal-corporation-main-portal",
+    name: "Panvel Municipal Corporation – Main Portal",
+    client: "Panvel Municipal Corporation (PMC)",
+    industry: "Government & Municipal",
+    projectType: "E-Governance Municipal Portal",
+    category: "Government & Municipal",
+    technologies: [
+      "React",
+      "Laravel",
+      "MySQL",
+      "High-Availability Infrastructure",
+      "Accessible Web Design",
+    ],
+    shortSummary:
+      "Official municipal web portal supporting citizen information, municipal notices, tender publications, departmental services, public information, and digital civic resources for Panvel Municipal Corporation.",
+    businessProblem:
+      "Citizens and administrative teams needed a centralized digital platform for civic communications, public notices, tender information, departmental information, and online access to municipal resources.",
+    projectObjective:
+      "Develop a centralized, secure, accessible, and scalable municipal web platform supporting transparent public information delivery and digital citizen engagement.",
+    solutionDelivered:
+      "Comprehensive e-governance CMS with role-based publishing permissions, multilingual content publishing, tender archive management, departmental directory, citizen communication workflows, and accessible responsive interfaces.",
+    modules: [
+      "Civic Notice Board",
+      "E-Tender Repository",
+      "Department Directory",
+      "Citizen Feedback Pipeline",
+      "Accessible UI/UX",
+    ],
+    workflow:
+      "Content creation by authorized municipal officers -> Review and approval by designated authority -> Scheduled or immediate publishing -> Public access through responsive web interfaces.",
+    integrations: [
+      "Municipal Document Repository",
+      "Public Notice Archive",
+      "Official SMS Gateway",
+    ],
+    liveUrl: "https://panvelcorporation.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-2',
-    slug: 'pmc-fire-brigade-noc-application',
-    name: 'PMC Fire Brigade NOC Application',
-    client: 'Panvel Municipal Corporation Fire Department',
-    industry: 'Public Safety & E-Governance',
-    projectType: 'Specialized Regulatory Licensing System',
-    category: 'Government & Municipal',
-    technologies: ['PHP', 'Laravel', 'MySQL', 'Workflow Engine', 'Document Verification'],
-    shortSummary: 'Digital Fire NOC submission, multi-tier inspection processing, fire safety assessment, and real-time status tracking for residential and commercial premises.',
-    businessProblem: 'Manual building plan inspection and paper NOC filings led to administrative delays, verification bottlenecks, and tracking friction for architects and developers.',
-    projectObjective: 'Digitize the entire fire clearance lifecycle from initial architect submission to on-site inspector clearance and tamper-evident certificate issuance.',
-    solutionDelivered: 'Secure digital workflow portal with automated fee calculation, structural document uploads, officer inspection scheduling, and digital NOC issuance.',
-    modules: ['Architect Plan Upload', 'Scrutiny & Inspection Workflow', 'Fee Calculation Engine', 'Digital Certificate Generation', 'Live Audit Trail'],
-    workflow: 'Architect submits building drawings -> Department assigns field officer -> Digital inspection report entered -> Chief Fire Officer e-approves NOC.',
-    integrations: ['Payment Gateway', 'SMS Alert Engine', 'Digital Signature Subsystem'],
-    liveUrl: 'https://fire.smartpmc.co.in',
+    id: "port-2",
+    slug: "pmc-fire-brigade-noc-application",
+    name: "PMC Fire Brigade NOC Application",
+    client: "Panvel Municipal Corporation Fire Department",
+    industry: "Public Safety & E-Governance",
+    projectType: "Specialized Regulatory Licensing System",
+    category: "Government & Municipal",
+    technologies: [
+      "PHP",
+      "Laravel",
+      "MySQL",
+      "Workflow Engine",
+      "Document Verification",
+    ],
+    shortSummary:
+      "Digital Fire NOC application and regulatory workflow platform for building plan submission, document verification, fire safety inspection, officer processing, status tracking, and digital NOC issuance.",
+    businessProblem:
+      "Manual building-plan inspection, paper-based Fire NOC submissions, fragmented document verification, and limited application visibility created delays for architects, developers, property owners, and departmental teams.",
+    projectObjective:
+      "Digitize the Fire NOC lifecycle from online architect submission and document scrutiny through field inspection, departmental approval, and digital certificate issuance.",
+    solutionDelivered:
+      "Secure digital Fire NOC workflow portal with structured application processing, document uploads, automated fee calculation, inspection scheduling, officer review, audit trails, and digital NOC generation.",
+    modules: [
+      "Architect Plan Upload",
+      "Scrutiny & Inspection Workflow",
+      "Fee Calculation Engine",
+      "Digital Certificate Generation",
+      "Live Audit Trail",
+    ],
+    workflow:
+      "Architect submits building drawings and supporting documents -> Department assigns inspection officer -> Digital inspection report is recorded -> Authorized officer reviews application -> Fire NOC is approved and issued.",
+    integrations: [
+      "Payment Gateway",
+      "SMS Alert Engine",
+      "Digital Signature Subsystem",
+    ],
+    liveUrl: "https://fire.smartpmc.co.in",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-3',
-    slug: 'umc-disability-welfare-scheme-portal',
-    name: 'UMC Disability Welfare Scheme Portal (Divyang Yojana)',
-    client: 'Ulhasnagar Municipal Corporation (UMC)',
-    industry: 'Social Welfare & Municipal Governance',
-    projectType: 'Direct Citizen Welfare Platform',
-    category: 'Government & Municipal',
-    technologies: ['React', 'Laravel', 'MySQL', 'Direct Benefit Transfer Pipeline'],
-    shortSummary: 'Citizen-facing welfare registration and financial aid application workflow facilitating dignified social benefits for persons with disabilities.',
-    businessProblem: 'Persons with disabilities experienced physical barriers and tedious manual queueing to submit annual welfare assistance applications.',
-    projectObjective: 'Provide a fully accessible, mobile-first, and paperless assistance portal ensuring direct entitlement delivery without middlemen.',
-    solutionDelivered: 'Simplified bilingual registration portal featuring assistive document scanners, Aadhaar/UDID verification steps, and grievance redressal.',
-    modules: ['UDID Verification', 'Welfare Scheme Selector', 'Bank Detail Ingestion', 'Field Verification Dashboard', 'Disbursement Tracking'],
-    workflow: 'Beneficiary enters UDID & personal data -> Ward officer conducts document review -> Municipal sanction committee approves benefit disbursement.',
-    integrations: ['Aadhaar Validation', 'Bank Account Verification Service'],
-    liveUrl: 'https://umc.divyangyojana.com',
+    id: "port-3",
+    slug: "umc-disability-welfare-scheme-portal",
+    name: "UMC Disability Welfare Scheme Portal (Divyang Yojana)",
+    client: "Ulhasnagar Municipal Corporation (UMC)",
+    industry: "Social Welfare & Municipal Governance",
+    projectType: "Direct Citizen Welfare Platform",
+    category: "Government & Municipal",
+    technologies: [
+      "React",
+      "Laravel",
+      "MySQL",
+      "Direct Benefit Transfer Pipeline",
+    ],
+    shortSummary:
+      "Citizen-facing disability welfare registration and financial assistance application platform designed to simplify online applications, document verification, municipal review, and benefit tracking.",
+    businessProblem:
+      "Persons with disabilities and their families faced physical visits, manual documentation, long queues, and limited application visibility while applying for municipal welfare assistance.",
+    projectObjective:
+      "Create an accessible, mobile-first, paperless welfare application platform supporting structured registration, document verification, field review, municipal approval, and benefit tracking.",
+    solutionDelivered:
+      "Bilingual citizen welfare portal with accessible registration, document submission, verification workflows, beneficiary tracking, grievance support, and administrative dashboards.",
+    modules: [
+      "UDID Verification",
+      "Welfare Scheme Selector",
+      "Bank Detail Ingestion",
+      "Field Verification Dashboard",
+      "Disbursement Tracking",
+    ],
+    workflow:
+      "Beneficiary submits registration and supporting information -> Ward officer verifies documents -> Application moves through departmental review -> Authorized municipal committee processes sanction -> Benefit status is tracked digitally.",
+    integrations: [
+      "Aadhaar Validation",
+      "Bank Account Verification Service",
+    ],
+    liveUrl: "https://umc.divyangyojana.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-4',
-    slug: 'umc-marriage-registration-portal',
-    name: 'UMC Marriage Registration Portal',
-    client: 'Ulhasnagar Municipal Corporation',
-    industry: 'Civil Registration & E-Governance',
-    projectType: 'Statutory Registration Platform',
-    category: 'Government & Municipal',
-    technologies: ['Laravel', 'MySQL', 'Secure Document Vault', 'QR Verification'],
-    shortSummary: 'Online marriage registration application, appointment booking, witness document verification, and digital certificate generation.',
-    businessProblem: 'Couples and statutory witnesses were required to make repeated visits to ward offices for initial verification and certificate collection.',
-    projectObjective: 'Eliminate office queues by moving prerequisite document verification, affidavit submission, and slot booking online.',
-    solutionDelivered: 'Step-by-step statutory filing system with automated pre-scrutiny, registrar appointment calendar, and verifiable QR-coded certificates.',
-    modules: ['Applicant & Witness Vault', 'Registrar Slot Scheduler', 'Notice Period Tracker', 'QR-Coded Certificate Generator'],
-    workflow: 'Filing of marriage memorandum -> Pre-scrutiny of identity documents -> Single in-person appearance slot -> QR-verified certificate issue.',
-    integrations: ['SMS Gateway', 'Municipal Public Record Registry'],
-    liveUrl: 'https://marriage.rtsumc.com',
+    id: "port-4",
+    slug: "umc-marriage-registration-portal",
+    name: "UMC Marriage Registration Portal",
+    client: "Ulhasnagar Municipal Corporation",
+    industry: "Civil Registration & E-Governance",
+    projectType: "Statutory Registration Platform",
+    category: "Government & Municipal",
+    technologies: [
+      "Laravel",
+      "MySQL",
+      "Secure Document Vault",
+      "QR Verification",
+    ],
+    shortSummary:
+      "Online marriage registration platform supporting application submission, appointment scheduling, witness document verification, statutory processing, and digitally verifiable marriage certificates.",
+    businessProblem:
+      "Applicants and witnesses previously needed repeated physical visits to municipal offices for document submission, verification, appointment coordination, and certificate collection.",
+    projectObjective:
+      "Move major prerequisite registration activities online while providing structured document verification, appointment scheduling, application tracking, and certificate generation.",
+    solutionDelivered:
+      "Step-by-step digital marriage registration workflow with applicant and witness document management, pre-scrutiny, registrar scheduling, notice-period tracking, and QR-verifiable certificates.",
+    modules: [
+      "Applicant & Witness Vault",
+      "Registrar Slot Scheduler",
+      "Notice Period Tracker",
+      "QR-Coded Certificate Generator",
+    ],
+    workflow:
+      "Applicant submits marriage registration information -> Supporting documents are pre-scrutinized -> Registrar appointment is scheduled -> Statutory verification is completed -> Digitally verifiable certificate is issued.",
+    integrations: [
+      "SMS Gateway",
+      "Municipal Public Record Registry",
+    ],
+    liveUrl: "https://marriage.rtsumc.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-5',
-    slug: 'pmc-marriage-registration-portal',
-    name: 'PMC Marriage Registration Portal',
-    client: 'Panvel Municipal Corporation',
-    industry: 'Civil Registration & E-Governance',
-    projectType: 'Digital Marriage Permission & Registration',
-    category: 'Government & Municipal',
-    technologies: ['PHP', 'Laravel', 'PostgreSQL/MySQL', 'Role-Based Access Control'],
-    shortSummary: 'Digital marriage-permission application platform handling statutory records, identity proofs, gazette notices, and formal marriage certificates.',
-    businessProblem: 'Civic registry backlogs and manual archival of physical marriage affidavits across newly integrated municipal wards.',
-    projectObjective: 'Create a standardized, cloud-hosted civil registration portal supporting seamless ward-level processing.',
-    solutionDelivered: 'High-availability public registration portal with structured application stages, objection tracking, and administrative MIS reports.',
-    modules: ['Online Application Wizard', 'Objection Period Window', 'Registrar Verification Deck', 'Digital Certificate Repository'],
-    workflow: 'Citizen submits online declaration -> Ward clerk verifies affidavits -> Registrar conducts hearing -> Official record locked and certified.',
-    integrations: ['Government Document Locker Integration', 'SMS Alerts'],
-    liveUrl: 'https://pmc.marriagepermission.com',
+    id: "port-5",
+    slug: "pmc-marriage-registration-portal",
+    name: "PMC Marriage Registration Portal",
+    client: "Panvel Municipal Corporation",
+    industry: "Civil Registration & E-Governance",
+    projectType: "Digital Marriage Permission & Registration",
+    category: "Government & Municipal",
+    technologies: [
+      "PHP",
+      "Laravel",
+      "PostgreSQL/MySQL",
+      "Role-Based Access Control",
+    ],
+    shortSummary:
+      "Digital marriage permission and registration platform supporting online applications, statutory documentation, identity verification, objection workflows, registrar processing, and formal certificate management.",
+    businessProblem:
+      "Municipal registry teams needed a standardized digital workflow for processing marriage applications, affidavits, supporting documents, objections, and official records across municipal wards.",
+    projectObjective:
+      "Create a structured, secure, cloud-ready civil registration platform that improves application tracking, ward-level processing, administrative reporting, and digital record management.",
+    solutionDelivered:
+      "High-availability public registration portal with guided application stages, objection tracking, registrar verification, role-based administrative access, and digital certificate repository.",
+    modules: [
+      "Online Application Wizard",
+      "Objection Period Window",
+      "Registrar Verification Deck",
+      "Digital Certificate Repository",
+    ],
+    workflow:
+      "Citizen submits online declaration -> Ward-level verification of supporting documents -> Registrar review or hearing -> Official record is finalized -> Certificate is digitally stored and made available according to workflow permissions.",
+    integrations: [
+      "Government Document Locker Integration",
+      "SMS Alerts",
+    ],
+    liveUrl: "https://pmc.marriagepermission.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-6',
-    slug: 'umc-festival-pandal-registration',
-    name: 'UMC Festival / Pandal Registration',
-    client: 'Ulhasnagar Municipal Corporation',
-    industry: 'Public Administration & Civic Event Management',
-    projectType: 'Multi-Role Clearance System',
-    category: 'Government & Municipal',
-    technologies: ['React', 'Laravel REST API', 'MySQL', 'Geo-tagging'],
-    shortSummary: 'Multi-role festival/pandal registration and inter-agency administrative workflow for Ganeshotsav, Navratri, and public cultural events.',
-    businessProblem: 'Festival organizers previously needed separate manual NOCs from Municipal Engineering, Police, Traffic, and Fire authorities.',
-    projectObjective: 'Consolidate single-window clearance for mandals and organizers, enabling coordinated municipal and law enforcement oversight.',
-    solutionDelivered: 'Single-window digital application connecting Ward Officers, Fire Brigade, Traffic Police, and Power Utilities in one unified dashboard.',
-    modules: ['Single-Window Application', 'Multi-Agency Parallel Review', 'NOC Consolidated Deck', 'Emergency Response Registry'],
-    workflow: 'Organizer submits pandal dimensions & route -> Parallel review by Police, Fire, and Ward -> Unified Digital Sanction granted.',
-    integrations: ['Police Ward Mapping', 'Fire Safety Validation Module'],
-    liveUrl: 'https://smartumc.com/pandal_app',
+    id: "port-6",
+    slug: "umc-festival-pandal-registration",
+    name: "UMC Festival / Pandal Registration",
+    client: "Ulhasnagar Municipal Corporation",
+    industry: "Public Administration & Civic Event Management",
+    projectType: "Multi-Role Clearance System",
+    category: "Government & Municipal",
+    technologies: [
+      "React",
+      "Laravel REST API",
+      "MySQL",
+      "Geo-tagging",
+    ],
+    shortSummary:
+      "Digital festival and pandal registration platform supporting single-window applications, multi-agency reviews, civic permissions, Fire and Police coordination, and event clearance workflows.",
+    businessProblem:
+      "Festival organizers required coordination across municipal departments and multiple agencies for permissions, safety reviews, traffic considerations, and event-related clearances.",
+    projectObjective:
+      "Create a centralized digital workflow that consolidates festival registration and multi-agency review into a structured single-window administrative system.",
+    solutionDelivered:
+      "Unified application platform connecting Ward Officers, Fire Brigade, Traffic authorities, and relevant departments through coordinated digital review and approval workflows.",
+    modules: [
+      "Single-Window Application",
+      "Multi-Agency Parallel Review",
+      "NOC Consolidated Deck",
+      "Emergency Response Registry",
+    ],
+    workflow:
+      "Organizer submits event and pandal information -> Relevant departments conduct parallel reviews -> Safety and administrative requirements are checked -> Unified digital approval workflow is completed.",
+    integrations: [
+      "Police Ward Mapping",
+      "Fire Safety Validation Module",
+    ],
+    liveUrl: "https://smartumc.com/pandal_app",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-7',
-    slug: 'shiv-shakkti-process-equipment',
-    name: 'Shiv Shakkti Process Equipment',
-    client: 'Shiv Shakkti Process Equipment Pvt. Ltd.',
-    industry: 'Industrial & Chemical Engineering',
-    projectType: 'B2B Industrial Platform & Technical Catalog',
-    category: 'Industrial & Engineering',
-    technologies: ['React', 'Tailwind CSS', 'Laravel API', 'SEO Infrastructure'],
-    shortSummary: 'B2B industrial website for filtration, drying, reaction, and process equipment solutions serving chemical and pharma plants worldwide.',
-    businessProblem: 'Complex industrial machinery specifications were difficult for global chemical EPC contractors and procurement managers to evaluate.',
-    projectObjective: 'Build a high-authority engineering catalog presenting technical datasheets, ASME/PED standards compliance, and direct B2B RFQ pipelines.',
-    solutionDelivered: 'High-performance corporate engineering platform with parametric product filtering, ASME/GMP certifications showcase, and RFQ generator.',
-    modules: ['Parametric Equipment Catalog', 'Engineering Spec Sheets', 'Interactive RFQ Engine', 'Global Project Gallery'],
-    workflow: 'Procurement engineer browses reactor/filter specs -> Generates custom RFQ with pressure/volume specs -> Sales engineering team responds.',
-    integrations: ['Engineering Inquiry CRM', 'Technical Asset Delivery CDN'],
-    liveUrl: 'http://shivshaktiequipments.com',
+    id: "port-7",
+    slug: "shiv-shakkti-process-equipment",
+    name: "Shiv Shakkti Process Equipment",
+    client: "Shiv Shakkti Process Equipment Pvt. Ltd.",
+    industry: "Industrial & Chemical Engineering",
+    projectType: "B2B Industrial Platform & Technical Catalog",
+    category: "Industrial & Engineering",
+    technologies: [
+      "React",
+      "Tailwind CSS",
+      "Laravel API",
+      "SEO Infrastructure",
+    ],
+    shortSummary:
+      "B2B industrial engineering website and technical product platform for filtration, drying, reaction, and process equipment used by chemical, pharmaceutical, and industrial organizations.",
+    businessProblem:
+      "Complex industrial equipment specifications and engineering capabilities required a clearer digital presentation for procurement professionals, plant engineers, EPC contractors, and international B2B buyers.",
+    projectObjective:
+      "Build a high-authority industrial technology platform presenting equipment specifications, technical information, engineering capabilities, certifications, project references, and RFQ pathways.",
+    solutionDelivered:
+      "High-performance B2B engineering platform with structured product catalogues, technical specification pages, engineering content, certification presentation, project information, and RFQ generation workflows.",
+    modules: [
+      "Parametric Equipment Catalog",
+      "Engineering Spec Sheets",
+      "Interactive RFQ Engine",
+      "Global Project Gallery",
+    ],
+    workflow:
+      "Engineering or procurement user reviews equipment specifications -> Selects technical requirements -> Submits structured RFQ -> Sales engineering team receives and processes the inquiry.",
+    integrations: [
+      "Engineering Inquiry CRM",
+      "Technical Asset Delivery CDN",
+    ],
+    liveUrl: "http://shivshaktiequipments.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-8',
-    slug: 'pmc-dog-license-portal',
-    name: 'PMC Dog License Portal',
-    client: 'Panvel Municipal Corporation Veterinary Department',
-    industry: 'Veterinary Public Health & Civic Licensing',
-    projectType: 'Canine Registration & Rabies Tracking',
-    category: 'Government & Municipal',
-    technologies: ['Laravel', 'MySQL', 'Microchip ID Tracking', 'Automated Renewal Alerts'],
-    shortSummary: 'Civic canine registration, anti-rabies vaccination verification, pet owner licensing, and automated annual digital renewal workflow.',
-    businessProblem: 'Lack of municipal dog population registry and unmonitored rabies vaccination records created public health vulnerabilities.',
-    projectObjective: 'Implement a systematic civic pet database certifying rabies vaccinations and issuing official municipal pet licenses.',
-    solutionDelivered: 'Citizen pet registration portal verifying veterinary vaccine booklets, tracking microchip numbers, and issuing digital pet badges.',
-    modules: ['Vaccination Certificate Upload', 'Microchip Entry System', 'Annual Renewal Notifier', 'Veterinary Officer Approval Deck'],
-    workflow: 'Pet owner registers pet & uploads rabies cert -> Civic veterinary officer reviews medical proof -> License issued with renewal trigger.',
-    integrations: ['Municipal Licensing Ledger', 'SMS Notification System'],
-    liveUrl: 'https://dog-license.smartpmc.co.in',
+    id: "port-8",
+    slug: "pmc-dog-license-portal",
+    name: "PMC Dog License Portal",
+    client: "Panvel Municipal Corporation Veterinary Department",
+    industry: "Veterinary Public Health & Civic Licensing",
+    projectType: "Canine Registration & Rabies Tracking",
+    category: "Government & Municipal",
+    technologies: [
+      "Laravel",
+      "MySQL",
+      "Microchip ID Tracking",
+      "Automated Renewal Alerts",
+    ],
+    shortSummary:
+      "Digital municipal dog registration and licensing platform supporting pet-owner registration, vaccination documentation, veterinary review, license issuance, and annual renewal workflows.",
+    businessProblem:
+      "Municipal veterinary teams needed a structured digital registry for domestic dogs, vaccination documentation, pet-owner information, licensing, and renewal tracking.",
+    projectObjective:
+      "Implement a centralized civic pet registration and licensing system that improves municipal record management and digital renewal workflows.",
+    solutionDelivered:
+      "Citizen pet registration portal supporting pet profiles, vaccination document submission, microchip information, veterinary review, digital license issuance, and renewal reminders.",
+    modules: [
+      "Vaccination Certificate Upload",
+      "Microchip Entry System",
+      "Annual Renewal Notifier",
+      "Veterinary Officer Approval Deck",
+    ],
+    workflow:
+      "Pet owner registers pet and uploads vaccination documentation -> Veterinary officer reviews information -> Application is approved -> Digital municipal license is issued with renewal tracking.",
+    integrations: [
+      "Municipal Licensing Ledger",
+      "SMS Notification System",
+    ],
+    liveUrl: "https://dog-license.smartpmc.co.in",
     verified: true,
     featured: false,
   },
+
   {
-    id: 'port-9',
-    slug: 'pmc-cat-license-portal',
-    name: 'PMC Cat License Portal',
-    client: 'Panvel Municipal Corporation Veterinary Department',
-    industry: 'Veterinary Public Health & Civic Licensing',
-    projectType: 'Feline Registration & Health Records',
-    category: 'Government & Municipal',
-    technologies: ['Laravel', 'MySQL', 'Vaccination Document Validation'],
-    shortSummary: 'Municipal cat licensing and feline health record registry supporting urban animal census, sterilization tracking, and civic pet care.',
-    businessProblem: 'Absence of formal municipal registry for domestic felines and difficulty tracking feline rabies vaccination compliance.',
-    projectObjective: 'Provide a structured, easy-to-use registration workflow for pet owners while maintaining municipal health records.',
-    solutionDelivered: 'Lightweight, intuitive registration engine with digital photo capture, vaccination verification, and digital license issuance.',
-    modules: ['Pet Profile Registry', 'Medical History Document Vault', 'Civic Inspector Verification', 'Instant License Download'],
-    workflow: 'Owner uploads feline photograph & veterinary chart -> Officer conducts digital verification -> Digital municipal license generated.',
-    integrations: ['Civic Veterinary Registry', 'Payment & Fee Gateway'],
-    liveUrl: 'https://cat-license.smartpmc.co.in',
+    id: "port-9",
+    slug: "pmc-cat-license-portal",
+    name: "PMC Cat License Portal",
+    client: "Panvel Municipal Corporation Veterinary Department",
+    industry: "Veterinary Public Health & Civic Licensing",
+    projectType: "Feline Registration & Health Records",
+    category: "Government & Municipal",
+    technologies: [
+      "Laravel",
+      "MySQL",
+      "Vaccination Document Validation",
+    ],
+    shortSummary:
+      "Municipal cat registration and licensing platform supporting pet profiles, vaccination records, document verification, veterinary review, and digital license issuance.",
+    businessProblem:
+      "Municipal veterinary teams required a structured digital record system for domestic cats, pet ownership information, health documentation, vaccination records, and licensing.",
+    projectObjective:
+      "Provide an accessible online registration workflow for pet owners while giving municipal teams a structured system for verification and digital record management.",
+    solutionDelivered:
+      "Lightweight registration engine with pet profile management, digital document submission, vaccination verification, officer review, and digital municipal license generation.",
+    modules: [
+      "Pet Profile Registry",
+      "Medical History Document Vault",
+      "Civic Inspector Verification",
+      "Instant License Download",
+    ],
+    workflow:
+      "Pet owner submits feline profile and supporting veterinary information -> Municipal officer reviews documentation -> Registration is approved -> Digital municipal license is generated.",
+    integrations: [
+      "Civic Veterinary Registry",
+      "Payment & Fee Gateway",
+    ],
+    liveUrl: "https://cat-license.smartpmc.co.in",
     verified: true,
     featured: false,
   },
+
   {
-    id: 'port-10',
-    slug: 'jett4-data-center-construction',
-    name: 'Jett4 – Data Center Construction Solutions',
-    client: 'Jett4 Infrastructure',
-    industry: 'Critical Infrastructure & Mission-Critical Data Centers',
-    projectType: 'Enterprise Infrastructure Portal',
-    category: 'Real Estate & Infrastructure',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'High-Security Hosting'],
-    shortSummary: 'Global corporate digital presence for mission-critical data center construction, hyper-scale electrical infrastructure, and cleanroom engineering.',
-    businessProblem: 'Enterprise data center operators and tech giants needed an authoritative, confidential view of high-tier MEP engineering capabilities.',
-    projectObjective: 'Present mission-critical construction expertise, Tier III/IV facility reliability, and international project execution credentials.',
-    solutionDelivered: 'Luxury corporate infrastructure portal showcasing hyperscale data hall engineering, power distribution, and precision cooling architectures.',
-    modules: ['Hyperscale Capability Matrix', 'Mission-Critical Engineering Showcase', 'Safety & Uptime Standards Deck', 'Secure Executive Contact Form'],
-    workflow: 'Data center client explores MEP/Civil capabilities -> Requests technical consultation -> Secured executive briefing scheduled.',
-    integrations: ['Executive Sales Pipeline', 'Confidential Inquiry Routing'],
-    liveUrl: 'https://www.jett4.com',
+    id: "port-10",
+    slug: "jett4-data-center-construction",
+    name: "Jett4 – Data Center Construction Solutions",
+    client: "Jett4 Infrastructure",
+    industry: "Critical Infrastructure & Mission-Critical Data Centers",
+    projectType: "Enterprise Infrastructure Portal",
+    category: "Real Estate & Infrastructure",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "High-Security Hosting",
+    ],
+    shortSummary:
+      "Global corporate digital platform presenting mission-critical data center construction, electrical infrastructure, cleanroom engineering, MEP capabilities, and infrastructure expertise.",
+    businessProblem:
+      "Enterprise technology and data center audiences required a professional digital platform capable of communicating complex mission-critical engineering capabilities, infrastructure standards, and project expertise.",
+    projectObjective:
+      "Present data center construction capabilities, critical infrastructure engineering, reliability-focused delivery, technical expertise, and international project capabilities through a high-performance corporate platform.",
+    solutionDelivered:
+      "Corporate infrastructure portal showcasing hyperscale data hall engineering, electrical systems, precision cooling, mission-critical construction capabilities, and executive inquiry workflows.",
+    modules: [
+      "Hyperscale Capability Matrix",
+      "Mission-Critical Engineering Showcase",
+      "Safety & Uptime Standards Deck",
+      "Secure Executive Contact Form",
+    ],
+    workflow:
+      "Enterprise visitor reviews infrastructure capabilities -> Explores relevant engineering services -> Submits technical consultation request -> Inquiry is routed to the executive or sales team.",
+    integrations: [
+      "Executive Sales Pipeline",
+      "Confidential Inquiry Routing",
+    ],
+    liveUrl: "https://www.jett4.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-11',
-    slug: 'bhairaav-group-builders-developers',
-    name: 'Bhairaav Group Builders & Developers',
-    client: 'Bhairaav Group',
-    industry: 'Real Estate & Premium Urban Development',
-    projectType: 'Luxury Real Estate Digital Platform',
-    category: 'Real Estate & Infrastructure',
-    technologies: ['React', 'Laravel CMS', 'MySQL', 'Virtual Walkthrough Integration'],
-    shortSummary: 'Flagship real estate portal presenting luxury residential towers, commercial corporate parks, redevelopment landmarks, and investor portals.',
-    businessProblem: 'Traditional real estate brochures failed to communicate architectural finishes, construction milestones, and RERA compliance data.',
-    projectObjective: 'Create a luxury digital buyer journey showcasing architectural elegance, live floor plans, location advantages, and verified RERA details.',
-    solutionDelivered: 'Immersive property discovery platform featuring high-resolution architectural galleries, interactive site plans, and instant lead capture.',
-    modules: ['Interactive Property Showcase', 'RERA Compliance Ledger', 'Lead Capture & CRM Gateway', 'Construction Progress Tracker'],
-    workflow: 'Prospective buyer explores property amenities -> Initiates site visit request -> Lead routed immediately to real estate sales team.',
-    integrations: ['Real Estate CRM Integration', 'Interactive Map Layer'],
-    liveUrl: 'https://bhairaav.com',
+    id: "port-11",
+    slug: "bhairaav-group-builders-developers",
+    name: "Bhairaav Group Builders & Developers",
+    client: "Bhairaav Group",
+    industry: "Real Estate & Premium Urban Development",
+    projectType: "Luxury Real Estate Digital Platform",
+    category: "Real Estate & Infrastructure",
+    technologies: [
+      "React",
+      "Laravel CMS",
+      "MySQL",
+      "Virtual Walkthrough Integration",
+    ],
+    shortSummary:
+      "Premium real estate digital platform presenting residential developments, commercial properties, redevelopment projects, project information, RERA details, location information, and lead generation workflows.",
+    businessProblem:
+      "Traditional property marketing required a more structured digital experience for communicating architecture, amenities, construction information, project documentation, compliance information, and buyer enquiries.",
+    projectObjective:
+      "Create a high-quality property discovery platform supporting project exploration, architectural presentation, location information, compliance content, site visit requests, and lead capture.",
+    solutionDelivered:
+      "Immersive property discovery platform featuring architectural galleries, interactive site information, project details, compliance content, lead capture, and site-visit enquiry workflows.",
+    modules: [
+      "Interactive Property Showcase",
+      "RERA Compliance Ledger",
+      "Lead Capture & CRM Gateway",
+      "Construction Progress Tracker",
+    ],
+    workflow:
+      "Prospective buyer explores project information -> Reviews amenities and location -> Initiates enquiry or site visit -> Lead is routed to the real estate sales team.",
+    integrations: [
+      "Real Estate CRM Integration",
+      "Interactive Map Layer",
+    ],
+    liveUrl: "https://bhairaav.com",
     verified: true,
     featured: true,
   },
+
   {
-    id: 'port-12',
-    slug: 'damian-corporate',
-    name: 'Damian Corporate',
-    client: 'Damian Corporate Interiors & Architecture',
-    industry: 'High-End Corporate Interiors & Commercial Architecture',
-    projectType: 'Luxury Architecture & Workplace Portfolio',
-    category: 'Corporate',
-    technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Editorial Design System'],
-    shortSummary: 'Digital portfolio and architectural showcase for premier bespoke commercial interiors, executive boardrooms, and luxury turnkey workplaces.',
-    businessProblem: 'The company required an editorial-grade digital experience matching their pedigree in designing elite multinational headquarters.',
-    projectObjective: 'Deliver an international, magazine-grade portfolio highlighting craftsmanship, acoustic engineering, and bespoke turnkey execution.',
-    solutionDelivered: 'Bespoke corporate architecture showcase with curated project photography, material narratives, and private consultation booking.',
-    modules: ['Architectural Gallery', 'Material & Craftsmanship Narratives', 'Client Sector Index', 'Private Consultation Desk'],
-    workflow: 'Architect/Corporation reviews executive project portfolios -> Submits turnkey RFP -> Design director conducts private consultation.',
-    integrations: ['High-Resolution Image Delivery Engine', 'Private Client Inquiry Vault'],
-    liveUrl: 'https://damiancorporate.com',
+    id: "port-12",
+    slug: "damian-corporate",
+    name: "Damian Corporate",
+    client: "Damian Corporate Interiors & Architecture",
+    industry: "High-End Corporate Interiors & Commercial Architecture",
+    projectType: "Luxury Architecture & Workplace Portfolio",
+    category: "Corporate",
+    technologies: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Editorial Design System",
+    ],
+    shortSummary:
+      "Premium corporate interiors and architecture portfolio platform presenting commercial interiors, executive workplaces, boardrooms, design capabilities, project photography, and consultation enquiries.",
+    businessProblem:
+      "The company required an editorial-quality digital presence capable of communicating its corporate interiors, architecture, craftsmanship, workplace design, and premium project portfolio.",
+    projectObjective:
+      "Deliver an international-quality digital portfolio presenting commercial architecture, workplace interiors, materials, craftsmanship, completed projects, and consultation pathways.",
+    solutionDelivered:
+      "Bespoke corporate architecture showcase with curated project galleries, material narratives, project-sector information, design storytelling, and consultation enquiry workflows.",
+    modules: [
+      "Architectural Gallery",
+      "Material & Craftsmanship Narratives",
+      "Client Sector Index",
+      "Private Consultation Desk",
+    ],
+    workflow:
+      "Corporate or architectural visitor reviews project portfolio -> Explores relevant sector and design capabilities -> Submits consultation or project enquiry -> Design team receives the request.",
+    integrations: [
+      "High-Resolution Image Delivery Engine",
+      "Private Client Inquiry Vault",
+    ],
+    liveUrl: "https://damiancorporate.com",
     verified: true,
     featured: true,
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/* SERVICES                                                                   */
+/* -------------------------------------------------------------------------- */
+
 export const CORE_SERVICES: ServiceItem[] = ALL_22_SERVICES;
+
+/* -------------------------------------------------------------------------- */
+/* SOLUTIONS                                                                  */
+/* -------------------------------------------------------------------------- */
 
 export const CORE_SOLUTIONS: SolutionItem[] = [
   {
-    id: 'sol-1',
-    slug: 'e-governance-citizen-service-platforms',
-    title: 'E-Governance & Citizen Service Platforms',
-    category: 'Public Sector Technology',
-    overview: 'End-to-end statutory portals, welfare disbursement frameworks, and regulatory licensing engines engineered for municipal corporations and state departments.',
+    id: "sol-1",
+    slug: "e-governance-citizen-service-platforms",
+    title: "E-Governance & Citizen Service Platforms",
+    category: "Public Sector Technology",
+    overview:
+      "End-to-end e-governance platforms, statutory portals, citizen service systems, welfare application workflows, regulatory licensing systems, and municipal digital services designed for government departments and public-sector organizations.",
     businessImpact: [
-      'Elimination of physical municipal office congestion through 100% paperless citizen services',
-      'Transparent tracking of applications reducing grievance escalation by up to 85%',
-      'Tamper-evident audit trails ensuring legal compliance and accountability',
+      "Digital delivery of citizen services through centralized online workflows",
+      "Transparent application tracking and structured departmental processing",
+      "Tamper-evident audit trails supporting accountability and operational governance",
     ],
-    architecture: 'Multi-tenant statutory engine with citizen self-service frontends, ward-level review decks, and digital certificate issuing nodes.',
-    modules: ['Citizen Registration Vault', 'Document Verification Deck', 'Direct Benefit Transfer Engine', 'Verifiable QR Certificate Generator', 'Departmental MIS Reporting'],
-    deploymentModels: ['State Data Center (SDC)', 'Government Private Cloud', 'Dedicated Sovereign VPS'],
-    securityStandards: ['CERT-In Compliance', 'OWASP Top 10', 'Two-Factor Administrative Auth', 'Role-Based Authorization'],
-    targetAudience: 'Municipal Corporations, Smart City SPVs, Welfare Boards, and State Urban Development Authorities.',
+    architecture:
+      "Multi-role statutory workflow architecture with citizen self-service interfaces, departmental dashboards, document verification, approval workflows, notification services, digital certificate generation, and administrative reporting.",
+    modules: [
+      "Citizen Registration Vault",
+      "Document Verification Deck",
+      "Direct Benefit Transfer Engine",
+      "Verifiable QR Certificate Generator",
+      "Departmental MIS Reporting",
+    ],
+    deploymentModels: [
+      "State Data Center (SDC)",
+      "Government Private Cloud",
+      "Dedicated Sovereign VPS",
+    ],
+    securityStandards: [
+      "CERT-In Compliance",
+      "OWASP Top 10",
+      "Two-Factor Administrative Auth",
+      "Role-Based Authorization",
+    ],
+    targetAudience:
+      "Municipal Corporations, Smart City SPVs, Welfare Boards, State Urban Development Authorities, government departments, and public-sector organizations.",
     faqs: [
-      { question: 'Can the portal integrate with existing municipal accounting systems?', answer: 'Yes, our systems feature RESTful API connectors that integrate with municipal ERPs, payment gateways, and SMS alert providers.' },
+      {
+        question:
+          "Can an e-governance portal integrate with existing municipal accounting and government systems?",
+        answer:
+          "Yes. The platform architecture can expose secure REST APIs and integration layers for municipal ERPs, payment gateways, SMS providers, document repositories, authentication services, and other approved government or enterprise systems.",
+      },
     ],
   },
+
   {
-    id: 'sol-2',
-    slug: 'business-process-workflow-automation',
-    title: 'Business Process & Workflow Automation',
-    category: 'Enterprise Transformation',
-    overview: 'Intelligent digital workflows that replace manual email chains, spreadsheet approvals, and physical paper files with automated state machines.',
+    id: "sol-2",
+    slug: "business-process-workflow-automation",
+    title: "Business Process & Workflow Automation",
+    category: "Enterprise Transformation",
+    overview:
+      "Digital workflow automation systems that replace manual email chains, spreadsheet approvals, paper files, repetitive administrative work, and disconnected business processes with configurable online workflows.",
     businessImpact: [
-      'Reduction in multi-stage approval turnaround times from weeks to hours',
-      'Complete elimination of misplaced physical files and untracked review items',
-      'Real-time executive oversight across operational bottlenecks',
+      "Faster multi-stage approval and operational workflows",
+      "Centralized visibility into pending tasks, approvals, and process bottlenecks",
+      "Improved accountability through role-based permissions, activity logs, and audit trails",
     ],
-    architecture: 'Event-driven state-machine architecture with configurable transition rules, escalation timers, and multi-channel notifications.',
-    modules: ['Visual Workflow Builder', 'Role-Based Task Inbox', 'SLA Escalation Engine', 'Audit Trail Recorder', 'Automated PDF Generation'],
-    deploymentModels: ['On-Premise Private Server', 'Dedicated Cloud Instance', 'Hybrid Cloud'],
-    securityStandards: ['Strict Encryption at Rest (AES-256)', 'Granular Privilege Matrices', 'Session Invalidation'],
-    targetAudience: 'Growing enterprises, manufacturing units, EPC contractors, and professional service firms.',
+    architecture:
+      "Event-driven workflow architecture with configurable transition rules, approval matrices, escalation timers, notifications, role-based task management, document generation, and business reporting.",
+    modules: [
+      "Visual Workflow Builder",
+      "Role-Based Task Inbox",
+      "SLA Escalation Engine",
+      "Audit Trail Recorder",
+      "Automated PDF Generation",
+    ],
+    deploymentModels: [
+      "On-Premise Private Server",
+      "Dedicated Cloud Instance",
+      "Hybrid Cloud",
+    ],
+    securityStandards: [
+      "Strict Encryption at Rest (AES-256)",
+      "Granular Privilege Matrices",
+      "Session Invalidation",
+    ],
+    targetAudience:
+      "Growing enterprises, manufacturing units, EPC contractors, professional service firms, logistics companies, and organizations seeking business process automation.",
     faqs: [
-      { question: 'Can approval flows be altered as our organizational hierarchy changes?', answer: 'Yes, the approval matrix and role delegation rules are fully configurable by system administrators without code changes.' },
+      {
+        question:
+          "Can business approval workflows change when our organizational hierarchy changes?",
+        answer:
+          "Yes. Approval matrices, user roles, delegation rules, escalation policies, and workflow stages can be designed as configurable business rules so administrators can adapt processes without rebuilding the complete application.",
+      },
     ],
   },
+
   {
-    id: 'sol-3',
-    slug: 'industrial-b2b-commerce-rfq-systems',
-    title: 'Industrial B2B Commerce & Technical RFQ Systems',
-    category: 'Industrial Technology',
-    overview: 'High-precision technical product catalogs, parametric engineering filtration, and automated Request-for-Quotation (RFQ) engines for heavy equipment manufacturers.',
+    id: "sol-3",
+    slug: "industrial-b2b-commerce-rfq-systems",
+    title: "Industrial B2B Commerce & Technical RFQ Systems",
+    category: "Industrial Technology",
+    overview:
+      "Technical B2B websites, industrial product catalogues, engineering specification systems, configurable RFQ platforms, technical document libraries, and lead workflows for manufacturers and engineering companies.",
     businessImpact: [
-      'Immediate capture of high-intent global engineering procurement RFQs',
-      'Precise technical specification selection minimizing sales engineering back-and-forth',
-      'Seamless transition from catalog browsing to signed industrial contract',
+      "Capture of high-intent engineering and procurement enquiries",
+      "Structured technical specification selection for industrial products",
+      "Faster transition from product discovery to engineering RFQ and sales communication",
     ],
-    architecture: 'High-speed parametric catalog frontend coupled with industrial calculation APIs and integrated lead management CRM.',
-    modules: ['Parametric Spec Filtering', 'Drawing & Datasheet Vault', 'Configurable RFQ Cart', 'Sales Team Auto-Routing', 'Client Negotiation Ledger'],
-    deploymentModels: ['Global CDN Edge Cloud', 'Dedicated Enterprise VPS'],
-    securityStandards: ['SSL/TLS 1.3', 'Anti-Scraping Protection', 'Encrypted Client Communications'],
-    targetAudience: 'Process equipment manufacturers, chemical machinery exporters, and precision engineering firms.',
+    architecture:
+      "High-speed technical catalogue frontend connected to product data, engineering specification APIs, technical document repositories, configurable RFQ workflows, CRM routing, and analytics.",
+    modules: [
+      "Parametric Spec Filtering",
+      "Drawing & Datasheet Vault",
+      "Configurable RFQ Cart",
+      "Sales Team Auto-Routing",
+      "Client Negotiation Ledger",
+    ],
+    deploymentModels: [
+      "Global CDN Edge Cloud",
+      "Dedicated Enterprise VPS",
+    ],
+    securityStandards: [
+      "SSL/TLS 1.3",
+      "Anti-Scraping Protection",
+      "Encrypted Client Communications",
+    ],
+    targetAudience:
+      "Process equipment manufacturers, chemical machinery exporters, pharmaceutical equipment companies, EPC contractors, industrial suppliers, and precision engineering firms.",
     faqs: [
-      { question: 'Can engineers download technical CAD drawings or ASME datasheets after submitting an inquiry?', answer: 'Yes, access to high-value technical assets can be gated by quick credential verification or verified RFQ submission.' },
+      {
+        question:
+          "Can engineers access technical CAD drawings, datasheets, and engineering documents after submitting an enquiry?",
+        answer:
+          "Yes. Technical assets can be organized through controlled document libraries, and access can be connected to enquiry submission, credential verification, user roles, or other business rules.",
+      },
     ],
   },
 ];
 
 export const CORE_INDUSTRIES: IndustryItem[] = ALL_21_INDUSTRIES;
 
+/* -------------------------------------------------------------------------- */
+/* INSIGHTS / BLOG                                                            */
+/* -------------------------------------------------------------------------- */
+
 export const INSIGHTS_ARTICLES: InsightArticle[] = [
   {
-    id: 'art-1',
-    slug: 'building-sovereign-e-governance-systems-india',
-    title: 'Architecting Resilient Citizen Portals: Lessons from Municipal Deployments',
-    category: 'E-Governance',
-    author: 'ADYANTA Engineering Team',
-    publishedDate: '2025-02-15',
-    readTime: '6 min read',
-    summary: 'An exploration of zero-downtime architecture, data sovereignty, and accessible UX in high-volume municipal service platforms across India.',
-    content: `When designing public citizen platforms for municipal corporations such as Panvel (PMC) or Ulhasnagar (UMC), reliability is not merely a feature—it is a civic obligation. 
+    id: "art-1",
+    slug: "building-sovereign-e-governance-systems-india",
+    title:
+      "Architecting Resilient Citizen Portals: Lessons from Municipal Deployments",
+    category: "E-Governance",
+    author: "ADYANTA Engineering Team",
+    publishedDate: "2025-02-15",
+    readTime: "6 min read",
+    summary:
+      "A practical engineering overview of high-availability architecture, data protection, accessibility, multilingual UX, document workflows, and scalable citizen service platforms for municipal e-governance systems in India.",
+    content: `When designing digital citizen platforms for municipal corporations and public-sector organizations, reliability, accessibility, security, and operational simplicity are critical engineering considerations.
 
-Citizens from diverse socioeconomic backgrounds interact with these platforms to apply for fire safety clearances, statutory marriage records, and disability welfare assistance.
+Citizens may use these platforms for public notices, fire safety applications, statutory registrations, welfare schemes, licensing, certificates, and other municipal services. A well-designed e-governance platform therefore needs to support both citizen usability and departmental operational requirements.
 
-### 1. High-Availability Under Civic Surges
-Civic portals experience severe traffic spikes during notice publication periods or welfare deadlines. By combining strictly-typed Laravel backends with Redis caching layers and decoupled database read-replicas, systems remain responsive even under intense concurrent load.
+### 1. High-Availability Under Civic Traffic
 
-### 2. Guarding Sensitive Public Records
-Statutory certificates and personal identification proofs require strict access boundaries. We implement role-based access control (RBAC), encrypted storage at rest, and verifiable QR code signatures to guarantee document authenticity.
+Municipal portals can experience sudden traffic increases during public notice publication, application deadlines, welfare schemes, registrations, and other time-sensitive civic activities.
 
-### 3. Accessible, Multi-Lingual Interfaces
-Bilingual support (English and Marathi) along with adherence to mobile-first responsive design ensures that citizens accessing services on entry-level smartphones experience smooth, dignified interactions without interface friction.`,
+Modern Laravel applications can be combined with optimized database queries, Redis caching, queue workers, load balancing, monitoring, and appropriate infrastructure scaling to maintain reliable response times under changing traffic conditions.
+
+### 2. Protecting Sensitive Public Records
+
+Government and enterprise applications may process identity documents, certificates, applications, personal information, and administrative records.
+
+Role-based access control, secure authentication, encrypted storage, controlled document access, audit logging, backup policies, and secure deployment practices help reduce unauthorized access and improve operational accountability.
+
+### 3. Accessible and Multilingual Interfaces
+
+Public digital services should work across different devices, connection conditions, digital literacy levels, and language requirements.
+
+Responsive interfaces, clear forms, accessible controls, multilingual content, readable typography, predictable navigation, and mobile-first workflows help make citizen applications easier to use.
+
+### 4. Workflow Visibility
+
+Digital transformation is not only about replacing paper forms with online forms.
+
+Effective e-governance systems also need departmental queues, application states, role-based task assignment, escalation rules, notifications, reporting, and complete activity histories so that administrators can understand where an application is in the process.`,
     faqs: [
-      { question: 'What is the most critical design factor for civic applications?', answer: 'Simplicity and fault tolerance: the interface must be effortless for first-time users, while the backend must never lose an unsubmitted application.' },
+      {
+        question:
+          "What is one of the most important design factors for municipal e-governance applications?",
+        answer:
+          "The platform should combine a simple citizen experience with reliable backend workflows, secure document handling, role-based access, application tracking, and operational visibility for departmental users.",
+      },
     ],
-    relatedServices: ['custom-software-development', 'laravel-development', 'cybersecurity-application-security'],
-    tags: ['E-Governance', 'Public Sector', 'Architecture', 'Laravel'],
+    relatedServices: [
+      "custom-software-development",
+      "laravel-development",
+      "cybersecurity-application-security",
+    ],
+    tags: [
+      "E-Governance",
+      "Municipal Software",
+      "Public Sector Technology",
+      "Citizen Services",
+      "Laravel",
+      "Digital Transformation",
+    ],
   },
+
   {
-    id: 'art-2',
-    slug: 'zero-hallucination-enterprise-ai-chatbots',
-    title: 'Zero-Hallucination AI: Implementing Grounded Corporate Chat Assistants',
-    category: 'Artificial Intelligence',
-    author: 'ADYANTA AI Research Group',
-    publishedDate: '2025-01-28',
-    readTime: '5 min read',
-    summary: 'How enterprises can deploy conversational AI agents that strictly answer from approved business data while converting qualified visitors into CRM leads.',
-    content: `For B2B technology companies and engineering manufacturers, generic AI chatbots are a liability if they generate fabricated pricing, fictitious project references, or unsupported technical claims.
+    id: "art-2",
+    slug: "zero-hallucination-enterprise-ai-chatbots",
+    title:
+      "Grounded Enterprise AI: Building Reliable Corporate Chat Assistants",
+    category: "Artificial Intelligence",
+    author: "ADYANTA AI Research Group",
+    publishedDate: "2025-01-28",
+    readTime: "5 min read",
+    summary:
+      "How businesses can build grounded AI chat assistants using approved company knowledge, retrieval-based architectures, controlled responses, lead qualification, and human handoff workflows.",
+    content: `Enterprise AI assistants should be designed around trustworthy business information rather than unrestricted content generation.
 
-### Grounded Retrieval Over Speculation
-Rather than allowing an LLM to freely complete conversational prompts, enterprise AI systems must use retrieval-augmented generation (RAG) strictly bounded to an approved corporate knowledge base. 
+For software companies, manufacturers, service organizations, and B2B businesses, an AI assistant may answer questions about services, products, documentation, project processes, support information, or commercial enquiries.
 
-When a query falls outside the verified domain, the system must courteously defer and provide a direct human contact pathway.
+### Grounded Retrieval Over Unsupported Answers
 
-### Converting Inquiries into Actionable Pipeline
-An intelligent chat interface should actively detect commercial intent. When a visitor asks about development timelines or custom quotes, the assistant gracefully initiates a lightweight lead capture workflow, storing structured information directly into the sales CRM and offering a one-click WhatsApp handoff to sales engineering.`,
+A corporate AI assistant should retrieve information from approved business content before generating a response.
+
+Retrieval-augmented generation (RAG), structured knowledge bases, source-controlled documents, response boundaries, and explicit uncertainty handling can help reduce unsupported answers.
+
+When information is unavailable, the assistant should clearly communicate the limitation and provide an appropriate human contact pathway rather than inventing an answer.
+
+### Converting Commercial Intent Into Action
+
+An AI chatbot can also identify useful enquiry signals.
+
+When a visitor asks about software development scope, project timelines, integrations, pricing, ERP systems, mobile applications, or custom automation, the assistant can collect structured requirement information and provide a human sales handoff.
+
+### Connecting AI With Business Systems
+
+AI becomes more useful when connected to approved business workflows.
+
+Depending on requirements, an assistant can connect with CRM systems, lead management, knowledge bases, document repositories, support workflows, analytics, WhatsApp communication, and internal applications through controlled APIs.`,
     faqs: [
-      { question: 'How is hallucination prevented in corporate AI chatbots?', answer: 'By enforcing strict temperature settings, embedding verification, and prompt boundaries instructing the model to declare uncertainty rather than speculate.' },
+      {
+        question:
+          "How can a corporate AI chatbot reduce unsupported or fabricated answers?",
+        answer:
+          "A grounded architecture can restrict responses to approved business knowledge, use retrieval before generation, define clear response boundaries, validate important information, and direct uncertain requests to human support.",
+      },
     ],
-    relatedServices: ['ai-development-chatbots', 'web-development'],
-    tags: ['AI', 'Chatbots', 'CRM', 'Lead Generation'],
+    relatedServices: [
+      "ai-development-chatbots",
+      "web-development",
+    ],
+    tags: [
+      "AI",
+      "Artificial Intelligence",
+      "Enterprise AI",
+      "AI Chatbots",
+      "RAG",
+      "CRM",
+      "Lead Generation",
+    ],
   },
+
   {
-    id: 'art-3',
-    slug: 'modern-laravel-13-enterprise-best-practices',
-    title: 'Why Laravel 13 & Modern PHP 8.3 Remain the Backbone of Enterprise Platforms',
-    category: 'Backend Engineering',
-    author: 'ADYANTA Backend Architecture Group',
-    publishedDate: '2025-01-10',
-    readTime: '7 min read',
-    summary: 'A deep dive into why modern Laravel 13, strict typing, asynchronous queue workers, and clean service layers power the most reliable business platforms.',
-    content: `Modern PHP 8.3 and Laravel 13 bear little resemblance to legacy scripting approaches. Today, Laravel stands as one of the most mature, elegant, and productive enterprise web frameworks available.
+    id: "art-3",
+    slug: "modern-laravel-13-enterprise-best-practices",
+    title:
+      "Laravel & Modern PHP for Enterprise Applications: Architecture Best Practices",
+    category: "Backend Engineering",
+    author: "ADYANTA Backend Architecture Group",
+    publishedDate: "2025-01-10",
+    readTime: "7 min read",
+    summary:
+      "A practical guide to modern Laravel and PHP architecture for enterprise applications, covering clean service layers, validation, queues, database optimization, security, APIs, and scalable backend engineering.",
+    content: `Modern Laravel and PHP application development provides a structured foundation for building business applications, APIs, administrative platforms, ERP systems, CRM applications, e-governance systems, and workflow automation products.
 
-### Clean Architecture with Form Requests and Services
-By separating HTTP routing, validation logic (Form Requests), and core business operations (Domain Services), enterprise applications remain cleanly testable and immune to bloated controllers.
+### Clean Architecture With Form Requests and Services
 
-### Asynchronous Queues & Background Workers
-Heavy tasks such as PDF invoice rendering, direct benefit validation, and multi-channel notifications are offloaded to Redis-backed queues. This ensures that user HTTP responses return in under 80 milliseconds while background workers handle the computational weight.`,
+Separating HTTP routing, validation, authorization, and business logic helps keep enterprise applications maintainable.
+
+Form Requests can handle validation and authorization while service layers and domain-oriented components can encapsulate reusable business operations.
+
+### Asynchronous Queues and Background Workers
+
+Tasks such as PDF generation, bulk notifications, document processing, imports, exports, scheduled reports, and third-party API operations may be moved into background queues.
+
+This keeps user-facing requests responsive while dedicated workers process longer-running operations.
+
+### Database Performance
+
+Enterprise applications depend heavily on database design.
+
+Indexes, efficient relationships, query optimization, pagination, caching, proper transaction handling, and monitoring are important when application data grows.
+
+### Security and Access Control
+
+Authentication alone is not sufficient for enterprise systems.
+
+Role-based authorization, permission management, secure session handling, validation, CSRF protection, rate limiting, secure file handling, logging, and regular dependency updates should be considered throughout the application lifecycle.`,
     faqs: [
-      { question: 'Can Laravel scale to millions of monthly transactions?', answer: 'Yes. With proper indexing, query caching, OPcache optimization, and horizontal worker scaling, Laravel powers some of the worlds highest-volume web properties.' },
+      {
+        question:
+          "Can Laravel be used for large enterprise applications?",
+        answer:
+          "Yes. Laravel can support enterprise applications when the overall architecture is appropriately designed around database performance, caching, queues, security, infrastructure capacity, testing, monitoring, and maintainable application boundaries.",
+      },
     ],
-    relatedServices: ['laravel-development', 'custom-software-development', 'cloud-devops-infrastructure'],
-    tags: ['Laravel', 'PHP', 'Backend', 'Performance'],
+    relatedServices: [
+      "laravel-development",
+      "custom-software-development",
+      "cloud-devops-infrastructure",
+    ],
+    tags: [
+      "Laravel",
+      "PHP",
+      "Backend Development",
+      "Enterprise Software",
+      "API Development",
+      "Performance",
+      "Cybersecurity",
+    ],
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/* LOCATIONS                                                                  */
+/* -------------------------------------------------------------------------- */
 
 export const LOCATIONS_DATA: LocationItem[] = [
   {
-    id: 'loc-1',
-    country: 'India',
-    countryCode: 'IN',
-    region: 'Asia Pacific',
-    stateOrRegion: 'Maharashtra',
-    state: 'Maharashtra',
-    city: 'Navi Mumbai',
-    slug: 'india-maharashtra-navi-mumbai',
-    type: 'headquarters',
-    addressLine: 'Kamothe, Sector-34, Navi Mumbai, Maharashtra, India',
-    address: 'Kamothe, Sector-34, Navi Mumbai, Maharashtra, India',
-    description: 'Corporate Headquarters and primary engineering center. Direct on-site coordination for municipal, industrial, and enterprise technology contracts.',
+    id: "loc-1",
+    country: "India",
+    countryCode: "IN",
+    region: "Asia Pacific",
+    stateOrRegion: "Maharashtra",
+    state: "Maharashtra",
+    city: "Panvel",
+    slug: "india-maharashtra-navi-mumbai-panvel",
+    type: "headquarters",
+    addressLine:
+      "239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India",
+    address:
+      "239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India",
+    description:
+      "Corporate headquarters and primary engineering center of ADYANTA Technologies Pvt. Ltd., serving software development, enterprise applications, e-governance, AI automation, cloud, cybersecurity, and digital transformation projects.",
     isHQ: true,
-    phone: '+91 90047 63926',
-    email: 'adyantatechnologiespvtltd@gmail.com',
-    operatingHours: 'Mon–Sat, 09:00 AM–07:00 PM IST',
-    coverageNote: 'Global Corporate Headquarters & Primary Engineering Center. Serving clients across Pan-India and international markets.',
+    phone: "+91 90047 63926",
+    email: "adyantatechnologiespvtltd@gmail.com",
+    operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
+    coverageNote:
+      "Corporate technology headquarters serving clients across Navi Mumbai, Panvel, Mumbai Metropolitan Region, Maharashtra, India, and international markets.",
     isPhysicalOffice: true,
   },
+
   {
-    id: 'loc-2',
-    country: 'India',
-    countryCode: 'IN',
-    region: 'Asia Pacific',
-    stateOrRegion: 'Maharashtra',
-    state: 'Maharashtra',
-    city: 'Mumbai & Panvel',
-    slug: 'india-maharashtra-mumbai-panvel',
-    type: 'pan-india',
-    addressLine: 'Serving Navi Mumbai, Panvel Municipal Area & Mumbai Metropolitan Region (MMR)',
-    address: 'Panvel & Mumbai Metropolitan Region, Maharashtra, India',
-    description: 'Active municipal portal deployment zone for Panvel Municipal Corporation (PMC) and Ulhasnagar Municipal Corporation (UMC).',
+    id: "loc-2",
+    country: "India",
+    countryCode: "IN",
+    region: "Asia Pacific",
+    stateOrRegion: "Maharashtra",
+    state: "Maharashtra",
+    city: "Mumbai & Panvel",
+    slug: "india-maharashtra-mumbai-panvel",
+    type: "pan-india",
+    addressLine:
+      "Serving Kamothe, Panvel, Navi Mumbai, Mumbai Metropolitan Region (MMR) and surrounding Maharashtra business hubs",
+    address:
+      "Panvel & Mumbai Metropolitan Region, Maharashtra, India",
+    description:
+      "Regional delivery coverage for businesses, municipal organizations, public-sector projects, industrial companies, and enterprise technology requirements across Panvel, Navi Mumbai, Mumbai, and Maharashtra.",
     isHQ: false,
-    phone: '+91 90047 63926',
-    email: 'adyantatechnologiespvtltd@gmail.com',
-    operatingHours: 'Mon–Sat, 09:00 AM–07:00 PM IST',
-    coverageNote: 'Key delivery hub for public municipal e-governance systems and regional industrial enterprises.',
+    phone: "+91 90047 63926",
+    email: "adyantatechnologiespvtltd@gmail.com",
+    operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
+    coverageNote:
+      "Regional technology delivery coverage for e-governance, enterprise software, industrial digital platforms, web development, automation, and digital transformation projects.",
     isPhysicalOffice: false,
   },
+
   {
-    id: 'loc-3',
-    country: 'India',
-    countryCode: 'IN',
-    region: 'Asia Pacific',
-    stateOrRegion: 'All States & Union Territories',
-    state: 'National Delivery',
-    city: 'Pan-India Remote Delivery',
-    slug: 'india-pan-india',
-    type: 'pan-india',
-    addressLine: 'Virtual Client Delivery & Remote Engineering Network',
-    address: 'Pan-India Corporate & Public Sector Delivery Network',
-    description: 'Serving public sector agencies, welfare departments, and industrial enterprises across all Indian states and Union Territories.',
+    id: "loc-3",
+    country: "India",
+    countryCode: "IN",
+    region: "Asia Pacific",
+    stateOrRegion: "All States & Union Territories",
+    state: "National Delivery",
+    city: "Pan-India Remote Delivery",
+    slug: "india-pan-india",
+    type: "pan-india",
+    addressLine:
+      "Virtual Client Delivery & Remote Engineering Network",
+    address:
+      "Pan-India Corporate & Public Sector Delivery Network",
+    description:
+      "Remote software engineering and technology delivery for organizations across Indian states and Union Territories, including businesses, public-sector organizations, startups, manufacturers, and growing enterprises.",
     isHQ: false,
-    phone: '+91 90047 63926',
-    email: 'adyantatechnologiespvtltd@gmail.com',
-    operatingHours: 'Mon–Sat, 09:00 AM–07:00 PM IST',
-    coverageNote: 'Serving public sector agencies, startups, and growing enterprises across all 28 Indian States and 8 Union Territories.',
+    phone: "+91 90047 63926",
+    email: "adyantatechnologiespvtltd@gmail.com",
+    operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
+    coverageNote:
+      "Serving organizations across India with custom software development, web and mobile applications, ERP, CRM, AI automation, cloud, cybersecurity, API integration, and digital transformation services.",
     isPhysicalOffice: false,
   },
+
   {
-    id: 'loc-4',
-    country: 'United States',
-    countryCode: 'US',
-    region: 'North America',
-    stateOrRegion: 'Global Remote Services',
-    state: 'International Services',
-    city: 'International Client Services',
-    slug: 'usa-remote-services',
-    type: 'international',
-    addressLine: 'Remote Client Delivery & International Technical Consulting',
-    address: 'Offshore Development & Architectural Advisory',
-    description: 'Dedicated offshore software engineering and cloud migration advisory for North American clients.',
+    id: "loc-4",
+    country: "United States",
+    countryCode: "US",
+    region: "North America",
+    stateOrRegion: "Global Remote Services",
+    state: "International Services",
+    city: "International Client Services",
+    slug: "usa-remote-services",
+    type: "international",
+    addressLine:
+      "Remote Client Delivery & International Technical Consulting",
+    address:
+      "Offshore Development & Architectural Advisory",
+    description:
+      "Remote software engineering, enterprise application development, cloud modernization, web development, and technical consulting services for North American businesses and organizations.",
     isHQ: false,
-    phone: '+91 90047 63926',
-    email: 'adyantatechnologiespvtltd@gmail.com',
-    operatingHours: 'Mon–Sat, 09:00 AM–07:00 PM IST (Flexible Timezone Overlap)',
-    coverageNote: 'Serving US enterprises with offshore custom software engineering, dedicated development teams, and enterprise cloud migrations.',
+    phone: "+91 90047 63926",
+    email: "adyantatechnologiespvtltd@gmail.com",
+    operatingHours:
+      "Mon–Sat, 09:00 AM–07:00 PM IST (Flexible Timezone Overlap)",
+    coverageNote:
+      "International remote delivery for custom software engineering, dedicated development requirements, enterprise web applications, cloud modernization, and technology consulting.",
     isPhysicalOffice: false,
   },
+
   {
-    id: 'loc-5',
-    country: 'United Arab Emirates',
-    countryCode: 'AE',
-    region: 'Middle East',
-    stateOrRegion: 'Dubai & Abu Dhabi Region',
-    state: 'Middle East',
-    city: 'International Client Services',
-    slug: 'uae-middle-east-services',
-    type: 'international',
-    addressLine: 'Remote Client Delivery & Regional Consulting',
-    address: 'GCC & Middle East Technical Practice',
-    description: 'Enterprise web architectures, real estate digital showcases, and B2B systems for UAE and GCC clients.',
+    id: "loc-5",
+    country: "United Arab Emirates",
+    countryCode: "AE",
+    region: "Middle East",
+    stateOrRegion: "Dubai & Abu Dhabi Region",
+    state: "Middle East",
+    city: "International Client Services",
+    slug: "uae-middle-east-services",
+    type: "international",
+    addressLine:
+      "Remote Client Delivery & Regional Consulting",
+    address:
+      "GCC & Middle East Technical Practice",
+    description:
+      "Remote technology services for UAE and GCC businesses covering enterprise websites, software platforms, real estate digital solutions, ERP systems, automation, and B2B technology requirements.",
     isHQ: false,
-    phone: '+91 90047 63926',
-    email: 'adyantatechnologiespvtltd@gmail.com',
-    operatingHours: 'Mon–Sat, 09:00 AM–07:00 PM IST',
-    coverageNote: 'Providing enterprise web architectures, real estate digital platforms, and ERP solutions for Middle East business operators.',
+    phone: "+91 90047 63926",
+    email: "adyantatechnologiespvtltd@gmail.com",
+    operatingHours:
+      "Mon–Sat, 09:00 AM–07:00 PM IST (Flexible Timezone Overlap)",
+    coverageNote:
+      "Providing remote enterprise web development, custom software, real estate technology platforms, ERP, business automation, and digital transformation services for Middle East organizations.",
     isPhysicalOffice: false,
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/* CHATBOT KNOWLEDGE                                                           */
+/* -------------------------------------------------------------------------- */
 
 export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
   {
-    id: 'kb-1',
-    category: 'Company Profile',
-    topic: 'Company Identity & Headquarters',
-    keywords: ['who are you', 'company name', 'where is office', 'address', 'headquarters', 'location', 'tagline', 'origin'],
-    answer: 'ADYANTA Technologies Pvt. Ltd. is a premium technology solutions and software engineering firm based in Kamothe, Sector-34, Navi Mumbai, Maharashtra, India. Our corporate tagline is "FROM ORIGIN TO INFINITY". We build enterprise software, e-governance systems, custom web platforms, cloud architectures, and AI solutions.',
+    id: "kb-1",
+    category: "Company Profile",
+    topic: "Company Identity & Headquarters",
+    keywords: [
+      "who are you",
+      "company name",
+      "what is adyanta",
+      "where is office",
+      "address",
+      "headquarters",
+      "location",
+      "kamothe",
+      "panvel",
+      "navi mumbai",
+      "sector 34",
+      "mansarovar station road",
+      "tagline",
+      "origin",
+    ],
+    answer:
+      'ADYANTA Technologies Pvt. Ltd. is a software engineering and technology solutions company headquartered at 239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India. ADYANTA provides custom software development, web development, mobile applications, ERP, CRM, HRMS, AI automation, e-governance platforms, cloud and DevOps, cybersecurity, API integrations, and digital transformation solutions. Our corporate tagline is "FROM ORIGIN TO INFINITY".',
     verified: true,
   },
+
   {
-    id: 'kb-2',
-    category: 'Contact Details',
-    topic: 'Official Phone, Email & Hours',
-    keywords: ['phone', 'contact number', 'mobile', 'call', 'email', 'working hours', 'timing', 'when open', 'whatsapp'],
-    answer: 'You can contact ADYANTA Technologies via phone/WhatsApp at +91 90047 63926 or email adyantatechnologiespvtltd@gmail.com. Our operating hours are Monday through Saturday, 09:00 AM to 07:00 PM IST. You can also click the WhatsApp button anytime for an immediate conversation.',
+    id: "kb-2",
+    category: "Contact Details",
+    topic: "Official Phone, Email & Hours",
+    keywords: [
+      "phone",
+      "contact number",
+      "mobile",
+      "call",
+      "email",
+      "working hours",
+      "timing",
+      "when open",
+      "whatsapp",
+      "contact",
+      "support",
+      "reach",
+    ],
+    answer:
+      "You can contact ADYANTA Technologies Pvt. Ltd. by phone or WhatsApp at +91 90047 63926 or by email at adyantatechnologiespvtltd@gmail.com. The corporate office operates Monday through Saturday, 09:00 AM to 07:00 PM IST. The official office address is 239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India.",
     verified: true,
   },
+
   {
-    id: 'kb-3',
-    category: 'Verified Portfolio',
-    topic: 'Real Case Studies & Municipal Portals',
-    keywords: ['portfolio', 'projects', 'clients', 'work', 'case studies', 'panvel', 'pmc', 'umc', 'government', 'shiv shakkti', 'jett4', 'bhairaav'],
-    answer: 'ADYANTA has engineered 12 verified live enterprise and government platforms, including the Panvel Municipal Corporation (PMC) Main Portal, PMC Fire Brigade NOC Application (fire.smartpmc.co.in), UMC Disability Welfare Scheme Portal (umc.divyangyojana.com), UMC Marriage Registration Portal (marriage.rtsumc.com), PMC Marriage Registration Portal (pmc.marriagepermission.com), UMC Festival/Pandal Registration (smartumc.com/pandal_app), Shiv Shakkti Process Equipment (shivshaktiequipments.com), PMC Dog & Cat License Portals, Jett4 Data Centers (jett4.com), Bhairaav Group (bhairaav.com), and Damian Corporate (damiancorporate.com).',
+    id: "kb-3",
+    category: "Verified Portfolio",
+    topic: "Real Case Studies & Enterprise Platforms",
+    keywords: [
+      "portfolio",
+      "projects",
+      "clients",
+      "work",
+      "case studies",
+      "case study",
+      "panvel",
+      "pmc",
+      "umc",
+      "government",
+      "municipal",
+      "e-governance",
+      "shiv shakkti",
+      "jett4",
+      "bhairaav",
+      "damian",
+      "fire noc",
+      "marriage registration",
+      "pandal",
+      "dog license",
+      "cat license",
+    ],
+    answer:
+      "ADYANTA's portfolio includes 12 documented enterprise, industrial, real-estate, architecture, and government/municipal technology platforms. These include the Panvel Municipal Corporation Main Portal, PMC Fire Brigade NOC Application, UMC Disability Welfare Scheme Portal, UMC Marriage Registration Portal, PMC Marriage Registration Portal, UMC Festival/Pandal Registration platform, Shiv Shakkti Process Equipment, PMC Dog License Portal, PMC Cat License Portal, Jett4 Data Center Construction Solutions, Bhairaav Group Builders & Developers, and Damian Corporate.",
     verified: true,
   },
+
   {
-    id: 'kb-4',
-    category: 'Core Capabilities',
-    topic: 'Services & Technology Stacks',
-    keywords: ['services', 'technologies', 'react', 'laravel', 'php', 'mobile app', 'ai', 'cloud', 'cybersecurity', 'erp', 'crm', 'web development'],
-    answer: 'Our core services include Custom Software Development, Corporate Web Development, Laravel 13 & PHP Development, React & TypeScript Development, AI Chatbots & Automation, ERP/CRM Systems, Mobile App Development (Android & iOS), Cloud & DevOps Infrastructure, and Cybersecurity Hardening.',
+    id: "kb-4",
+    category: "Core Capabilities",
+    topic: "Services & Technology Stacks",
+    keywords: [
+      "services",
+      "technologies",
+      "react",
+      "typescript",
+      "laravel",
+      "php",
+      "mobile app",
+      "android",
+      "ios",
+      "ai",
+      "artificial intelligence",
+      "cloud",
+      "devops",
+      "cybersecurity",
+      "erp",
+      "crm",
+      "hrms",
+      "web development",
+      "software development",
+      "api",
+      "automation",
+    ],
+    answer:
+      "ADYANTA's core capabilities include Custom Software Development, Corporate Web Development, Laravel and PHP Development, React and TypeScript Development, Mobile App Development for Android and iOS, AI Chatbots and AI Automation, ERP and CRM Systems, HRMS Platforms, E-Governance Software, Cloud and DevOps Infrastructure, Cybersecurity, API Development and Integration, Business Process Automation, SEO and Digital Marketing, SaaS Platforms, Data and Business Intelligence, and long-term application support and maintenance.",
     verified: true,
   },
+
   {
-    id: 'kb-5',
-    category: 'Pricing & Quotations',
-    topic: 'Pricing Approach & Proposals',
-    keywords: ['price', 'pricing', 'cost', 'quote', 'how much', 'budget', 'rate'],
-    answer: 'Project investment depends entirely on your specific functional scope, architecture requirements, integration points, and deployment timeline. We provide transparent, itemized milestone proposals. Please use our "Get a Quote" form or share your requirements here, and our technical team will prepare an estimate.',
+    id: "kb-5",
+    category: "Pricing & Quotations",
+    topic: "Pricing Approach & Proposals",
+    keywords: [
+      "price",
+      "pricing",
+      "cost",
+      "quote",
+      "quotation",
+      "how much",
+      "budget",
+      "rate",
+      "software cost",
+      "website cost",
+      "app cost",
+      "erp cost",
+      "crm cost",
+    ],
+    answer:
+      "Project investment depends on functional scope, number of modules, UI/UX requirements, integrations, technology architecture, security requirements, hosting infrastructure, deployment model, and delivery timeline. ADYANTA provides requirement-based and milestone-oriented proposals rather than using one fixed price for every project. Visitors can use the Get a Quote form or contact the technical team with their requirements for a project estimate.",
     verified: true,
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/* INITIAL LEADS                                                              */
+/* -------------------------------------------------------------------------- */
+
 export const INITIAL_LEADS: LeadItem[] = [
   {
-    id: 'lead-101',
-    name: 'Rajesh Sharma',
-    company: 'Apex Industrial Piping Ltd.',
-    email: 'r.sharma@apexindustrial.in',
-    mobile: '+91 98201 44552',
-    country: 'India',
-    state: 'Maharashtra',
-    city: 'Pune',
-    service: 'Custom Software Development',
-    industry: 'Manufacturing & Engineering',
-    requirement: 'Need an automated shop-floor inventory and B2B quotation tool to streamline plant order processing.',
-    budget: '₹5,00,000 - ₹10,00,000',
-    timeline: '2 - 3 Months',
-    source: 'Get Quote',
-    pageUrl: '/get-a-quote',
-    status: 'Qualified',
-    priority: 'High',
-    assignedUser: 'Sales Lead',
-    notes: 'Initial requirements discussed. Scheduled demonstration of similar ERP modules.',
-    createdAt: '2025-02-18T10:30:00Z',
-    updatedAt: '2025-02-19T14:00:00Z',
+    id: "lead-101",
+    name: "Rajesh Sharma",
+    company: "Apex Industrial Piping Ltd.",
+    email: "r.sharma@apexindustrial.in",
+    mobile: "+91 98201 44552",
+    country: "India",
+    state: "Maharashtra",
+    city: "Pune",
+    service: "Custom Software Development",
+    industry: "Manufacturing & Engineering",
+    requirement:
+      "Need an automated shop-floor inventory and B2B quotation tool to streamline plant order processing.",
+    budget: "₹5,00,000 - ₹10,00,000",
+    timeline: "2 - 3 Months",
+    source: "Get Quote",
+    pageUrl: "/get-a-quote",
+    status: "Qualified",
+    priority: "High",
+    assignedUser: "Sales Lead",
+    notes:
+      "Initial requirements discussed. Scheduled demonstration of similar ERP and workflow modules.",
+    createdAt: "2025-02-18T10:30:00Z",
+    updatedAt: "2025-02-19T14:00:00Z",
   },
+
   {
-    id: 'lead-102',
-    name: 'Anjali Deshmukh',
-    company: 'Urban Infrastructure SPV',
-    email: 'anjali@urbaninfra.org',
-    mobile: '+91 91672 88319',
-    country: 'India',
-    state: 'Maharashtra',
-    city: 'Navi Mumbai',
-    service: 'Corporate Web Development',
-    industry: 'Municipal & Public Sector',
-    requirement: 'Inquiring regarding civic grievance tracking portal inspired by the Panvel Municipal Corporation implementation.',
-    budget: '₹10,00,000+',
-    timeline: '3 - 6 Months',
-    source: 'Contact',
-    pageUrl: '/contact',
-    status: 'Contacted',
-    priority: 'Urgent',
-    assignedUser: 'Technical Director',
-    notes: 'Client referenced our PMC Fire NOC portal. Awaiting RFP document.',
-    createdAt: '2025-02-20T09:15:00Z',
-    updatedAt: '2025-02-20T11:45:00Z',
+    id: "lead-102",
+    name: "Anjali Deshmukh",
+    company: "Urban Infrastructure SPV",
+    email: "anjali@urbaninfra.org",
+    mobile: "+91 91672 88319",
+    country: "India",
+    state: "Maharashtra",
+    city: "Navi Mumbai",
+    service: "Corporate Web Development",
+    industry: "Municipal & Public Sector",
+    requirement:
+      "Inquiring regarding a civic grievance tracking portal inspired by municipal e-governance implementations.",
+    budget: "₹10,00,000+",
+    timeline: "3 - 6 Months",
+    source: "Contact",
+    pageUrl: "/contact",
+    status: "Contacted",
+    priority: "Urgent",
+    assignedUser: "Technical Director",
+    notes:
+      "Client referenced municipal e-governance and Fire NOC workflow capabilities. Awaiting RFP document.",
+    createdAt: "2025-02-20T09:15:00Z",
+    updatedAt: "2025-02-20T11:45:00Z",
   },
+
   {
-    id: 'lead-103',
-    name: 'Vikram Mehta',
-    company: 'Mehta Logistics Logistics Network',
-    email: 'vikram@mehtalogistics.com',
-    mobile: '+91 98920 11920',
-    country: 'India',
-    state: 'Gujarat',
-    city: 'Ahmedabad',
-    service: 'Mobile App Development',
-    industry: 'Logistics & Supply Chain',
-    requirement: 'Cross-platform driver dispatch and proof-of-delivery mobile application with offline support.',
-    budget: '₹3,00,000 - ₹5,00,000',
-    timeline: '1 - 2 Months',
-    source: 'AI Chatbot',
-    pageUrl: '/services/mobile-app-development',
-    status: 'New',
-    priority: 'Medium',
-    assignedUser: 'Unassigned',
-    notes: 'Captured via AI chatbot during after-hours inquiry.',
+    id: "lead-103",
+    name: "Vikram Mehta",
+    company: "Mehta Logistics Logistics Network",
+    email: "vikram@mehtalogistics.com",
+    mobile: "+91 98920 11920",
+    country: "India",
+    state: "Gujarat",
+    city: "Ahmedabad",
+    service: "Mobile App Development",
+    industry: "Logistics & Supply Chain",
+    requirement:
+      "Cross-platform driver dispatch and proof-of-delivery mobile application with offline support.",
+    budget: "₹3,00,000 - ₹5,00,000",
+    timeline: "1 - 2 Months",
+    source: "AI Chatbot",
+    pageUrl: "/services/mobile-app-development",
+    status: "New",
+    priority: "Medium",
+    assignedUser: "Unassigned",
+    notes:
+      "Captured via AI chatbot during after-hours inquiry.",
     transcript: [
-      { sender: 'user', text: 'Do you build offline-capable Android apps for drivers?', time: '21:04' },
-      { sender: 'assistant', text: 'Yes, ADYANTA engineers cross-platform mobile apps using React Native with local SQLite storage for seamless offline synchronization.', time: '21:04' },
-      { sender: 'user', text: 'I want to speak with someone regarding pricing and timeline.', time: '21:05' },
+      {
+        sender: "user",
+        text: "Do you build offline-capable Android apps for drivers?",
+        time: "21:04",
+      },
+      {
+        sender: "assistant",
+        text: "Yes, ADYANTA engineers cross-platform mobile apps using React Native with local SQLite storage for offline workflows and synchronization.",
+        time: "21:04",
+      },
+      {
+        sender: "user",
+        text: "I want to speak with someone regarding pricing and timeline.",
+        time: "21:05",
+      },
     ],
-    createdAt: '2025-02-22T21:06:00Z',
-    updatedAt: '2025-02-22T21:06:00Z',
+    createdAt: "2025-02-22T21:06:00Z",
+    updatedAt: "2025-02-22T21:06:00Z",
   },
 ];
+
+/* -------------------------------------------------------------------------- */
+/* BLOG COMPATIBILITY                                                         */
+/* -------------------------------------------------------------------------- */
 
 export const BLOG_ARTICLES = INSIGHTS_ARTICLES.map((a) => ({
   ...a,
   excerpt: a.summary,
 }));
 
+/* -------------------------------------------------------------------------- */
+/* FAQ                                                                         */
+/* -------------------------------------------------------------------------- */
+
 export const FAQ_ITEMS = [
   {
-    id: 'faq-1',
-    category: 'E-Governance & Compliance',
-    question: 'How does ADYANTA ensure compliance with Right to Services (RTS) legislation?',
+    id: "faq-1",
+    category: "E-Governance & Compliance",
+    question:
+      "How does ADYANTA design software for Right to Services and municipal e-governance workflows?",
     answer:
-      'Our e-governance systems enforce statutory SLA counters, automated escalation alerts to designated municipal officers, and citizen SMS tracking to ensure full adherence to Maharashtra Right to Public Services Act standards.',
+      "ADYANTA can design e-governance workflows around statutory service timelines, application status tracking, role-based departmental processing, escalation notifications, audit logs, document verification, and citizen communication. The exact implementation depends on the applicable department, service rules, integrations, and approved operational workflow.",
   },
+
   {
-    id: 'faq-2',
-    category: 'Architecture & Security',
-    question: 'What technology stack is used for high-concurrency municipal portals?',
+    id: "faq-2",
+    category: "Architecture & Security",
+    question:
+      "What technology stack can ADYANTA use for high-concurrency municipal and enterprise portals?",
     answer:
-      'We architect on PHP 8.3/Laravel 13 for strict domain logic, MariaDB/MySQL for ACID-compliant transactions, Redis for session caching, and React with TypeScript for citizen interfaces.',
+      "Depending on project requirements, ADYANTA can use Laravel and modern PHP for backend applications, MySQL or compatible relational databases for transactional workloads, Redis for caching and queues, React with TypeScript for modern interfaces, REST APIs for integrations, and cloud or dedicated infrastructure for deployment. Architecture is selected according to scale, security, integration, and operational requirements.",
   },
+
   {
-    id: 'faq-3',
-    category: 'Engagement & Commercials',
-    question: 'How do you price software development and e-governance projects?',
+    id: "faq-3",
+    category: "Engagement & Commercials",
+    question:
+      "How does ADYANTA price custom software development and e-governance projects?",
     answer:
-      'We work on transparent, milestone-based Statements of Work (SOW). Scope is categorized into discovery, design, development, security audit, and deployment, with clearly defined acceptance criteria.',
+      "ADYANTA generally prepares requirement-based proposals covering discovery, UX/UI, architecture, development, integrations, testing, security requirements, deployment, training, and support. Project pricing depends on scope, modules, complexity, integrations, infrastructure, and delivery timeline, with milestones and acceptance criteria defined in the proposal.",
   },
+
   {
-    id: 'faq-4',
-    category: 'Support & Maintenance',
-    question: 'Do you offer ongoing AMC and technical support after deployment?',
+    id: "faq-4",
+    category: "Support & Maintenance",
+    question:
+      "Does ADYANTA provide AMC, application maintenance, cloud monitoring, and technical support after software deployment?",
     answer:
-      'Yes. We provide comprehensive Annual Maintenance Contracts (AMC), 24/7 server monitoring, vulnerability patching, backup verifications, and user training for administrative staff.',
+      "Yes. Depending on the project and support agreement, ADYANTA can provide application maintenance, security updates, vulnerability remediation, infrastructure monitoring, backups, performance optimization, incident support, feature enhancements, administrative training, and ongoing technical assistance.",
   },
+
   {
-    id: 'faq-5',
-    category: 'Data Sovereignty',
-    question: 'Where is government and enterprise data stored?',
+    id: "faq-5",
+    category: "Data Sovereignty",
+    question:
+      "Where can government and enterprise application data be hosted?",
     answer:
-      'All citizen data and corporate records remain on sovereign infrastructure, such as State Data Centers (SDC), municipal on-premise servers, or compliant Indian cloud regions (Mumbai/Hyderabad).',
+      "Hosting architecture depends on the organization's security, compliance, infrastructure, and operational requirements. Deployment can be designed for approved State Data Centers, government or private infrastructure, dedicated servers, private cloud environments, or compliant Indian cloud regions. Data residency and access controls should be defined according to the applicable organization's policies and legal requirements.",
+  },
+
+  {
+    id: "faq-6",
+    category: "Custom Software Development",
+    question:
+      "Does ADYANTA build custom software applications for businesses and enterprises?",
+    answer:
+      "Yes. ADYANTA develops requirement-specific business applications including workflow automation systems, ERP and CRM platforms, HRMS solutions, customer portals, internal dashboards, SaaS products, B2B platforms, API-driven applications, and other custom enterprise software.",
+  },
+
+  {
+    id: "faq-7",
+    category: "Web Development",
+    question:
+      "Does ADYANTA provide website development services in Navi Mumbai, Panvel, Mumbai, and across India?",
+    answer:
+      "Yes. ADYANTA provides corporate website development, enterprise web applications, CMS development, e-commerce and B2B platforms, SEO-focused websites, React and Laravel development, API integrations, performance optimization, and ongoing website maintenance for organizations in Navi Mumbai, Panvel, Mumbai, Maharashtra, and other Indian and international markets.",
+  },
+
+  {
+    id: "faq-8",
+    category: "AI & Automation",
+    question:
+      "Can ADYANTA integrate AI automation and AI chatbots into existing business applications?",
+    answer:
+      "Yes. AI capabilities can be integrated into websites, internal business applications, CRM workflows, knowledge bases, document-processing systems, customer support interfaces, lead qualification workflows, and other approved business processes. The implementation depends on data sources, security requirements, integrations, and the intended AI use case.",
+  },
+
+  {
+    id: "faq-9",
+    category: "Mobile App Development",
+    question:
+      "Does ADYANTA develop Android and iOS mobile applications?",
+    answer:
+      "Yes. ADYANTA can develop mobile applications for Android and iOS, including business applications, field-service applications, logistics applications, customer apps, workflow applications, offline-capable solutions, API-connected applications, and applications requiring synchronization with enterprise systems.",
+  },
+
+  {
+    id: "faq-10",
+    category: "Cloud & DevOps",
+    question:
+      "Can ADYANTA help with cloud deployment, DevOps, application performance, and infrastructure management?",
+    answer:
+      "Yes. Cloud and DevOps services can include application deployment, server configuration, CI/CD workflows, database management, backups, monitoring, caching, queue workers, security hardening, performance optimization, SSL configuration, scaling, and ongoing infrastructure support according to project requirements.",
   },
 ];
-

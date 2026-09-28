@@ -1,39 +1,72 @@
-import React, { useState, useEffect } from 'react';
-import { Sun, Moon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React, { useEffect, useState } from "react";
+import { Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => {
+export const ThemeToggle: React.FC<{ className?: string }> = ({
+  className,
+}) => {
   const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('adyanta_theme');
-      if (saved) return saved === 'dark';
-      return document.documentElement.classList.contains('dark');
+    if (typeof window === "undefined") {
+      return false;
     }
-    return false;
+
+    try {
+      const saved = window.localStorage.getItem("adyanta_theme");
+
+      if (saved === "dark") {
+        return true;
+      }
+
+      if (saved === "light") {
+        return false;
+      }
+    } catch {
+      // Ignore localStorage access errors.
+    }
+
+    return document.documentElement.classList.contains("dark");
   });
 
   useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('adyanta_theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('adyanta_theme', 'light');
+    const root = document.documentElement;
+
+    root.classList.toggle("dark", isDark);
+
+    try {
+      window.localStorage.setItem(
+        "adyanta_theme",
+        isDark ? "dark" : "light",
+      );
+    } catch {
+      // Ignore localStorage write errors.
     }
   }, [isDark]);
 
+  const handleToggle = () => {
+    setIsDark((prev) => !prev);
+  };
+
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
-      onClick={() => setIsDark((prev) => !prev)}
-      className={`relative w-9 h-9 rounded-full transition-colors text-foreground hover:bg-muted/80 ${className || ''}`}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={handleToggle}
+      className={`relative h-9 w-9 rounded-full text-foreground transition-colors hover:bg-muted/80 ${className || ""}`}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={isDark}
+      title={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 text-amber-400 transition-transform rotate-0 scale-100" />
+        <Sun
+          className="h-4 w-4 text-amber-400 transition-transform duration-200"
+          aria-hidden="true"
+        />
       ) : (
-        <Moon className="w-4 h-4 text-slate-700 transition-transform rotate-0 scale-100" />
+        <Moon
+          className="h-4 w-4 text-slate-700 transition-transform duration-200 dark:text-slate-300"
+          aria-hidden="true"
+        />
       )}
     </Button>
   );

@@ -1,49 +1,97 @@
-import { useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { routes } from '@/routes';
+import React, { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { routes } from "@/routes";
 
 interface RouteGuardProps {
   children: React.ReactNode;
 }
 
-// System-level public routes (no need to register in routes.tsx)
-const SYSTEM_PUBLIC_ROUTES = ['/login', '/403', '/404'];
+// System-level public routes
+const SYSTEM_PUBLIC_ROUTES = ["/login", "/403", "/404"];
 
-// Derived from routes.tsx: all routes marked with public: true
-const routePublicPaths = routes.filter(r => r.public).map(r => r.path);
+// Routes explicitly marked as public in routes.tsx
+const routePublicPaths = routes
+  .filter((route) => route.public)
+  .map((route) => route.path);
 
-const PUBLIC_ROUTES = [...SYSTEM_PUBLIC_ROUTES, ...routePublicPaths];
+const PUBLIC_ROUTES = Array.from(
+  new Set([...SYSTEM_PUBLIC_ROUTES, ...routePublicPaths]),
+);
 
-function matchPublicRoute(path: string, patterns: string[]) {
-  return patterns.some(pattern => {
-    if (pattern.includes('*')) {
-      const regex = new RegExp('^' + pattern.replace('*', '.*') + '$');
-      return regex.test(path);
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function matchPublicRoute(
+  path: string,
+  patterns: string[],
+): boolean {
+  return patterns.some((pattern) => {
+    if (!pattern) {
+      return false;
     }
+
+    if (pattern.includes("*")) {
+      const regexPattern = pattern
+        .split("*")
+        .map(escapeRegExp)
+        .join(".*");
+
+      return new RegExp(`^${regexPattern}$`).test(path);
+    }
+
     return path === pattern;
   });
 }
 
-export function RouteGuard({ children }: RouteGuardProps) {
+export function RouteGuard({
+  children,
+}: RouteGuardProps) {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    if (loading) return;
+    if (loading) {
+      return;
+    }
 
-    const isPublic = matchPublicRoute(location.pathname, PUBLIC_ROUTES);
+    const isPublic = matchPublicRoute(
+      location.pathname,
+      PUBLIC_ROUTES,
+    );
 
     if (!user && !isPublic) {
-      navigate('/login', { state: { from: location.pathname }, replace: true });
+      const from =
+        `${location.pathname}${location.search}${location.hash}`;
+
+      navigate("/login", {
+        state: { from },
+        replace: true,
+      });
     }
-  }, [user, loading, location.pathname, navigate]);
+  }, [
+    user,
+    loading,
+    location.pathname,
+    location.search,
+    location.hash,
+    navigate,
+  ]);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      <div
+        className="flex min-h-screen items-center justify-center bg-background"
+        role="status"
+        aria-live="polite"
+        aria-label="Checking authentication"
+      >
+        <div
+          className="h-12 w-12 animate-spin rounded-full border-4 border-border border-b-primary"
+          aria-hidden="true"
+        />
       </div>
     );
   }
