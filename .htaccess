@@ -1,0 +1,87 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---------------------------------------------------------
+    # Disable directory listing
+    # ---------------------------------------------------------
+    Options -Indexes
+
+    # ---------------------------------------------------------
+    # Block access to hidden files
+    # Except .well-known for SSL/verification
+    # ---------------------------------------------------------
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L]
+
+    # ---------------------------------------------------------
+    # Protect environment / configuration files
+    # ---------------------------------------------------------
+    <FilesMatch "^(?:\.env|\.env\..*|composer\.(json|lock)|package(-lock)?\.json|vite\.config\.(js|ts)|phpunit\.xml|artisan)$">
+        Require all denied
+    </FilesMatch>
+
+    # ---------------------------------------------------------
+    # Laravel API
+    # /api/* -> Laravel public/index.php
+    # ---------------------------------------------------------
+    RewriteRule ^api(?:/|$) public/index.php [L]
+
+    # ---------------------------------------------------------
+    # Laravel public storage
+    # /storage/* -> public/storage/*
+    # ---------------------------------------------------------
+    RewriteRule ^storage(?:/(.*))?$ public/storage/$1 [L]
+
+    # ---------------------------------------------------------
+    # Never expose Laravel internal directories
+    # ---------------------------------------------------------
+    RewriteRule ^(?:app|bootstrap|config|database|resources|routes|storage|vendor)(?:/|$) - [F,L]
+
+    # ---------------------------------------------------------
+    # Never expose Laravel public directory directly
+    # ---------------------------------------------------------
+    RewriteRule ^public(?:/|$) - [F,L]
+
+    # ---------------------------------------------------------
+    # Protect common sensitive files
+    # ---------------------------------------------------------
+    RewriteRule ^(?:composer\.json|composer\.lock|package\.json|package-lock\.json|phpunit\.xml|vite\.config\.(?:js|ts)|artisan)$ - [F,L]
+
+    # ---------------------------------------------------------
+    # Serve existing React assets from /dist
+    # Example:
+    # /assets/app.js -> /dist/assets/app.js
+    # /images/logo.svg -> /dist/images/logo.svg
+    # ---------------------------------------------------------
+    RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/dist/$1 -d
+    RewriteRule ^(.+)$ dist/$1 [L]
+
+    # ---------------------------------------------------------
+    # React root
+    # ---------------------------------------------------------
+    RewriteRule ^$ dist/index.html [L]
+
+    # ---------------------------------------------------------
+    # React SPA fallback
+    # Supports:
+    # /services
+    # /industries
+    # /solutions
+    # /portfolio
+    # /contact
+    # /careers
+    # /admin/login
+    # etc.
+    # ---------------------------------------------------------
+    RewriteRule ^ dist/index.html [L]
+
+</IfModule>
+
+# -------------------------------------------------------------
+# Global Security Headers
+# -------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

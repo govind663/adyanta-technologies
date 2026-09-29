@@ -12,8 +12,7 @@ const PRODUCTION_URL = "https://adyanta.shivshaktiequipments.com";
 const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
 const COMPANY_EMAIL = "adyantatechnologiespvtltd@gmail.com";
 const COMPANY_PHONE = "+91 90047 63926";
-const COMPANY_ADDRESS =
-  "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+const COMPANY_ADDRESS = "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
 
 const getSiteUrl = (): string => {
   return import.meta.env.DEV

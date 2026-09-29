@@ -1,59 +1,93 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { type FileError, type FileRejection, useDropzone } from 'react-dropzone'
-import {type SupabaseClient} from '@supabase/supabase-js'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  type FileError,
+  type FileRejection,
+  useDropzone,
+} from "react-dropzone";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 interface FileWithPreview extends File {
-  preview?: string
-  errors: readonly FileError[]
+  preview?: string;
+  errors: readonly FileError[];
 }
 
 type UseSupabaseUploadOptions = {
   /**
-   * Name of bucket to upload files to in your Supabase project
+   * Name of bucket to upload files to in your Supabase project.
    */
-  bucketName: string
+  bucketName: string;
+
   /**
-   * Folder to upload files to in the specified bucket within your Supabase project.
+   * Folder to upload files to in the specified bucket.
    *
-   * Defaults to uploading files to the root of the bucket
+   * Defaults to the root of the bucket.
    *
-   * e.g If specified path is `test`, your file will be uploaded as `test/file_name`
+   * Example:
+   * path="test" -> test/file_name
    */
-  path?: string
+  path?: string;
+
   /**
-   * Allowed MIME types for each file upload (e.g `image/png`, `text/html`, etc). Wildcards are also supported (e.g `image/*`).
+   * Allowed MIME types for each upload.
    *
-   * Defaults to allowing uploading of all MIME types.
+   * Examples:
+   * ["image/png", "image/jpeg"]
+   * ["image/*"]
+   *
+   * Defaults to allowing all MIME types.
    */
-  allowedMimeTypes?: string[]
+  allowedMimeTypes?: string[];
+
   /**
-   * Maximum upload size of each file allowed in bytes. (e.g 1000 bytes = 1 KB)
+   * Maximum upload size of each file in bytes.
    */
-  maxFileSize?: number
+  maxFileSize?: number;
+
   /**
    * Maximum number of files allowed per upload.
    */
-  maxFiles?: number
-  /**
-   * The number of seconds the asset is cached in the browser and in the Supabase CDN.
-   *
-   * This is set in the Cache-Control: max-age=<seconds> header. Defaults to 3600 seconds.
-   */
-  cacheControl?: number
-  /**
-   * When set to true, the file is overwritten if it exists.
-   *
-   * When set to false, an error is thrown if the object already exists. Defaults to `false`
-   */
-  upsert?: boolean
+  maxFiles?: number;
 
   /**
-   * initialized Supabase client instance
+   * Cache-Control max-age in seconds.
    */
-  supabase: SupabaseClient
-}
+  cacheControl?: number;
 
-type UseSupabaseUploadReturn = ReturnType<typeof useSupabaseUpload>
+  /**
+   * Overwrite an existing object when true.
+   */
+  upsert?: boolean;
+
+  /**
+   * Initialized Supabase client instance.
+   */
+  supabase: SupabaseClient;
+};
+
+type UseSupabaseUploadReturn = ReturnType<typeof useSupabaseUpload>;
+
+const sanitizeFileName = (fileName: string): string => {
+  const normalized = fileName
+    .normalize("NFKC")
+    .trim()
+    .replace(/[^\w.\-]+/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return normalized || "uploaded-file";
+};
+
+const buildStoragePath = (
+  path: string | undefined,
+  fileName: string,
+): string => {
+  const safeFileName = sanitizeFileName(fileName);
+  const cleanPath = path?.trim().replace(/^\/+|\/+$/g, "");
+
+  return cleanPath
+    ? `${cleanPath}/${safeFileName}`
+    : safeFileName;
+};
 
 const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
   const {
@@ -64,119 +98,293 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
     maxFiles = 1,
     cacheControl = 3600,
     upsert = false,
-    supabase
-  } = options
+    supabase,
+  } = options;
 
-  const [files, setFiles] = useState<FileWithPreview[]>([])
-  const [loading, setLoading] = useState<boolean>(false)
-  const [errors, setErrors] = useState<{ name: string; message: string }[]>([])
-  const [successes, setSuccesses] = useState<string[]>([])
+  const [files, setFiles] = useState<FileWithPreview[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<
+    { name: string; message: string }[]
+  >([]);
+  const [successes, setSuccesses] = useState<string[]>([]);
 
   const isSuccess = useMemo(() => {
-    if (errors.length === 0 && successes.length === 0) {
-      return false
+    if (files.length === 0) {
+      return false;
     }
-    if (errors.length === 0 && successes.length === files.length) {
-      return true
+
+    if (errors.length > 0) {
+      return false;
     }
-    return false
-  }, [errors.length, successes.length, files.length])
+
+    return successes.length === files.length;
+  }, [errors.length, files.length, successes.length]);
+
+  const revokePreview = useCallback((file: FileWithPreview) => {
+    if (file.preview) {
+      URL.revokeObjectURL(file.preview);
+    }
+  }, []);
 
   const onDrop = useCallback(
     (acceptedFiles: File[], fileRejections: FileRejection[]) => {
-      const validFiles = acceptedFiles
-        .filter((file) => !files.find((x) => x.name === file.name))
-        .map((file) => {
-          ;(file as FileWithPreview).preview = URL.createObjectURL(file)
-          ;(file as FileWithPreview).errors = []
-          return file as FileWithPreview
-        })
+      setFiles((currentFiles) => {
+        const existingNames = new Set(
+          currentFiles.map((file) => file.name),
+        );
 
-      const invalidFiles = fileRejections.map(({ file, errors }) => {
-        ;(file as FileWithPreview).preview = URL.createObjectURL(file)
-        ;(file as FileWithPreview).errors = errors
-        return file as FileWithPreview
-      })
+        const validFiles: FileWithPreview[] = acceptedFiles
+          .filter((file) => !existingNames.has(file.name))
+          .map((file) => {
+            const fileWithPreview = file as FileWithPreview;
 
-      const newFiles = [...files, ...validFiles, ...invalidFiles]
+            fileWithPreview.preview = URL.createObjectURL(file);
+            fileWithPreview.errors = [];
 
-      setFiles(newFiles)
+            return fileWithPreview;
+          });
+
+        const invalidFiles: FileWithPreview[] = fileRejections.map(
+          ({ file, errors: fileErrors }) => {
+            const fileWithPreview = file as FileWithPreview;
+
+            fileWithPreview.preview = URL.createObjectURL(file);
+            fileWithPreview.errors = fileErrors;
+
+            return fileWithPreview;
+          },
+        );
+
+        const nextFiles = [
+          ...currentFiles,
+          ...validFiles,
+          ...invalidFiles,
+        ];
+
+        if (nextFiles.length <= maxFiles) {
+          return nextFiles;
+        }
+
+        return nextFiles.map((file, index) => {
+          if (index < maxFiles) {
+            return file;
+          }
+
+          const tooManyError: FileError = {
+            code: "too-many-files",
+            message: `Maximum ${maxFiles} file${
+              maxFiles === 1 ? "" : "s"
+            } allowed.`,
+          };
+
+          return {
+            ...file,
+            errors: [...file.errors, tooManyError],
+          };
+        });
+      });
     },
-    [files, setFiles]
-  )
+    [maxFiles],
+  );
 
   const dropzoneProps = useDropzone({
     onDrop,
     noClick: true,
-    accept: allowedMimeTypes.reduce((acc, type) => ({ ...acc, [type]: [] }), {}),
+    accept:
+      allowedMimeTypes.length > 0
+        ? allowedMimeTypes.reduce<Record<string, string[]>>(
+            (accumulator, type) => {
+              accumulator[type] = [];
+              return accumulator;
+            },
+            {},
+          )
+        : undefined,
     maxSize: maxFileSize,
-    maxFiles: maxFiles,
+    maxFiles,
     multiple: maxFiles !== 1,
-  })
+  });
 
   const onUpload = useCallback(async () => {
-    setLoading(true)
+    if (loading || files.length === 0) {
+      return;
+    }
 
-    // [Joshen] This is to support handling partial successes
-    // If any files didn't upload for any reason, hitting "Upload" again will only upload the files that had errors
-    const filesWithErrors = errors.map((x) => x.name)
-    const filesToUpload =
-      filesWithErrors.length > 0
-        ? [
-            ...files.filter((f) => filesWithErrors.includes(f.name)),
-            ...files.filter((f) => !successes.includes(f.name)),
-          ]
-        : files
+    setLoading(true);
 
-    const responses = await Promise.all(
-      filesToUpload.map(async (file) => {
-        const { error } = await supabase.storage
-          .from(bucketName)
-          .upload(!!path ? `${path}/${file.name}` : file.name, file, {
-            cacheControl: cacheControl.toString(),
-            upsert,
-          })
-        if (error) {
-          return { name: file.name, message: error.message }
-        } else {
-          return { name: file.name, message: undefined }
+    try {
+      const failedFileNames = new Set(
+        errors.map((error) => error.name),
+      );
+
+      const filesToUpload =
+        failedFileNames.size > 0
+          ? files.filter(
+              (file) =>
+                failedFileNames.has(file.name) ||
+                !successes.includes(file.name),
+            )
+          : files.filter(
+              (file) => !successes.includes(file.name),
+            );
+
+      if (filesToUpload.length === 0) {
+        setErrors([]);
+        return;
+      }
+
+      const responses = await Promise.all(
+        filesToUpload.map(async (file) => {
+          const storagePath = buildStoragePath(path, file.name);
+
+          const { error } = await supabase.storage
+            .from(bucketName)
+            .upload(storagePath, file, {
+              cacheControl: String(cacheControl),
+              upsert,
+              contentType: file.type || undefined,
+            });
+
+          if (error) {
+            return {
+              name: file.name,
+              message: error.message,
+            };
+          }
+
+          return {
+            name: file.name,
+            message: undefined,
+          };
+        }),
+      );
+
+      const responseErrors = responses
+        .filter(
+          (
+            response,
+          ): response is { name: string; message: string } =>
+            Boolean(response.message),
+        );
+
+      const responseSuccesses = responses
+        .filter((response) => response.message === undefined)
+        .map((response) => response.name);
+
+      setErrors(responseErrors);
+
+      setSuccesses((currentSuccesses) =>
+        Array.from(
+          new Set([
+            ...currentSuccesses,
+            ...responseSuccesses,
+          ]),
+        ),
+      );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "An unexpected upload error occurred.";
+
+      setErrors(
+        files.map((file) => ({
+          name: file.name,
+          message,
+        })),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [
+    bucketName,
+    cacheControl,
+    errors,
+    files,
+    loading,
+    path,
+    supabase,
+    successes,
+    upsert,
+  ]);
+
+  const removeFile = useCallback(
+    (fileName: string) => {
+      setFiles((currentFiles) => {
+        const fileToRemove = currentFiles.find(
+          (file) => file.name === fileName,
+        );
+
+        if (fileToRemove) {
+          revokePreview(fileToRemove);
         }
-      })
-    )
 
-    const responseErrors = responses.filter((x) => x.message !== undefined)
-    // if there were errors previously, this function tried to upload the files again so we should clear/overwrite the existing errors.
-    setErrors(responseErrors)
+        return currentFiles.filter(
+          (file) => file.name !== fileName,
+        );
+      });
 
-    const responseSuccesses = responses.filter((x) => x.message === undefined)
-    const newSuccesses = Array.from(
-      new Set([...successes, ...responseSuccesses.map((x) => x.name)])
-    )
-    setSuccesses(newSuccesses)
+      setErrors((currentErrors) =>
+        currentErrors.filter((error) => error.name !== fileName),
+      );
 
-    setLoading(false)
-  }, [files, path, bucketName, errors, successes])
+      setSuccesses((currentSuccesses) =>
+        currentSuccesses.filter(
+          (success) => success !== fileName,
+        ),
+      );
+    },
+    [revokePreview],
+  );
+
+  const clearFiles = useCallback(() => {
+    setFiles((currentFiles) => {
+      currentFiles.forEach(revokePreview);
+      return [];
+    });
+
+    setErrors([]);
+    setSuccesses([]);
+  }, [revokePreview]);
 
   useEffect(() => {
     if (files.length === 0) {
-      setErrors([])
+      setErrors([]);
+      setSuccesses([]);
+      return;
     }
 
-    // If the number of files doesn't exceed the maxFiles parameter, remove the error 'Too many files' from each file
-    if (files.length <= maxFiles) {
-      let changed = false
-      const newFiles = files.map((file) => {
-        if (file.errors.some((e) => e.code === 'too-many-files')) {
-          file.errors = file.errors.filter((e) => e.code !== 'too-many-files')
-          changed = true
+    setFiles((currentFiles) => {
+      let changed = false;
+
+      const updatedFiles = currentFiles.map((file) => {
+        const hasTooManyFilesError = file.errors.some(
+          (error) => error.code === "too-many-files",
+        );
+
+        if (!hasTooManyFilesError || currentFiles.length > maxFiles) {
+          return file;
         }
-        return file
-      })
-      if (changed) {
-        setFiles(newFiles)
-      }
-    }
-  }, [files.length, setFiles, maxFiles])
+
+        changed = true;
+
+        return {
+          ...file,
+          errors: file.errors.filter(
+            (error) => error.code !== "too-many-files",
+          ),
+        };
+      });
+
+      return changed ? updatedFiles : currentFiles;
+    });
+  }, [files.length, maxFiles]);
+
+  useEffect(() => {
+    return () => {
+      files.forEach(revokePreview);
+    };
+  }, [files, revokePreview]);
 
   return {
     files,
@@ -187,11 +395,17 @@ const useSupabaseUpload = (options: UseSupabaseUploadOptions) => {
     errors,
     setErrors,
     onUpload,
-    maxFileSize: maxFileSize,
-    maxFiles: maxFiles,
+    removeFile,
+    clearFiles,
+    maxFileSize,
+    maxFiles,
     allowedMimeTypes,
     ...dropzoneProps,
-  }
-}
+  };
+};
 
-export { useSupabaseUpload, type UseSupabaseUploadOptions, type UseSupabaseUploadReturn }
+export {
+  useSupabaseUpload,
+  type UseSupabaseUploadOptions,
+  type UseSupabaseUploadReturn,
+};

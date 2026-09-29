@@ -1,3 +1,28 @@
+// ============================================================
+// ADYANTA Technologies — Global Application Types
+// ============================================================
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ProcessStep {
+  step: string;
+  title: string;
+  desc: string;
+}
+
+export interface ChatMessage {
+  sender: "user" | "assistant";
+  text: string;
+  time: string;
+}
+
+// ============================================================
+// Services
+// ============================================================
+
 export interface ServiceItem {
   id: string;
   slug: string;
@@ -10,13 +35,17 @@ export interface ServiceItem {
   features: string[];
   benefits: string[];
   technologies: string[];
-  process: { step: string; title: string; desc: string }[];
+  process: ProcessStep[];
   useCases: string[];
   deliverables: string[];
-  faqs: { question: string; answer: string }[];
+  faqs: FaqItem[];
   relatedServices: string[];
   relatedIndustries: string[];
 }
+
+// ============================================================
+// Solutions
+// ============================================================
 
 export interface SolutionItem {
   id: string;
@@ -30,8 +59,12 @@ export interface SolutionItem {
   deploymentModels: string[];
   securityStandards: string[];
   targetAudience: string;
-  faqs: { question: string; answer: string }[];
+  faqs: FaqItem[];
 }
+
+// ============================================================
+// Industries
+// ============================================================
 
 export interface IndustryItem {
   id: string;
@@ -47,8 +80,18 @@ export interface IndustryItem {
   technologyOptions: string[];
   securityConsiderations: string[];
   verifiedCaseStudies: string[];
-  faqs: { question: string; answer: string }[];
+  faqs: FaqItem[];
 }
+
+// ============================================================
+// Portfolio
+// ============================================================
+
+export type PortfolioCategory =
+  | "Government & Municipal"
+  | "Industrial & Engineering"
+  | "Real Estate & Infrastructure"
+  | "Corporate";
 
 export interface PortfolioItem {
   id: string;
@@ -57,7 +100,7 @@ export interface PortfolioItem {
   client: string;
   industry: string;
   projectType: string;
-  category: 'Government & Municipal' | 'Industrial & Engineering' | 'Real Estate & Infrastructure' | 'Corporate';
+  category: PortfolioCategory;
   technologies: string[];
   shortSummary: string;
   businessProblem: string;
@@ -71,6 +114,10 @@ export interface PortfolioItem {
   featured: boolean;
 }
 
+// ============================================================
+// Insights / Blog
+// ============================================================
+
 export interface InsightArticle {
   id: string;
   slug: string;
@@ -81,10 +128,19 @@ export interface InsightArticle {
   readTime: string;
   summary: string;
   content: string;
-  faqs: { question: string; answer: string }[];
+  faqs: FaqItem[];
   relatedServices: string[];
   tags: string[];
 }
+
+// ============================================================
+// Locations
+// ============================================================
+
+export type LocationType =
+  | "headquarters"
+  | "pan-india"
+  | "international";
 
 export interface LocationItem {
   id: string;
@@ -94,64 +150,116 @@ export interface LocationItem {
   stateOrRegion: string;
   city: string;
   slug: string;
-  type: 'headquarters' | 'pan-india' | 'international';
+  type: LocationType;
   addressLine: string;
   phone: string;
   email: string;
   operatingHours: string;
   coverageNote: string;
   isPhysicalOffice: boolean;
+
+  // Backward-compatible optional fields
   state?: string;
   address?: string;
   description?: string;
   isHQ?: boolean;
 }
 
-export type PipelineStatus = 'New' | 'Contacted' | 'Qualified' | 'Proposal' | 'Negotiation' | 'Won' | 'Lost' | 'Spam' | 'Closed';
+// ============================================================
+// Leads / CRM
+// ============================================================
+
+export type PipelineStatus =
+  | "New"
+  | "Contacted"
+  | "Qualified"
+  | "Proposal"
+  | "Negotiation"
+  | "Won"
+  | "Lost"
+  | "Spam"
+  | "Closed";
 
 export type LeadSource =
-  | 'Contact'
-  | 'Contact Form'
-  | 'Get Quote'
-  | 'Quote Form'
-  | 'Service Enquiry'
-  | 'Portfolio Enquiry'
-  | 'Industry Enquiry'
-  | 'Newsletter'
-  | 'Career Enquiry'
-  | 'Career Form'
-  | 'Callback'
-  | 'WhatsApp Click'
-  | 'AI Chatbot'
-  | 'Custom Form';
+  | "Contact"
+  | "Contact Form"
+  | "Get Quote"
+  | "Quote Form"
+  | "Service Enquiry"
+  | "Portfolio Enquiry"
+  | "Industry Enquiry"
+  | "Newsletter"
+  | "Career Enquiry"
+  | "Career Form"
+  | "Callback"
+  | "WhatsApp Click"
+  | "AI Chatbot"
+  | "Custom Form";
+
+export type LeadPriority =
+  | "Low"
+  | "Medium"
+  | "High"
+  | "Urgent";
 
 export interface LeadItem {
   id: string;
   name: string;
   company?: string;
+
   email: string;
   mobile: string;
+
   country?: string;
   state?: string;
   city?: string;
+
   service?: string;
   industry?: string;
+
   requirement: string;
+
   budget?: string;
   timeline?: string;
+
   source: LeadSource;
   pageUrl?: string;
+
   status: PipelineStatus;
-  priority: 'Low' | 'Medium' | 'High' | 'Urgent';
+  priority: LeadPriority;
+
   assignedUser?: string;
+
   notes?: string | string[];
   followUpDate?: string;
-  transcript?: { sender: 'user' | 'assistant'; text: string; time: string }[];
+
+  transcript?: ChatMessage[];
+
   createdAt: string;
   updatedAt?: string;
 }
 
 export type LeadRecord = LeadItem;
+
+// ============================================================
+// Visitor Analytics
+// ============================================================
+
+export interface DeviceBreakdown {
+  desktop: number;
+  mobile: number;
+  tablet: number;
+}
+
+export interface PageviewItem {
+  path: string;
+  count: number;
+}
+
+export interface ReferralItem {
+  source: string;
+  count: number;
+}
 
 export interface VisitorAnalytics {
   totalPageviews: number;
@@ -159,15 +267,27 @@ export interface VisitorAnalytics {
   totalSessions: number;
   leadsGenerated: number;
   conversionRate: string;
+
   pageviewsByPath: Record<string, number>;
-  pageviews: { path: string; count: number }[];
-  referrals: { source: string; count: number }[];
+
+  pageviews: PageviewItem[];
+
+  referrals: ReferralItem[];
+
   referrers: Record<string, number>;
-  deviceTypes: { desktop: number; mobile: number; tablet: number };
-  deviceBreakdown: { desktop: number; mobile: number; tablet: number };
+
+  deviceTypes: DeviceBreakdown;
+
+  deviceBreakdown: DeviceBreakdown;
+
   countryBreakdown: Record<string, number>;
+
   ctaClicks: Record<string, number>;
 }
+
+// ============================================================
+// AI / Chatbot Knowledge
+// ============================================================
 
 export interface ChatbotKnowledgeItem {
   id: string;
@@ -177,6 +297,10 @@ export interface ChatbotKnowledgeItem {
   answer: string;
   verified: boolean;
 }
+
+// ============================================================
+// Gallery
+// ============================================================
 
 export interface GalleryItem {
   id: string;
@@ -190,6 +314,10 @@ export interface GalleryItem {
   featured?: boolean;
 }
 
+// ============================================================
+// Testimonials
+// ============================================================
+
 export interface TestimonialItem {
   id: string;
   clientName: string;
@@ -202,4 +330,3 @@ export interface TestimonialItem {
   published: boolean;
   order: number;
 }
-

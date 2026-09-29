@@ -1,42 +1,45 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import IntersectObserver from '@/components/common/IntersectObserver';
-import { Toaster } from '@/components/ui/sonner';
-import { Header } from '@/components/common/Header';
-import { Footer } from '@/components/common/Footer';
-import { PageViewTracker } from '@/components/common/PageViewTracker';
-import { WhatsAppButton } from '@/components/common/WhatsAppButton';
-import { AiChatbot } from '@/components/common/AiChatbot';
-import { BackToTop } from '@/components/common/BackToTop';
-import { routes } from './routes';
+import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
 
-const AppContent: React.FC = () => {
+import { AiChatbot } from "@/components/common/AiChatbot";
+import { BackToTop } from "@/components/common/BackToTop";
+import { Footer } from "@/components/common/Footer";
+import IntersectObserver from "@/components/common/IntersectObserver";
+import { Header } from "@/components/common/Header";
+import { PageViewTracker } from "@/components/common/PageViewTracker";
+import { WhatsAppButton } from "@/components/common/WhatsAppButton";
+import { Toaster } from "@/components/ui/sonner";
+
+import { routes } from "./routes";
+
+function AppContent() {
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  const isAdminRoute = location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/");
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PageViewTracker />
       <IntersectObserver />
 
-      {/* Render Public Header on non-admin routes */}
-      {!isAdmin && <Header />}
+      {!isAdminRoute && <Header />}
 
-      <main className="flex-grow">
+      <main
+        id="main-content"
+        className="flex-grow"
+        tabIndex={-1}
+      >
         <Routes>
-          {routes.map((route, index) => (
+          {routes.map((route) => (
             <Route
-              key={index}
+              key={`${route.path}-${route.name}`}
               path={route.path}
               element={route.element}
             />
           ))}
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
-      {/* Render Public Footer, WhatsApp, and AI Chatbot on non-admin routes */}
-      {!isAdmin && (
+      {!isAdminRoute && (
         <>
           <Footer />
           <WhatsAppButton />
@@ -45,17 +48,22 @@ const AppContent: React.FC = () => {
         </>
       )}
 
-      <Toaster position="top-right" richColors />
+      <Toaster
+        position="top-right"
+        richColors
+        closeButton
+        toastOptions={{
+          duration: 5000,
+        }}
+      />
     </div>
   );
-};
+}
 
-const App: React.FC = () => {
+export default function App() {
   return (
     <Router>
       <AppContent />
     </Router>
   );
-};
-
-export default App;
+}
