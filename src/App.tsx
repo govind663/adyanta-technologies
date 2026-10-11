@@ -1,10 +1,15 @@
-import { BrowserRouter as Router, Route, Routes, useLocation } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 
 import { AiChatbot } from "@/components/common/AiChatbot";
 import { BackToTop } from "@/components/common/BackToTop";
 import { Footer } from "@/components/common/Footer";
-import IntersectObserver from "@/components/common/IntersectObserver";
 import { Header } from "@/components/common/Header";
+import IntersectObserver from "@/components/common/IntersectObserver";
 import { PageViewTracker } from "@/components/common/PageViewTracker";
 import { WhatsAppButton } from "@/components/common/WhatsAppButton";
 import { Toaster } from "@/components/ui/sonner";
@@ -12,9 +17,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { routes } from "./routes";
 
 function AppContent() {
-  const location = useLocation();
-  const isAdminRoute = location.pathname === "/admin" ||
-    location.pathname.startsWith("/admin/");
+  const { pathname } = useLocation();
+
+  const isAdminRoute =
+    pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -29,11 +35,11 @@ function AppContent() {
         tabIndex={-1}
       >
         <Routes>
-          {routes.map((route) => (
+          {routes.map(({ path, name, element }) => (
             <Route
-              key={`${route.path}-${route.name}`}
-              path={route.path}
-              element={route.element}
+              key={`${path}-${name}`}
+              path={path}
+              element={element}
             />
           ))}
         </Routes>

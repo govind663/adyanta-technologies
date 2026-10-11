@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 
 import {
   ArrowRight,
@@ -11,6 +11,10 @@ import {
   ShieldCheck,
   ExternalLink,
   Building2,
+  LoaderCircle,
+  Code2,
+  Layers3,
+  ClipboardCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -31,6 +35,34 @@ import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 
+const SERVICE_HERO_IMAGE =
+  "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1920&auto=format&fit=crop";
+
+const INITIAL_FORM = {
+  name: "",
+  email: "",
+  mobile: "",
+  requirement: "",
+};
+
+const inputClassName =
+  "mt-1 w-full";
+
+const eyebrowClassName =
+  "mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400";
+
+const sectionHeadingClassName =
+  "font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
+const focusClassName =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2";
+
+const normalizeText = (value: string) =>
+  value.trim().toLowerCase();
+
+const getDigits = (value: string) =>
+  value.replace(/\D/g, "");
+
 export const ServiceDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
 
@@ -38,38 +70,52 @@ export const ServiceDetailPage: React.FC = () => {
     (item) => item.slug === slug,
   );
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    mobile: "",
-    requirement: "",
-  });
-
+  const [form, setForm] = useState(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
+
+  const technologies = service?.technologies ?? [];
+  const features = service?.features ?? [];
+  const businessProblems = service?.businessProblems ?? [];
+  const process = service?.process ?? [];
+  const deliverables = service?.deliverables ?? [];
+  const faqs = service?.faqs ?? [];
+
+  const updateForm = (
+    field: keyof typeof INITIAL_FORM,
+    value: string,
+  ) => {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
 
   const relatedPortfolio = useMemo(() => {
     if (!service) return [];
 
     const serviceTechnologies = new Set(
-      (service.technologies || []).map((technology) =>
-        technology.toLowerCase(),
-      ),
+      (service.technologies ?? []).map(normalizeText),
     );
 
-    const scoredProjects = VERIFIED_PORTFOLIO.map((project) => {
-      const overlap = project.technologies.filter((technology) =>
-        serviceTechnologies.has(technology.toLowerCase()),
-      ).length;
+    if (serviceTechnologies.size === 0) return [];
 
-      return {
-        project,
-        overlap,
-      };
-    });
+    return VERIFIED_PORTFOLIO
+      .map((project) => {
+        const projectTechnologies = project.technologies ?? [];
 
-    return scoredProjects
+        const overlap = projectTechnologies.filter(
+          (technology) =>
+            serviceTechnologies.has(normalizeText(technology)),
+        ).length;
+
+        return { project, overlap };
+      })
       .filter((item) => item.overlap > 0)
-      .sort((a, b) => b.overlap - a.overlap)
+      .sort(
+        (a, b) =>
+          b.overlap - a.overlap ||
+          a.project.name.localeCompare(b.project.name),
+      )
       .slice(0, 3)
       .map((item) => item.project);
   }, [service]);
@@ -84,7 +130,7 @@ export const ServiceDetailPage: React.FC = () => {
       "@type": "Service",
       "@id": `${serviceUrl}#service`,
       name: service.title,
-      description: service.overview,
+      description: service.shortDesc || service.overview,
       url: serviceUrl,
       serviceType: service.category,
       provider: {
@@ -115,10 +161,6 @@ export const ServiceDetailPage: React.FC = () => {
           "@type": "City",
           name: "Navi Mumbai",
         },
-        {
-          "@type": "Place",
-          name: "Worldwide",
-        },
       ],
       mainEntityOfPage: {
         "@type": "WebPage",
@@ -128,100 +170,106 @@ export const ServiceDetailPage: React.FC = () => {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: `${service.title} Capabilities`,
-        itemListElement: service.features.map(
-          (feature, index) => ({
-            "@type": "Offer",
-            position: index + 1,
-            itemOffered: {
-              "@type": "Service",
-              name: feature,
-            },
-          }),
-        ),
+        itemListElement: features.map((feature, index) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: feature,
+          },
+          position: index + 1,
+        })),
       },
       keywords: [
         service.title,
         service.category,
-        ...service.technologies,
+        ...technologies,
         "software development",
         "enterprise software",
         "digital transformation",
         "ADYANTA Technologies",
       ],
     };
-  }, [service]);
+  }, [service, features, technologies]);
 
-  const handleInquirySubmit = (
+  const handleInquirySubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+
+    if (!service || submitting) return;
 
     const name = form.name.trim();
     const email = form.email.trim();
     const mobile = form.mobile.trim();
     const requirement = form.requirement.trim();
+    const mobileDigits = getDigits(mobile);
 
     if (!name || !email || !mobile) {
       toast.error(
-        "Please enter your name, email, and mobile number.",
+        "Please enter your name, email address and mobile number.",
       );
       return;
     }
 
-    if (name.length < 2) {
-      toast.error("Please enter a valid name.");
+    if (name.length < 2 || name.length > 100) {
+      toast.error("Please enter a name between 2 and 100 characters.");
       return;
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (mobile.replace(/\D/g, "").length < 10) {
-      toast.error("Please enter a valid mobile number.");
+    if (email.length > 150) {
+      toast.error("Please use an email address under 150 characters.");
       return;
     }
 
-    if (!service) return;
+    if (mobileDigits.length < 10 || mobileDigits.length > 15) {
+      toast.error(
+        "Please enter a valid mobile number, including your country code if needed.",
+      );
+      return;
+    }
+
+    if (requirement.length > 2000) {
+      toast.error(
+        "Project details must be 2,000 characters or fewer.",
+      );
+      return;
+    }
 
     setSubmitting(true);
 
     try {
-      storageService.createLead({
+      await storageService.createLead({
         name,
         email,
         mobile,
         service: service.title,
         requirement:
           requirement ||
-          `Inquiry specifically regarding ${service.title}.`,
+          `Inquiry regarding ${service.title}.`,
         source: "Service Enquiry",
         pageUrl: `/services/${service.slug}`,
         status: "New",
         priority: "High",
       });
 
-      setTimeout(() => {
-        setSubmitting(false);
+      setForm({ ...INITIAL_FORM });
 
-        toast.success(
-          `Inquiry for ${service.title} submitted. Senior consultants will respond.`,
-        );
-
-        setForm({
-          name: "",
-          email: "",
-          mobile: "",
-          requirement: "",
-        });
-      }, 400);
-    } catch {
-      setSubmitting(false);
+      toast.success(
+        "Your inquiry has been submitted successfully.",
+      );
+    } catch (error) {
+      console.error("Service inquiry submission failed:", error);
 
       toast.error(
-        "Unable to submit your inquiry right now. Please try again.",
+        "We couldn't submit your inquiry. Please try again or contact us directly.",
       );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -229,17 +277,29 @@ export const ServiceDetailPage: React.FC = () => {
     return <Navigate to="/services" replace />;
   }
 
+  const whatsappUrl = COMPANY_INFO.whatsappUrl;
+  const companyLocation =
+    COMPANY_INFO.location ||
+    "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+
+  const phoneHref = COMPANY_INFO.phone
+    ? `tel:${COMPANY_INFO.phone.replace(/[^\d+]/g, "")}`
+    : undefined;
+
+  const emailHref = COMPANY_INFO.email
+    ? `mailto:${COMPANY_INFO.email}`
+    : undefined;
+
   return (
     <div className="flex min-h-screen flex-col">
       <SeoHead
-        title={`${service.title} Services | Enterprise Consulting`}
-        description={`${service.shortDesc} Explore ADYANTA Technologies' ${service.title} capabilities, features, engineering process, deliverables, technologies, FAQs and project consultation options.`}
+        title={`${service.title} Services | ADYANTA Technologies`}
+        description={`${service.shortDesc} Explore ${service.title} capabilities, technologies, delivery process, project deliverables and consultation options from ADYANTA Technologies Pvt. Ltd.`}
         canonicalPath={`/services/${service.slug}`}
         type="service"
         schemaData={serviceSchema}
       />
 
-      {/* Service Hero */}
       <BreadcrumbHero
         title={service.title}
         subtitle={service.overview}
@@ -253,224 +313,350 @@ export const ServiceDetailPage: React.FC = () => {
             label: service.title,
           },
         ]}
-        bgImage="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1920&auto=format&fit=crop"
+        bgImage={SERVICE_HERO_IMAGE}
       />
 
-      <main>
-        {/* Main Service Content */}
+      <main id="main-content" className="flex-1">
+        {/* Service overview */}
         <section
           aria-labelledby="service-overview-heading"
-          className="bg-background py-16"
+          className="bg-background py-14 sm:py-16 lg:py-20"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              {/* Main Content */}
-              <div className="space-y-12 lg:col-span-8">
-                {/* Service Introduction */}
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="min-w-0 space-y-12 lg:col-span-8">
+                {/* Introduction */}
                 <section
                   aria-labelledby="service-overview-heading"
-                  className="space-y-4"
+                  className="scroll-mt-24 space-y-5"
                 >
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                    Enterprise Engineering Service
-                  </p>
+                  <div>
+                    <p className={eyebrowClassName}>
+                      Service Overview
+                    </p>
 
-                  <h1
-                    id="service-overview-heading"
-                    className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-                  >
-                    {service.title}
-                  </h1>
+                    <h1
+                      id="service-overview-heading"
+                      className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+                    >
+                      {service.title}
+                    </h1>
+                  </div>
 
-                  <p className="max-w-4xl text-sm leading-7 text-muted-foreground">
+                  <p className="max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
                     {service.overview}
                   </p>
 
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <span className="rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                       {service.category}
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground">
                       <ShieldCheck
-                        className="h-3.5 w-3.5 text-emerald-700"
+                        className="h-3.5 w-3.5 text-emerald-600"
                         aria-hidden="true"
                       />
-                      Enterprise Delivery
+                      Structured Delivery Approach
                     </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+                    <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
+                      <Code2
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Engineering
+                        </h2>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          Technology aligned to your requirements.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
+                      <Layers3
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Architecture
+                        </h2>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          A solution shaped around your use case.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
+                      <ClipboardCheck
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Delivery
+                        </h2>
+                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                          Defined scope and deliverables.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </section>
 
-                {/* Business Problems & Solution */}
+                {/* Challenges and solution */}
                 <section
                   aria-labelledby="business-challenges-heading"
                   className="space-y-5"
                 >
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                    <p className={eyebrowClassName}>
                       Business Context
                     </p>
 
                     <h2
                       id="business-challenges-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className={sectionHeadingClassName}
                     >
-                      Business Challenges & ADYANTA Solution
+                      Business Challenges & Our Approach
                     </h2>
+
+                    <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                      Understand the challenges this service can
+                      address and how the proposed solution can be
+                      aligned with your business requirements.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <article className="space-y-3 rounded-xl border border-destructive/20 bg-destructive/5 p-6">
-                      <div className="flex items-center gap-2 text-sm font-bold text-destructive">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <article className="rounded-xl border border-destructive/20 bg-destructive/[0.04] p-5 sm:p-6">
+                      <div className="mb-4 flex items-center gap-2">
                         <AlertCircle
-                          className="h-4 w-4"
+                          className="h-5 w-5 shrink-0 text-destructive"
                           aria-hidden="true"
                         />
-                        <h3>Common Business Challenges</h3>
+
+                        <h3 className="text-sm font-bold text-foreground">
+                          Common Business Challenges
+                        </h3>
                       </div>
 
-                      <ul className="space-y-2 text-xs text-muted-foreground">
-                        {service.businessProblems.map(
-                          (problem, index) => (
+                      {businessProblems.length > 0 ? (
+                        <ul className="space-y-3">
+                          {businessProblems.map((problem, index) => (
                             <li
                               key={`${problem}-${index}`}
-                              className="flex items-start gap-2"
+                              className="flex items-start gap-2.5 text-sm leading-6 text-muted-foreground"
                             >
                               <span
-                                className="font-bold text-destructive"
+                                className="mt-0.5 font-bold text-destructive"
                                 aria-hidden="true"
                               >
                                 •
                               </span>
-
                               <span>{problem}</span>
                             </li>
-                          ),
-                        )}
-                      </ul>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-sm leading-6 text-muted-foreground">
+                          Challenges are assessed during requirement
+                          discovery and project planning.
+                        </p>
+                      )}
                     </article>
 
-                    <article className="space-y-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6">
-                      <div className="flex items-center gap-2 text-sm font-bold text-emerald-700">
+                    <article className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-5 sm:p-6">
+                      <div className="mb-4 flex items-center gap-2">
                         <CheckCircle2
+                          className="h-5 w-5 shrink-0 text-emerald-600"
+                          aria-hidden="true"
+                        />
+
+                        <h3 className="text-sm font-bold text-foreground">
+                          Our Solution
+                        </h3>
+                      </div>
+
+                      <p className="text-sm leading-7 text-muted-foreground">
+                        {service.solution ||
+                          "We work with your team to understand requirements, evaluate suitable technologies and define an implementation approach."}
+                      </p>
+
+                      <Link
+                        to="/get-a-quote"
+                        className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 ${focusClassName}`}
+                      >
+                        Discuss your requirements
+                        <ArrowRight
                           className="h-4 w-4"
                           aria-hidden="true"
                         />
-                        <h3>The ADYANTA Solution</h3>
-                      </div>
-
-                      <p className="text-xs leading-relaxed text-muted-foreground">
-                        {service.solution}
-                      </p>
+                      </Link>
                     </article>
                   </div>
                 </section>
 
-                {/* Technologies */}
+                {/* Technology stack */}
                 <section
                   aria-labelledby="technology-stack-heading"
                   className="space-y-5"
                 >
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                    <p className={eyebrowClassName}>
                       Engineering Stack
                     </p>
 
                     <h2
                       id="technology-stack-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className={sectionHeadingClassName}
                     >
-                      Technologies Used for {service.title}
+                      Technologies for {service.title}
                     </h2>
+
+                    <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                      Technology choices should reflect functional
+                      needs, integrations, maintainability, security
+                      requirements and the existing technical
+                      environment.
+                    </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    {service.technologies.map((technology) => (
-                      <span
-                        key={technology}
-                        className="rounded-md border border-border bg-card px-3 py-2 font-mono text-xs text-foreground transition-colors hover:border-amber-500/40"
-                      >
-                        {technology}
-                      </span>
-                    ))}
-                  </div>
+                  {technologies.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {technologies.map((technology) => (
+                        <span
+                          key={technology}
+                          className="rounded-md border border-border bg-card px-3 py-2 font-mono text-xs text-foreground transition-colors hover:border-amber-500/50"
+                        >
+                          {technology}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
+                      The technology stack will be recommended after
+                      reviewing your project requirements.
+                    </p>
+                  )}
+
+                  <Link
+                    to="/technology"
+                    className={`inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 ${focusClassName}`}
+                  >
+                    Explore our technology ecosystem
+                    <ArrowRight
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Link>
                 </section>
 
-                {/* Features & Benefits */}
+                {/* Features */}
                 <section
                   aria-labelledby="features-heading"
                   className="space-y-5"
                 >
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                    <p className={eyebrowClassName}>
                       Functional Scope
                     </p>
 
                     <h2
                       id="features-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className={sectionHeadingClassName}
                     >
-                      Architectural Capabilities & Features
+                      Capabilities & Features
                     </h2>
+
+                    <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                      The following capabilities describe potential
+                      areas of work. Final functionality depends on
+                      the agreed project scope.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {service.features.map((feature, index) => (
-                      <div
-                        key={`${feature}-${index}`}
-                        className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-3.5 transition-all hover:border-amber-500/40 hover:shadow-sm"
-                      >
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
-                          aria-hidden="true"
-                        />
+                  {features.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {features.map((feature, index) => (
+                        <article
+                          key={`${feature}-${index}`}
+                          className="flex items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-amber-500/50"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
 
-                        <span className="text-xs font-medium text-foreground">
-                          {feature}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+                          <span className="text-sm leading-6 text-foreground">
+                            {feature}
+                          </span>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Capabilities are defined during project discovery.
+                    </p>
+                  )}
                 </section>
 
-                {/* Engineering Process */}
+                {/* Delivery process */}
                 <section
                   aria-labelledby="delivery-process-heading"
                   className="space-y-5"
                 >
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                    <p className={eyebrowClassName}>
                       Engineering Delivery
                     </p>
 
                     <h2
                       id="delivery-process-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className={sectionHeadingClassName}
                     >
-                      Our Engineering & Delivery Process
+                      Our Delivery Process
                     </h2>
+
+                    <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                      A structured approach helps establish
+                      requirements, validate decisions and align
+                      implementation with the agreed scope.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {service.process.map((phase) => (
-                      <article
-                        key={phase.step}
-                        className="rounded-lg border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-md"
-                      >
-                        <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-                          PHASE {phase.step}
-                        </span>
+                  {process.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {process.map((phase, index) => (
+                        <article
+                          key={`${phase.step}-${phase.title}`}
+                          className="relative rounded-xl border border-border bg-card p-5 transition-all hover:border-amber-500/50 hover:shadow-sm"
+                        >
+                          <span className="inline-flex rounded-md bg-amber-500/10 px-2.5 py-1 font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
+                            PHASE {phase.step ?? index + 1}
+                          </span>
 
-                        <h3 className="mt-2 font-display text-sm font-bold text-foreground">
-                          {phase.title}
-                        </h3>
+                          <h3 className="mt-3 text-base font-bold text-foreground">
+                            {phase.title}
+                          </h3>
 
-                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                          {phase.desc}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
+                          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                            {phase.desc}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      The delivery process will be agreed during
+                      project planning.
+                    </p>
+                  )}
                 </section>
 
                 {/* Deliverables */}
@@ -479,172 +665,192 @@ export const ServiceDetailPage: React.FC = () => {
                   className="space-y-5"
                 >
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                    <p className={eyebrowClassName}>
                       Project Scope
                     </p>
 
                     <h2
                       id="deliverables-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className={sectionHeadingClassName}
                     >
-                      Concrete Deliverables
+                      Potential Project Deliverables
                     </h2>
+
+                    <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                      Deliverables are confirmed according to the
+                      approved requirements, responsibilities and
+                      implementation plan.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {service.deliverables.map(
-                      (deliverable, index) => (
+                  {deliverables.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {deliverables.map((deliverable, index) => (
                         <div
                           key={`${deliverable}-${index}`}
-                          className="flex items-center gap-2.5 rounded-lg border border-border bg-muted/30 p-3.5"
+                          className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-4"
                         >
                           <ShieldCheck
-                            className="h-4 w-4 shrink-0 text-amber-500"
-                            aria-hidden="true"
-                          />
-
-                          <span className="text-xs font-medium text-foreground">
-                            {deliverable}
-                          </span>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                </section>
-
-                {/* FAQs */}
-                <section
-                  aria-labelledby="faq-heading"
-                  className="space-y-5"
-                >
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                      Service Questions
-                    </p>
-
-                    <h2
-                      id="faq-heading"
-                      className="font-display text-2xl font-bold text-foreground"
-                    >
-                      Frequently Asked Questions
-                    </h2>
-                  </div>
-
-                  <div className="space-y-3">
-                    {service.faqs.map((faq, index) => (
-                      <article
-                        key={`${faq.question}-${index}`}
-                        className="rounded-lg border border-border bg-card p-4 transition-all hover:border-amber-500/40"
-                      >
-                        <h3 className="flex items-start gap-2 text-sm font-bold text-foreground">
-                          <HelpCircle
                             className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                             aria-hidden="true"
                           />
 
-                          <span>{faq.question}</span>
-                        </h3>
-
-                        <p className="mt-2 pl-6 text-xs leading-relaxed text-muted-foreground">
-                          {faq.answer}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
+                          <span className="text-sm leading-6 text-foreground">
+                            {deliverable}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Project deliverables will be agreed during
+                      discovery and scope definition.
+                    </p>
+                  )}
                 </section>
+
+                {/* FAQs */}
+                {faqs.length > 0 && (
+                  <section
+                    aria-labelledby="faq-heading"
+                    className="space-y-5"
+                  >
+                    <div>
+                      <p className={eyebrowClassName}>
+                        Service Questions
+                      </p>
+
+                      <h2
+                        id="faq-heading"
+                        className={sectionHeadingClassName}
+                      >
+                        Frequently Asked Questions
+                      </h2>
+
+                      <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                        Review common questions about {service.title}.
+                        For project-specific guidance, contact our team.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      {faqs.map((faq, index) => (
+                        <article
+                          key={`${faq.question}-${index}`}
+                          className="rounded-xl border border-border bg-card p-4 sm:p-5"
+                        >
+                          <h3 className="flex items-start gap-2.5 text-sm font-bold leading-6 text-foreground">
+                            <HelpCircle
+                              className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                              aria-hidden="true"
+                            />
+                            <span>{faq.question}</span>
+                          </h3>
+
+                          <p className="mt-3 pl-7 text-sm leading-7 text-muted-foreground">
+                            {faq.answer}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </section>
+                )}
               </div>
 
               {/* Sidebar */}
-              <aside className="lg:col-span-4">
-                <div className="sticky top-28 space-y-6">
-                  {/* Contextual Inquiry Form */}
+              <aside
+                aria-label="Service inquiry and company contact"
+                className="min-w-0 lg:col-span-4"
+              >
+                <div className="space-y-5 lg:sticky lg:top-24">
+                  {/* Inquiry form */}
                   <section
                     aria-labelledby="service-inquiry-heading"
-                    className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-md"
+                    className="scroll-mt-24 rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6"
                   >
-                    <div className="space-y-1 border-b border-border/60 pb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        Dedicated Inquiry
-                      </span>
+                    <div className="border-b border-border pb-4">
+                      <p className={eyebrowClassName}>
+                        Project Consultation
+                      </p>
 
                       <h2
                         id="service-inquiry-heading"
-                        className="font-display text-lg font-bold text-foreground"
+                        className="font-display text-xl font-bold text-foreground"
                       >
-                        Consult on {service.title}
+                        Discuss {service.title}
                       </h2>
 
-                      <p className="text-xs leading-5 text-muted-foreground">
-                        Connect directly with the ADYANTA Technologies
-                        team to discuss requirements, architecture and
-                        implementation planning.
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        Tell us about your requirements so the team
+                        can understand your project needs.
                       </p>
                     </div>
 
                     <form
                       onSubmit={handleInquirySubmit}
-                      className="space-y-3 text-xs"
+                      className="mt-5 space-y-4"
                       noValidate
+                      aria-busy={submitting}
                     >
                       <div>
                         <label
                           htmlFor="service-name"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="block text-sm font-semibold text-foreground"
                         >
-                          Full Name *
+                          Full Name <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
                           id="service-name"
                           name="name"
                           type="text"
-                          placeholder="Your name"
+                          placeholder="Your full name"
                           value={form.name}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              name: event.target.value,
-                            })
+                            updateForm("name", event.target.value)
                           }
                           autoComplete="name"
                           minLength={2}
                           maxLength={100}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="service-email"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="block text-sm font-semibold text-foreground"
                         >
-                          Corporate Email *
+                          Email Address{" "}
+                          <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
                           id="service-email"
                           name="email"
                           type="email"
-                          placeholder="name@company.com"
+                          placeholder="you@company.com"
                           value={form.email}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              email: event.target.value,
-                            })
+                            updateForm("email", event.target.value)
                           }
                           autoComplete="email"
                           maxLength={150}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="service-mobile"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="block text-sm font-semibold text-foreground"
                         >
-                          Mobile Number *
+                          Mobile Number{" "}
+                          <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
@@ -655,196 +861,227 @@ export const ServiceDetailPage: React.FC = () => {
                           placeholder="+91 90000 00000"
                           value={form.mobile}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              mobile: event.target.value,
-                            })
+                            updateForm("mobile", event.target.value)
                           }
                           autoComplete="tel"
-                          minLength={10}
-                          maxLength={20}
+                          maxLength={25}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="service-requirement"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="block text-sm font-semibold text-foreground"
                         >
-                          Project Details
+                          Project Requirements
                         </label>
 
                         <Textarea
                           id="service-requirement"
                           name="requirement"
-                          rows={4}
-                          placeholder={`Tell us about your requirements for ${service.title}...`}
+                          rows={5}
+                          placeholder={`Describe your requirements for ${service.title}...`}
                           value={form.requirement}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              requirement: event.target.value,
-                            })
+                            updateForm(
+                              "requirement",
+                              event.target.value,
+                            )
                           }
                           maxLength={2000}
+                          disabled={submitting}
+                          className="mt-1 w-full resize-y"
                         />
+
+                        <p className="mt-1 text-right text-[11px] text-muted-foreground">
+                          {form.requirement.length}/2000
+                        </p>
                       </div>
 
                       <Button
                         type="submit"
                         disabled={submitting}
-                        className="h-10 w-full rounded-md bg-amber-500 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                        className={`h-11 w-full rounded-md bg-amber-500 text-sm font-semibold text-[#071A3D] hover:bg-amber-600 ${focusClassName}`}
                       >
-                        {submitting
-                          ? "Submitting..."
-                          : "Send Inquiry to Engineers"}
+                        {submitting ? (
+                          <>
+                            <LoaderCircle
+                              className="mr-2 h-4 w-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                            Submitting Inquiry...
+                          </>
+                        ) : (
+                          <>
+                            Send Service Inquiry
+                            <ArrowRight
+                              className="ml-2 h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          </>
+                        )}
                       </Button>
 
-                      <div className="pt-2 text-center">
-                        <a
-                          href={COMPANY_INFO.whatsappUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-                        >
-                          <MessageSquare
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-
-                          Chat on WhatsApp Now
-
-                          <ExternalLink
-                            className="h-3 w-3"
-                            aria-hidden="true"
-                          />
-                        </a>
-                      </div>
-
-                      <p className="text-[10px] leading-5 text-muted-foreground">
-                        By submitting this form, you are requesting
-                        consultation regarding {service.title}. Final
-                        scope, timelines and commercial terms depend on
-                        project requirements.
+                      <p className="text-xs leading-5 text-muted-foreground">
+                        By submitting this form, you request contact
+                        regarding {service.title}. Project scope,
+                        timelines and commercial terms are subject to
+                        further discussion.
                       </p>
-                    </form>
-                  </section>
 
-                  {/* Service Technology Summary */}
-                  <section
-                    aria-labelledby="service-stack-heading"
-                    className="rounded-xl border border-border bg-card p-6"
-                  >
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        Engineering Stack
-                      </span>
-
-                      <h2
-                        id="service-stack-heading"
-                        className="font-display text-lg font-bold text-foreground"
-                      >
-                        Technologies & Delivery
-                      </h2>
-                    </div>
-
-                    <div className="mt-5 space-y-3">
-                      {service.technologies
-                        .slice(0, 8)
-                        .map((technology) => (
-                          <div
-                            key={technology}
-                            className="flex items-center gap-2"
+                      {whatsappUrl && (
+                        <div className="border-t border-border pt-4 text-center">
+                          <a
+                            href={whatsappUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center justify-center gap-2 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 ${focusClassName}`}
                           >
-                            <CheckCircle2
-                              className="h-3.5 w-3.5 shrink-0 text-amber-500"
+                            <MessageSquare
+                              className="h-4 w-4"
                               aria-hidden="true"
                             />
 
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {technology}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
+                            Chat on WhatsApp
+
+                            <ExternalLink
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </div>
+                      )}
+                    </form>
                   </section>
 
-                  {/* Company Contact */}
+                  {/* Technology summary */}
+                  <section
+                    aria-labelledby="service-stack-heading"
+                    className="rounded-xl border border-border bg-card p-5 sm:p-6"
+                  >
+                    <p className={eyebrowClassName}>
+                      Technology Overview
+                    </p>
+
+                    <h2
+                      id="service-stack-heading"
+                      className="font-display text-lg font-bold text-foreground"
+                    >
+                      Technology Stack
+                    </h2>
+
+                    {technologies.length > 0 ? (
+                      <ul className="mt-4 space-y-3">
+                        {technologies.slice(0, 8).map((technology) => (
+                          <li
+                            key={technology}
+                            className="flex items-start gap-2.5"
+                          >
+                            <CheckCircle2
+                              className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                              aria-hidden="true"
+                            />
+
+                            <span className="break-words font-mono text-xs text-muted-foreground">
+                              {technology}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                        The recommended stack will depend on your
+                        project requirements.
+                      </p>
+                    )}
+
+                    <Link
+                      to="/technology"
+                      className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 ${focusClassName}`}
+                    >
+                      Explore technologies
+                      <ArrowRight
+                        className="h-4 w-4"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </section>
+
+                  {/* Company contact */}
                   <section
                     aria-labelledby="company-contact-heading"
-                    className="rounded-xl border border-border bg-card p-6"
+                    className="rounded-xl border border-border bg-card p-5 sm:p-6"
                   >
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        ADYANTA Technologies
-                      </span>
+                    <p className={eyebrowClassName}>
+                      ADYANTA Technologies
+                    </p>
 
-                      <h2
-                        id="company-contact-heading"
-                        className="font-display text-lg font-bold text-foreground"
-                      >
-                        Technology Consulting
-                      </h2>
-                    </div>
+                    <h2
+                      id="company-contact-heading"
+                      className="font-display text-lg font-bold text-foreground"
+                    >
+                      Contact Our Team
+                    </h2>
 
-                    <div className="mt-5 space-y-4 text-xs">
+                    <div className="mt-5 space-y-4">
                       <div className="flex items-start gap-3">
                         <Building2
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
 
-                        <span className="leading-5 text-muted-foreground">
-                          {COMPANY_INFO.location ||
-                            "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India"}
-                        </span>
+                        <p className="text-sm leading-6 text-muted-foreground">
+                          {companyLocation}
+                        </p>
                       </div>
 
-                      <a
-                        href={`tel:${COMPANY_INFO.phone?.replace(
-                          /\s+/g,
-                          "",
-                        )}`}
-                        className="flex items-center gap-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:hover:text-amber-400"
-                      >
-                        <Phone
-                          className="h-4 w-4 shrink-0 text-amber-500"
-                          aria-hidden="true"
-                        />
+                      {phoneHref && COMPANY_INFO.phone && (
+                        <a
+                          href={phoneHref}
+                          className={`flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400 ${focusClassName}`}
+                        >
+                          <Phone
+                            className="h-4 w-4 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
 
-                        <span>{COMPANY_INFO.phone}</span>
-                      </a>
+                          <span>{COMPANY_INFO.phone}</span>
+                        </a>
+                      )}
 
-                      <a
-                        href={`mailto:${COMPANY_INFO.email}`}
-                        className="flex items-start gap-3 break-all text-xs font-semibold text-muted-foreground transition-colors hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:hover:text-amber-400"
-                      >
-                        <MessageSquare
-                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
-                          aria-hidden="true"
-                        />
+                      {emailHref && COMPANY_INFO.email && (
+                        <a
+                          href={emailHref}
+                          className={`flex items-start gap-3 break-all text-sm text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400 ${focusClassName}`}
+                        >
+                          <MessageSquare
+                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
 
-                        <span>{COMPANY_INFO.email}</span>
-                      </a>
+                          <span>{COMPANY_INFO.email}</span>
+                        </a>
+                      )}
                     </div>
 
-                    <div className="mt-5 flex flex-col gap-2">
+                    <div className="mt-6 grid grid-cols-1 gap-3">
                       <Link
                         to="/get-a-quote"
-                        className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                        className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-amber-500 px-4 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 ${focusClassName}`}
                       >
                         Get a Project Quote
-
                         <ArrowRight
-                          className="h-3.5 w-3.5"
+                          className="h-4 w-4"
                           aria-hidden="true"
                         />
                       </Link>
 
                       <Link
                         to="/contact"
-                        className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-card px-4 py-2.5 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                        className={`inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 ${focusClassName}`}
                       >
                         Contact ADYANTA
                       </Link>
@@ -856,89 +1093,83 @@ export const ServiceDetailPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Related Portfolio */}
+        {/* Related portfolio */}
         {relatedPortfolio.length > 0 && (
           <section
             aria-labelledby="related-portfolio-heading"
-            className="border-t border-border/60 bg-card py-14"
+            className="border-t border-border/60 bg-card py-14 sm:py-16"
           >
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <div className="mb-8">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Relevant Experience
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="mb-8 max-w-3xl">
+                <p className={eyebrowClassName}>
+                  Related Experience
                 </p>
 
                 <h2
                   id="related-portfolio-heading"
-                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+                  className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                 >
-                  Related Production Case Studies
+                  Related Portfolio Projects
                 </h2>
 
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-                  Explore verified portfolio projects that use
-                  technologies or engineering capabilities related to{" "}
-                  {service.title}.
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Explore portfolio entries that share technologies
+                  with {service.title}. Technology overlap alone does
+                  not necessarily mean a project delivered this exact
+                  service.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relatedPortfolio.map((project) => (
                   <article
                     key={project.id}
-                    className="group flex flex-col justify-between rounded-xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="group flex h-full flex-col rounded-xl border border-border bg-background p-5 transition-all hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-md sm:p-6"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="rounded bg-muted px-2.5 py-1 text-[10px] font-medium text-foreground/80">
-                          {project.category}
-                        </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
+                        {project.category}
+                      </span>
 
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
-                          <ShieldCheck
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          Verified
-                        </span>
-                      </div>
-
-                      <h3 className="mt-4 font-display text-xl font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
-                        <Link
-                          to={`/portfolio/${project.slug}`}
-                          className="focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                        >
-                          {project.name}
-                        </Link>
-                      </h3>
-
-                      <p className="mt-3 line-clamp-3 text-xs leading-6 text-muted-foreground">
-                        {project.shortSummary}
-                      </p>
-
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {project.technologies
-                          .slice(0, 4)
-                          .map((technology) => (
-                            <span
-                              key={technology}
-                              className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground"
-                            >
-                              {technology}
-                            </span>
-                          ))}
-                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        Portfolio project
+                      </span>
                     </div>
 
-                    <div className="mt-5 border-t border-border/60 pt-4">
+                    <h3 className="mt-4 font-display text-lg font-bold text-foreground transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
                       <Link
                         to={`/portfolio/${project.slug}`}
-                        className="inline-flex items-center rounded-md border border-amber-500 px-3 py-2 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                        className={focusClassName}
                       >
-                        View Case Study
+                        {project.name}
+                      </Link>
+                    </h3>
 
+                    <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+                      {project.shortSummary}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {(project.technologies ?? [])
+                        .slice(0, 4)
+                        .map((technology) => (
+                          <span
+                            key={technology}
+                            className="rounded-md bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground"
+                          >
+                            {technology}
+                          </span>
+                        ))}
+                    </div>
+
+                    <div className="mt-5 border-t border-border pt-4">
+                      <Link
+                        to={`/portfolio/${project.slug}`}
+                        className={`inline-flex items-center gap-2 text-sm font-semibold text-amber-700 transition-colors hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 ${focusClassName}`}
+                      >
+                        View Project
                         <ArrowRight
-                          className="ml-1 h-3.5 w-3.5"
+                          className="h-4 w-4 transition-transform group-hover:translate-x-1"
                           aria-hidden="true"
                         />
                       </Link>
@@ -946,117 +1177,130 @@ export const ServiceDetailPage: React.FC = () => {
                   </article>
                 ))}
               </div>
+
+              <div className="mt-7">
+                <Link
+                  to="/portfolio"
+                  className={`inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-amber-700 dark:hover:text-amber-400 ${focusClassName}`}
+                >
+                  Explore all portfolio projects
+                  <ArrowRight
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
             </div>
           </section>
         )}
 
-        {/* Internal SEO Navigation */}
+        {/* Internal navigation */}
         <section
           aria-labelledby="service-navigation-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-xl border border-border bg-card p-6 sm:p-8 lg:p-10">
               <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                <p className={eyebrowClassName}>
                   Explore More
                 </p>
 
                 <h2
                   id="service-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
+                  className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                 >
-                  Explore ADYANTA Technologies' Engineering Capabilities
+                  Explore Our Engineering Capabilities
                 </h2>
 
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Discover related software services, technology
-                  capabilities, industries, verified projects and
-                  consultation options from ADYANTA Technologies.
+                  Learn about our service offerings, technology
+                  ecosystem, industry focus and project consultation
+                  options.
                 </p>
               </div>
 
               <nav
-                aria-label="Service related navigation"
-                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                aria-label="Related ADYANTA pages"
+                className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  All Services
+                {[
+                  {
+                    label: "All Services",
+                    description: "Explore service offerings",
+                    path: "/services",
+                  },
+                  {
+                    label: "Technology Ecosystem",
+                    description: "Explore technologies",
+                    path: "/technology",
+                  },
+                  {
+                    label: "Industries We Serve",
+                    description: "Explore industry use cases",
+                    path: "/industries",
+                  },
+                  {
+                    label: "Portfolio",
+                    description: "Browse project entries",
+                    path: "/portfolio",
+                  },
+                ].map((item) => (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={`group flex min-h-24 items-center justify-between gap-3 rounded-lg border border-border bg-background p-4 transition-all hover:border-amber-500/50 hover:bg-amber-500/[0.04] ${focusClassName}`}
+                  >
+                    <span>
+                      <span className="block text-sm font-semibold text-foreground">
+                        {item.label}
+                      </span>
 
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                        {item.description}
+                      </span>
+                    </span>
 
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/industries"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Industries We Serve
-
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-500 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-border/60 bg-card py-14">
+        <section
+          aria-labelledby="service-final-cta-heading"
+          className="border-t border-border/60 bg-card py-16 sm:py-20"
+        >
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+            <p className={eyebrowClassName}>
               From Origin to Infinity
             </p>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build With {service.title}
+            <h2
+              id="service-final-cta-heading"
+              className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+            >
+              Let’s Discuss Your {service.title} Project
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Share your business requirements with ADYANTA Technologies
-              and discuss the right architecture, technology stack,
-              delivery approach and implementation scope for your
-              project.
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Share your business requirements with ADYANTA
+              Technologies to discuss the appropriate architecture,
+              technology stack, delivery approach and project scope.
             </p>
 
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className={`inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-amber-500 px-6 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 sm:w-auto ${focusClassName}`}
               >
                 Start Your Project
-
                 <ArrowRight
                   className="h-4 w-4"
                   aria-hidden="true"
@@ -1065,7 +1309,7 @@ export const ServiceDetailPage: React.FC = () => {
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-background px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className={`inline-flex min-h-12 w-full items-center justify-center rounded-md border border-border bg-background px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 sm:w-auto ${focusClassName}`}
               >
                 Contact ADYANTA
               </Link>

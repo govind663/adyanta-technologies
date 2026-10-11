@@ -1,23 +1,27 @@
-import * as React from "react";
+import { useEffect, useState } from "react";
 
 const MOBILE_BREAKPOINT = 768;
 
+/**
+ * Detect whether the current viewport is mobile-sized.
+ *
+ * Mobile: viewport width below 768px.
+ * Desktop/tablet: viewport width 768px or above.
+ */
 export function useIsMobile(): boolean {
-  const getIsMobile = React.useCallback(() => {
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === "undefined") {
       return false;
     }
 
-    return window.innerWidth < MOBILE_BREAKPOINT;
-  }, []);
+    return window.matchMedia(
+      `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
+    ).matches;
+  });
 
-  const [isMobile, setIsMobile] = React.useState<boolean>(() =>
-    getIsMobile(),
-  );
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (typeof window === "undefined") {
-      return undefined;
+      return;
     }
 
     const mediaQuery = window.matchMedia(
@@ -28,8 +32,10 @@ export function useIsMobile(): boolean {
       setIsMobile(event.matches);
     };
 
+    // Sync the state with the current viewport.
     setIsMobile(mediaQuery.matches);
 
+    // Modern browsers.
     if (typeof mediaQuery.addEventListener === "function") {
       mediaQuery.addEventListener("change", handleChange);
 
@@ -38,6 +44,7 @@ export function useIsMobile(): boolean {
       };
     }
 
+    // Legacy browser fallback.
     mediaQuery.addListener(handleChange);
 
     return () => {

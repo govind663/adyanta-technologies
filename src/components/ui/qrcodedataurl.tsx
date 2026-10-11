@@ -1,94 +1,145 @@
 /**
  * QR Code Generator Component
- * 
- * React wrapper component based on QRCode.js that can convert any text to QR code image
- * 
- * Usage example:
- * import QRCodeDataUrl from './components/qrcodedataurl'
- * 
- * function App() {
- *   return <QRCodeDataUrl text="https://example.com" /> // Replace with valid URL
- * }
+ *
+ * Generates a QR code data URL from text, URLs, or other content.
+ *
+ * Usage:
+ * <QRCodeDataUrl text="https://example.com" />
  */
 
-import React, { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 
 interface QRCodeDataUrlProps {
-  /** 
-   * Text content to be encoded as QR code
-   * Can be URL, text, contact information, etc.
-   * Example: "https://example.com" or "CONTACT:1234567890"
-   */
+  /** Text, URL, or other content to encode. */
   text: string;
 
-  /**
-   * QR code image width (pixels)
-   * @default 128
-   */
+  /** QR code width in pixels. Defaults to 128. */
   width?: number;
 
-  /**
-   * QR code foreground color (valid CSS color value)
-   * @default "#000000" (black)
-   */
+  /** QR code foreground color. Defaults to black. */
   color?: string;
 
-  /**
-   * QR code background color (valid CSS color value) 
-   * @default "#ffffff" (white)
-   */
+  /** QR code background color. Defaults to white. */
   backgroundColor?: string;
 
-  /**
-   * Custom CSS class name
-   */
+  /** Optional CSS class name for the container. */
   className?: string;
 }
 
-/**
- * QR Code Generator Component
- * @param {QRCodeDataUrlProps} props - Component properties
- */
-const QRCodeDataUrl: React.FC<QRCodeDataUrlProps> = ({
+const DEFAULT_WIDTH = 128;
+const DEFAULT_COLOR = "#000000";
+const DEFAULT_BACKGROUND_COLOR = "#ffffff";
+
+const QRCodeDataUrl = ({
   text,
-  width = 128,
-  color = '#000000',
-  backgroundColor = '#ffffff',
-  className = '',
-}) => {
-  const [dataUrl, setDataUrl] = useState<string>('');
+  width = DEFAULT_WIDTH,
+  color = DEFAULT_COLOR,
+  backgroundColor = DEFAULT_BACKGROUND_COLOR,
+  className = "",
+}: QRCodeDataUrlProps) => {
+  const [dataUrl, setDataUrl] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  // Ensure width is a valid positive integer.
+  const safeWidth =
+    Number.isFinite(width) && width > 0
+      ? Math.floor(width)
+      : DEFAULT_WIDTH;
 
   useEffect(() => {
-    const generateQR = async () => {
+    let cancelled = false;
+
+    const generateQRCode = async () => {
+      setDataUrl("");
+      setErrorMessage("");
+
+      const normalizedText = text.trim();
+
+      if (!normalizedText) {
+        setIsGenerating(false);
+        setErrorMessage("Please provide text to generate a QR code.");
+        return;
+      }
+
+      setIsGenerating(true);
+
       try {
-        const url = await QRCode.toDataURL(text, {
-          width,
-          color: {
-            dark: color,
-            light: backgroundColor,
+        const generatedDataUrl = await QRCode.toDataURL(
+          normalizedText,
+          {
+            width: safeWidth,
+            margin: 2,
+            errorCorrectionLevel: "M",
+            color: {
+              dark: color,
+              light: backgroundColor,
+            },
           },
-        });
-        setDataUrl(url);
-      } catch (err) {
-        console.error('Failed to generate QR code:', err);
+        );
+
+        if (!cancelled) {
+          setDataUrl(generatedDataUrl);
+        }
+      } catch (error: unknown) {
+        if (!cancelled) {
+          console.error("Failed to generate QR code:", error);
+
+          setErrorMessage(
+            "Unable to generate the QR code. Please check the input and try again.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setIsGenerating(false);
+        }
       }
     };
 
-    generateQR();
-  }, [text, width, color, backgroundColor]);
+    void generateQRCode();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [text, safeWidth, color, backgroundColor]);
 
   return (
-    <div className={`qr-code-container ${className}`}>
-      {dataUrl ? (
+    <div
+      className={`qr-code-container flex flex-col items-center justify-center ${className}`}
+    >
+      {isGenerating && (
+        <p
+          role="status"
+          className="text-sm text-muted-foreground"
+        >
+          Generating QR code...
+        </p>
+      )}
+
+      {!isGenerating && errorMessage && (
+        <p
+          role="alert"
+          className="text-sm text-destructive"
+        >
+          {errorMessage}
+        </p>
+      )}
+
+      {!isGenerating && !errorMessage && dataUrl && (
         <img
           src={dataUrl}
-          alt={`QR Code: ${text}`}
-          width={width}
-          height={width}
+          alt="Generated QR code"
+          width={safeWidth}
+          height={safeWidth}
+          loading="lazy"
+          decoding="async"
+          className="max-w-full object-contain"
+          style={{
+            width: safeWidth,
+            height: safeWidth,
+          }}
         />
-      ) : (
-        <div>Generating QR code...</div>
       )}
     </div>
   );

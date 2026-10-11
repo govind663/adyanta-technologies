@@ -1,25 +1,232 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
   Database,
   FileSpreadsheet,
-  Users,
+  GitBranch,
   Layers,
-  ArrowRight,
-  CheckCircle2,
+  LockKeyhole,
+  Network,
+  Settings2,
   ShieldCheck,
   Workflow,
-  Settings2,
-  BarChart3,
-  LockKeyhole,
-  ExternalLink,
+  Users,
+  Handshake,
+  ClipboardCheck,
+  Building2,
+  RefreshCw,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+
+const capabilities = [
+  {
+    icon: Layers,
+    title: "Custom ERP Development",
+    description:
+      "Build modular business systems for procurement, inventory, finance-related workflows, operations, manufacturing coordination, approvals and reporting.",
+    points: [
+      "Business-specific modules",
+      "Connected operational workflows",
+      "Centralized business records",
+    ],
+  },
+  {
+    icon: Users,
+    title: "CRM & Sales Management",
+    description:
+      "Organize customer information, leads, opportunities, follow-ups, quotations and sales activities in a structured customer management platform.",
+    points: [
+      "Lead and opportunity tracking",
+      "Customer activity management",
+      "Sales pipeline visibility",
+    ],
+  },
+  {
+    icon: FileSpreadsheet,
+    title: "HRMS & Employee Workflows",
+    description:
+      "Digitize employee records, leave requests, attendance-related processes, internal approvals and other agreed HR workflows.",
+    points: [
+      "Employee information management",
+      "Leave and approval workflows",
+      "Department-level access",
+    ],
+  },
+  {
+    icon: Database,
+    title: "Inventory & Procurement",
+    description:
+      "Structure product, material, stock movement, supplier, purchase and warehouse records around the organization's operational needs.",
+    points: [
+      "Inventory movement tracking",
+      "Purchase and supplier workflows",
+      "Structured transaction records",
+    ],
+  },
+  {
+    icon: Workflow,
+    title: "Business Process Automation",
+    description:
+      "Replace repetitive manual handoffs with application-driven processes, approval stages, ownership rules and status-based actions.",
+    points: [
+      "Configurable approval flows",
+      "Task and status management",
+      "Reduced spreadsheet dependency",
+    ],
+  },
+  {
+    icon: BarChart3,
+    title: "Dashboards & Reporting",
+    description:
+      "Present relevant operational information through dashboards, filtered reports and exports aligned with management and team requirements.",
+    points: [
+      "Operational dashboards",
+      "Role-relevant reporting",
+      "Data exports and summaries",
+    ],
+  },
+];
+
+const modules = [
+  {
+    category: "Sales & Customer Management",
+    items: [
+      "Lead and Opportunity Management",
+      "Customer and Account Records",
+      "Quotation and Sales Workflows",
+      "Follow-ups and Activity History",
+    ],
+  },
+  {
+    category: "Operations & Supply Chain",
+    items: [
+      "Purchase and Procurement",
+      "Inventory and Warehouse",
+      "Supplier and Material Records",
+      "Production and Operations Tracking",
+    ],
+  },
+  {
+    category: "People & Administration",
+    items: [
+      "Employee Records",
+      "Attendance and Leave Workflows",
+      "Department and Role Management",
+      "Internal Requests and Approvals",
+    ],
+  },
+  {
+    category: "Data & Management",
+    items: [
+      "Document Management",
+      "Reports and Dashboards",
+      "Audit-Friendly Activity History",
+      "API and Third-Party Integrations",
+    ],
+  },
+];
+
+const deliveryApproach = [
+  {
+    step: "01",
+    icon: ClipboardCheck,
+    title: "Discovery & Requirements",
+    description:
+      "Understand existing processes, user roles, data sources, reporting expectations, business rules and the problems the system must address.",
+  },
+  {
+    step: "02",
+    icon: GitBranch,
+    title: "Architecture & Planning",
+    description:
+      "Define module boundaries, data relationships, permissions, integration points, implementation priorities and acceptance criteria.",
+  },
+  {
+    step: "03",
+    icon: Layers,
+    title: "Development & Validation",
+    description:
+      "Develop the agreed functionality, validate important business rules and review workflows against documented requirements.",
+  },
+  {
+    step: "04",
+    icon: RefreshCw,
+    title: "Deployment & Iteration",
+    description:
+      "Plan deployment, coordinate agreed data migration, validate user workflows and prioritize improvements based on feedback.",
+  },
+];
+
+const governanceControls = [
+  "Role-based access control",
+  "Department-level permissions",
+  "Input validation and business rules",
+  "Approval and escalation workflows",
+  "Audit-friendly activity tracking",
+  "Secure API integration patterns",
+  "Reporting and export permissions",
+  "Backup and recovery planning",
+];
+
+const designPriorities = [
+  {
+    title: "Reliable Business Data",
+    text: "Organize key records, relationships and validation rules to reduce duplication and improve consistency across agreed modules.",
+  },
+  {
+    title: "Clear Ownership & Approvals",
+    text: "Define who can create, review, approve and update records at each stage of a business workflow.",
+  },
+  {
+    title: "Integration with Existing Systems",
+    text: "Assess APIs, data formats and integration constraints before connecting accounting tools, communication services or other business applications.",
+  },
+  {
+    title: "Maintainable Architecture",
+    text: "Plan module boundaries and technical handoffs so future changes can be assessed without treating the entire platform as one indivisible feature.",
+  },
+];
+
+const engagementModels = [
+  {
+    icon: Building2,
+    title: "Direct Project Delivery",
+    description:
+      "Work with ADYANTA Technologies to define and develop a custom ERP, CRM or HRMS solution around your business requirements.",
+  },
+  {
+    icon: Handshake,
+    title: "White-Label & Subcontracting",
+    description:
+      "Explore delivery support for software agencies, IT consultancies and implementation partners that need additional development capacity.",
+  },
+  {
+    icon: Network,
+    title: "Strategic Technology Partnerships",
+    description:
+      "Discuss module development, integration work, delivery collaboration or ongoing technical support for suitable partner engagements.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Enhancement & Modernization",
+    description:
+      "Extend existing business applications, improve selected workflows or assess migration and modernization options based on the current system.",
+  },
+];
+
+const relatedLinks = [
+  { label: "Software Services", to: "/services" },
+  { label: "Technology Ecosystem", to: "/technology" },
+  { label: "Industries We Serve", to: "/industries" },
+  { label: "Portfolio", to: "/portfolio" },
+];
 
 export const ErpCrmTechHubPage: React.FC = () => {
   const erpCrmSchema = {
@@ -28,32 +235,25 @@ export const ErpCrmTechHubPage: React.FC = () => {
     "@id": `${SITE_URL}/erp-crm#service`,
     name: "Custom ERP, CRM & HRMS Development Services",
     description:
-      "ADYANTA Technologies develops custom ERP, CRM and HRMS platforms for enterprise operations, sales management, inventory, workflows, document management, HR processes, reporting and business automation.",
+      "Custom enterprise software development for ERP, CRM, HRMS, inventory, procurement, business process automation, reporting and system integrations.",
     url: `${SITE_URL}/erp-crm`,
-    serviceType:
-      "ERP CRM HRMS Software Development and Business Automation",
+    serviceType: [
+      "Custom ERP Development",
+      "CRM Software Development",
+      "HRMS Development",
+      "Business Process Automation",
+      "Enterprise Software Integration",
+    ],
     provider: {
       "@type": "Organization",
       name: "ADYANTA Technologies Pvt. Ltd.",
       url: SITE_URL,
     },
     areaServed: [
-      {
-        "@type": "Country",
-        name: "India",
-      },
-      {
-        "@type": "State",
-        name: "Maharashtra",
-      },
-      {
-        "@type": "City",
-        name: "Navi Mumbai",
-      },
-      {
-        "@type": "Place",
-        name: "Worldwide",
-      },
+      { "@type": "Country", name: "India" },
+      { "@type": "State", name: "Maharashtra" },
+      { "@type": "City", name: "Navi Mumbai" },
+      { "@type": "Place", name: "Worldwide" },
     ],
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -62,16 +262,15 @@ export const ErpCrmTechHubPage: React.FC = () => {
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "ERP CRM HRMS Capabilities",
+      name: "ERP, CRM and HRMS Development Capabilities",
       itemListElement: [
         "Custom ERP Development",
-        "CRM Development",
-        "HRMS Development",
-        "Sales Pipeline Management",
-        "Inventory Management",
-        "Workflow Automation",
-        "Document Management",
-        "Business Intelligence & Reporting",
+        "CRM and Sales Management",
+        "HRMS and Employee Workflows",
+        "Inventory and Procurement",
+        "Business Process Automation",
+        "Dashboards and Reporting",
+        "Enterprise System Integrations",
       ].map((name, index) => ({
         "@type": "Offer",
         position: index + 1,
@@ -83,127 +282,34 @@ export const ErpCrmTechHubPage: React.FC = () => {
     },
   };
 
-  const capabilities = [
-    {
-      icon: Layers,
-      title: "Custom ERP Platforms",
-      description:
-        "Design modular ERP systems around finance, procurement, inventory, operations, manufacturing, approvals and reporting requirements.",
-    },
-    {
-      icon: Users,
-      title: "CRM & Sales Operations",
-      description:
-        "Manage leads, accounts, contacts, activities, quotations, pipelines and customer workflows inside an organization-specific CRM.",
-    },
-    {
-      icon: FileSpreadsheet,
-      title: "HRMS & Employee Operations",
-      description:
-        "Centralize employee records, attendance, leave, approvals, HR workflows and related organizational processes in one platform.",
-    },
-    {
-      icon: Database,
-      title: "Inventory & Business Data",
-      description:
-        "Track inventory, materials, batches, transactions and operational records with structured databases and role-based workflows.",
-    },
-    {
-      icon: Workflow,
-      title: "Workflow Automation",
-      description:
-        "Replace repetitive manual approvals and disconnected spreadsheet workflows with configurable application-driven business processes.",
-    },
-    {
-      icon: BarChart3,
-      title: "Reporting & Business Intelligence",
-      description:
-        "Create operational dashboards, reports, exports and decision-support views around the organization's core data.",
-    },
-  ];
-
-  const modules = [
-    "Lead & Opportunity Management",
-    "Quotation & Sales Workflow",
-    "Purchase & Procurement",
-    "Inventory & Warehouse",
-    "Production & Operations",
-    "Employee & HR Records",
-    "Attendance & Leave",
-    "Document Management",
-    "Approval Workflows",
-    "Role-Based Access",
-    "Reports & Dashboards",
-    "API & Third-Party Integrations",
-  ];
-
-  const deliveryApproach = [
-    {
-      step: "01",
-      title: "Process Discovery",
-      description:
-        "Map current business processes, roles, approvals, data sources, bottlenecks and operational dependencies.",
-    },
-    {
-      step: "02",
-      title: "System Architecture",
-      description:
-        "Define modules, data relationships, permissions, workflows, integrations and reporting requirements.",
-    },
-    {
-      step: "03",
-      title: "Module Development",
-      description:
-        "Build the agreed ERP, CRM or HRMS modules with validation, role controls and application-level business rules.",
-    },
-    {
-      step: "04",
-      title: "Deployment & Optimization",
-      description:
-        "Deploy the platform, validate workflows, migrate relevant data and refine the system based on operational feedback.",
-    },
-  ];
-
   return (
     <div className="flex min-h-screen flex-col">
       <SeoHead
         title="Custom ERP, CRM & HRMS Development | ADYANTA Technologies"
-        description="Explore ADYANTA Technologies' custom ERP, CRM and HRMS development capabilities including sales pipelines, inventory, procurement, employee management, workflow automation, dashboards, reporting and business integrations."
+        description="Explore custom ERP, CRM and HRMS development by ADYANTA Technologies. Business workflow automation, inventory, procurement, employee management, reporting and enterprise integrations."
         canonicalPath="/erp-crm"
         schemaData={erpCrmSchema}
       />
 
-      {/* ======================================================
-          HERO
-      ======================================================= */}
-
       <BreadcrumbHero
         title="Custom ERP, CRM & HRMS Development"
-        subtitle="Consolidate disconnected spreadsheets, manual approvals and fragmented business applications into a structured enterprise operating platform designed around your workflows."
-        badge="Enterprise Systems Technology Practice"
+        subtitle="Connect business processes, customer information, employee workflows and operational data through enterprise applications designed around your requirements."
+        badge="Enterprise Application Engineering"
         breadcrumbs={[
-          {
-            label: "Technology",
-            path: "/technology",
-          },
-          {
-            label: "ERP, CRM & HRMS",
-          },
+          { label: "Technology", path: "/technology" },
+          { label: "ERP, CRM & HRMS" },
         ]}
         bgImage="https://images.unsplash.com/photo-1556761175-b413da4baf72?q=80&w=1920&auto=format&fit=crop"
       />
 
       <main>
-        {/* ======================================================
-            INTRODUCTION
-        ======================================================= */}
-
+        {/* Overview */}
         <section
           aria-labelledby="erp-crm-overview-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-8">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Enterprise Application Engineering
@@ -213,96 +319,99 @@ export const ErpCrmTechHubPage: React.FC = () => {
                   id="erp-crm-overview-heading"
                   className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
                 >
-                  ERP, CRM & HRMS Platforms Built Around Your Operations
+                  Business Software Built Around Your Operations
                 </h1>
 
-                <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground">
-                  ADYANTA Technologies develops custom enterprise platforms
-                  that bring business workflows, operational data, employee
-                  processes, customer interactions and reporting into
-                  structured application environments. ERP, CRM and HRMS
-                  modules can be delivered together or implemented as
-                  focused business systems.
+                <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base">
+                  ADYANTA Technologies develops custom business applications
+                  for organizations that need more control over their
+                  workflows, operational records and reporting. ERP, CRM and
+                  HRMS capabilities can be planned as connected modules or
+                  as focused systems, depending on the business process,
+                  technical constraints and project scope.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    <Layers
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                    ERP Engineering
-                  </span>
+                  {[
+                    { icon: Layers, label: "ERP Engineering" },
+                    { icon: Users, label: "CRM & HRMS" },
+                    { icon: Workflow, label: "Workflow Automation" },
+                    { icon: Database, label: "Business Data" },
+                  ].map(({ icon: Icon, label }) => (
+                    <span
+                      key={label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground"
+                    >
+                      <Icon
+                        className="h-3.5 w-3.5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </span>
+                  ))}
+                </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <Users
-                      className="h-3.5 w-3.5 text-amber-500"
-                      aria-hidden="true"
-                    />
-                    CRM & HRMS
-                  </span>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    to="/get-a-quote"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Discuss Your Requirements
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <Workflow
-                      className="h-3.5 w-3.5 text-amber-500"
-                      aria-hidden="true"
-                    />
-                    Workflow Automation
-                  </span>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Contact Our Team
+                  </Link>
                 </div>
               </div>
 
               <aside className="lg:col-span-4">
-                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                <div className="h-full rounded-xl border border-border bg-card p-6 shadow-sm">
                   <div className="flex items-center gap-2">
                     <Settings2
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
-
                     <h2 className="font-display text-lg font-bold text-foreground">
-                      Enterprise System Focus
+                      Business System Priorities
                     </h2>
                   </div>
 
-                  <div className="mt-5 space-y-3">
+                  <ul className="mt-5 space-y-3">
                     {[
-                      "Centralized business data",
-                      "Role-based workflows",
-                      "Sales and customer operations",
+                      "Connected business records",
+                      "Role-based access and approvals",
+                      "Customer and sales operations",
                       "Procurement and inventory",
-                      "HR and employee processes",
-                      "Dashboards and reporting",
-                      "API and third-party integrations",
+                      "Employee workflows",
+                      "Management reporting",
+                      "Integration with existing systems",
                     ].map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-start gap-2.5"
-                      >
+                      <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
-
-                        <span className="text-xs leading-5 text-muted-foreground">
+                        <span className="text-sm leading-5 text-muted-foreground">
                           {item}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CAPABILITIES
-        ======================================================= */}
-
+        {/* Capabilities */}
         <section
           aria-labelledby="erp-crm-capabilities-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -314,26 +423,26 @@ export const ErpCrmTechHubPage: React.FC = () => {
                 id="erp-crm-capabilities-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Custom ERP, CRM & HRMS Engineering Capabilities
+                ERP, CRM & HRMS Development Services
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Build a unified business application or modernize selected
-                operational modules without forcing every department into
-                an identical workflow.
+                Start with the business problem, define the required
+                functionality and prioritize modules according to the
+                agreed scope.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {capabilities.map((capability) => {
                 const Icon = capability.icon;
 
                 return (
                   <article
                     key={capability.title}
-                    className="group rounded-xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="group rounded-xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
                       <Icon
                         className="h-5 w-5 text-amber-500"
                         aria-hidden="true"
@@ -344,9 +453,24 @@ export const ErpCrmTechHubPage: React.FC = () => {
                       {capability.title}
                     </h3>
 
-                    <p className="mt-3 text-xs leading-6 text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       {capability.description}
                     </p>
+
+                    <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
+                      {capability.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 );
               })}
@@ -354,13 +478,10 @@ export const ErpCrmTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            MODULES
-        ======================================================= */}
-
+        {/* Modules */}
         <section
           aria-labelledby="erp-crm-modules-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -372,43 +493,50 @@ export const ErpCrmTechHubPage: React.FC = () => {
                 id="erp-crm-modules-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Enterprise Application Modules
+                Business Modules for Connected Operations
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Modules can be combined based on the organization's process
-                requirements, data model, user roles and operational
-                workflows.
+                Select the modules relevant to your organization. Final
+                functionality and integration requirements are confirmed
+                during discovery and scope definition.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {modules.map((module) => (
-                <div
-                  key={module}
-                  className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-3.5 transition-all hover:border-amber-500/40 hover:shadow-sm"
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {modules.map((group) => (
+                <article
+                  key={group.category}
+                  className="rounded-xl border border-border bg-card p-5 sm:p-6"
                 >
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-amber-500"
-                    aria-hidden="true"
-                  />
+                  <h3 className="font-display text-base font-bold text-foreground">
+                    {group.category}
+                  </h3>
 
-                  <span className="text-xs font-medium text-foreground">
-                    {module}
-                  </span>
-                </div>
+                  <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {group.items.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-sm leading-5 text-muted-foreground"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            DELIVERY APPROACH
-        ======================================================= */}
-
+        {/* Delivery approach */}
         <section
           aria-labelledby="erp-crm-delivery-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -420,90 +548,86 @@ export const ErpCrmTechHubPage: React.FC = () => {
                 id="erp-crm-delivery-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                ERP, CRM & HRMS Implementation Approach
+                A Structured Enterprise Software Delivery Process
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Enterprise system development starts with the operational
-                process and data model rather than forcing the organization
-                to adapt to an inflexible application structure.
+                A clear delivery process helps align business expectations,
+                technical implementation, validation and deployment planning.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {deliveryApproach.map((phase) => (
-                <article
-                  key={phase.step}
-                  className="rounded-xl border border-border bg-background p-6"
-                >
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-                    PHASE {phase.step}
-                  </span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {deliveryApproach.map((phase) => {
+                const Icon = phase.icon;
 
-                  <h3 className="mt-3 font-display text-base font-bold text-foreground">
-                    {phase.title}
-                  </h3>
+                return (
+                  <article
+                    key={phase.step}
+                    className="rounded-xl border border-border bg-background p-6"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                        PHASE {phase.step}
+                      </span>
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                    {phase.description}
-                  </p>
-                </article>
-              ))}
+                    <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                      {phase.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {phase.description}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            DATA / SECURITY
-        ======================================================= */}
-
+        {/* Security and governance */}
         <section
           aria-labelledby="erp-crm-security-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Enterprise Controls
+                  Data & Governance
                 </p>
 
                 <h2
                   id="erp-crm-security-heading"
                   className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Data, Access & Workflow Governance
+                  Access Control, Data Quality & Workflow Governance
                 </h2>
 
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Enterprise platforms often contain operational,
-                  commercial and employee information. Application
-                  architecture should therefore include appropriate roles,
-                  permissions, workflow controls, auditability and data
-                  protection requirements.
+                  Business systems may handle commercial records, customer
+                  information and employee data. Security and governance
+                  requirements should be defined around the application's
+                  users, data sensitivity, operational processes and
+                  deployment environment.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {[
-                    "Role-Based Access Control",
-                    "Department-Level Permissions",
-                    "Approval & Escalation Workflows",
-                    "Audit-Friendly Activity Tracking",
-                    "Secure API Integrations",
-                    "Structured Data Validation",
-                    "Export & Reporting Controls",
-                    "Backup & Recovery Planning",
-                  ].map((control) => (
+                  {governanceControls.map((control) => (
                     <div
                       key={control}
-                      className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-3.5"
+                      className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-3.5"
                     >
                       <ShieldCheck
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
-
-                      <span className="text-xs font-medium text-foreground">
+                      <span className="text-sm leading-5 text-foreground">
                         {control}
                       </span>
                     </div>
@@ -512,43 +636,24 @@ export const ErpCrmTechHubPage: React.FC = () => {
               </div>
 
               <aside className="lg:col-span-5">
-                <div className="rounded-xl border border-border bg-card p-6">
+                <div className="h-full rounded-xl border border-border bg-card p-6 sm:p-7">
                   <div className="flex items-center gap-2">
                     <LockKeyhole
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
-
                     <h3 className="font-display text-lg font-bold text-foreground">
-                      Platform Design Priorities
+                      Architecture Priorities
                     </h3>
                   </div>
 
-                  <div className="mt-5 space-y-4">
-                    {[
-                      {
-                        title: "Single Source of Operational Data",
-                        text: "Reduce duplicated records by organizing critical business information inside a structured application model.",
-                      },
-                      {
-                        title: "Controlled Business Workflows",
-                        text: "Represent approvals, ownership, statuses and handoffs explicitly inside the application.",
-                      },
-                      {
-                        title: "Actionable Reporting",
-                        text: "Expose operational data through dashboards, reports and exports aligned with management requirements.",
-                      },
-                      {
-                        title: "Integration Readiness",
-                        text: "Design APIs and integration points for external services, accounting systems, communication channels or existing platforms where required.",
-                      },
-                    ].map((priority) => (
+                  <div className="mt-5 space-y-5">
+                    {designPriorities.map((priority) => (
                       <div key={priority.title}>
                         <h4 className="text-sm font-bold text-foreground">
                           {priority.title}
                         </h4>
-
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
                           {priority.text}
                         </p>
                       </div>
@@ -560,168 +665,163 @@ export const ErpCrmTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            CONSULTATION CTA
-        ======================================================= */}
-
+        {/* Engagement models */}
         <section
-          aria-labelledby="erp-crm-consultation-heading"
-          className="border-t border-border/60 bg-card py-14"
+          aria-labelledby="erp-crm-engagement-heading"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-background p-6 shadow-sm sm:p-8">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-3xl">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                    Enterprise Consultation
-                  </p>
+            <div className="mb-8 max-w-3xl">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Flexible Collaboration
+              </p>
 
-                  <h2
-                    id="erp-crm-consultation-heading"
-                    className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+              <h2
+                id="erp-crm-engagement-heading"
+                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+              >
+                Project Delivery & Technology Partnership Models
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                Whether you need a business application for your organization
+                or additional engineering capacity for a client engagement,
+                discuss the delivery model, responsibilities and scope with
+                ADYANTA Technologies.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {engagementModels.map((model) => {
+                const Icon = model.icon;
+
+                return (
+                  <article
+                    key={model.title}
+                    className="rounded-xl border border-border bg-background p-5 transition-colors hover:border-amber-500/40 sm:p-6"
                   >
-                    Plan Your Custom ERP, CRM or HRMS Platform
-                  </h2>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    Discuss business workflows, existing software,
-                    spreadsheet dependencies, employee processes,
-                    customer operations, inventory requirements and
-                    reporting needs with the ADYANTA Technologies team.
-                  </p>
-                </div>
+                    <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                      {model.title}
+                    </h3>
 
-                <Link
-                  to="/get-a-quote"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Request Custom ERP Consultation
-                  <ArrowRight
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  />
-                </Link>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {model.description}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-background p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Have an ERP or CRM delivery requirement?
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  Share your project scope, required modules, timeline and
+                  preferred collaboration model.
+                </p>
               </div>
+
+              <Link
+                to="/get-a-quote"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+              >
+                Discuss a Project
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            INTERNAL SEO NAVIGATION
-        ======================================================= */}
-
+        {/* Related navigation */}
         <section
-          aria-labelledby="erp-crm-navigation-heading"
-          className="bg-background py-14"
+          aria-labelledby="erp-crm-related-heading"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
-              <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
-                </p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Explore More
+              </p>
 
-                <h2
-                  id="erp-crm-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
-                >
-                  Explore ADYANTA Technologies
-                </h2>
+              <h2
+                id="erp-crm-related-heading"
+                className="font-display text-2xl font-bold text-foreground"
+              >
+                Explore ADYANTA Technologies
+              </h2>
 
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Explore our software services, technology practices,
-                  industries and verified production capabilities.
-                </p>
-              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                Learn more about our software services, technology
+                capabilities, industry focus and project portfolio.
+              </p>
 
               <nav
-                aria-label="ERP CRM related navigation"
+                aria-label="Related pages"
                 className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Software Services
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/industries"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Industries We Serve
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-                  <ExternalLink
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {relatedLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="inline-flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:hover:text-amber-400"
+                  >
+                    {item.label}
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-500"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            FINAL CTA
-        ======================================================= */}
-
-        <section className="border-t border-border/60 bg-card py-14">
+        {/* Final CTA */}
+        <section
+          aria-labelledby="erp-crm-final-cta-heading"
+          className="border-t border-border/60 bg-card py-16 sm:py-20"
+        >
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
               From Origin to Infinity
             </p>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build a Business Platform Around Your Workflow
+            <h2
+              id="erp-crm-final-cta-heading"
+              className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+            >
+              Turn Business Processes into Connected Systems
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Replace disconnected spreadsheets, manual approvals and
-              fragmented business tools with a custom ERP, CRM or HRMS
-              platform designed around your organization's operational
-              requirements.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Discuss a custom ERP, CRM or HRMS platform, targeted workflow
+              improvement or enterprise software delivery partnership.
+              We can use your requirements to define an appropriate project
+              scope and next steps.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
-                Start Your Enterprise Project
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                Start a Conversation
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-background px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex items-center justify-center rounded-md border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 Contact ADYANTA
               </Link>
@@ -732,3 +832,5 @@ export const ErpCrmTechHubPage: React.FC = () => {
     </div>
   );
 };
+
+export default ErpCrmTechHubPage;

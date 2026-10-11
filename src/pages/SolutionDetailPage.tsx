@@ -1,9 +1,10 @@
+
 import React, { useMemo, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
-  ShieldCheck,
   CheckCircle2,
+  ShieldCheck,
   Server,
   Lock,
   Layers,
@@ -11,53 +12,87 @@ import {
   Phone,
   Mail,
   Globe2,
+  BriefcaseBusiness,
+  ClipboardCheck,
+  Users,
+  Target,
+  Sparkles,
+  Clock3,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
-import {
-  CORE_SOLUTIONS,
-  COMPANY_INFO,
-} from "@/data/mockData";
+
+import { CORE_SOLUTIONS, COMPANY_INFO } from "@/data/mockData";
 import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 
+const DEFAULT_PHONE = "+91 90047 63926";
+const DEFAULT_EMAIL = "adyantatechnologiespvtltd@gmail.com";
+const DEFAULT_ADDRESS =
+  "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+
+type InquiryForm = {
+  name: string;
+  email: string;
+  mobile: string;
+  requirement: string;
+};
+
+const INITIAL_FORM: InquiryForm = {
+  name: "",
+  email: "",
+  mobile: "",
+  requirement: "",
+};
+
+const inputClassName =
+  "mt-1.5 w-full";
+
+const sectionEyebrowClassName =
+  "text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400";
+
+const focusRingClassName =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2";
+
 export const SolutionDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
 
-  const solution = CORE_SOLUTIONS.find(
-    (item) => item.slug === slug,
+  const solution = useMemo(
+    () => CORE_SOLUTIONS.find((item) => item.slug === slug),
+    [slug],
   );
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    mobile: "",
-    requirement: "",
-  });
-
+  const [form, setForm] = useState<InquiryForm>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
 
-  if (!solution) {
-    return <Navigate to="/solutions" replace />;
-  }
+  const companyPhone = COMPANY_INFO.phone || DEFAULT_PHONE;
+  const companyEmail = COMPANY_INFO.email || DEFAULT_EMAIL;
+  const companyAddress = COMPANY_INFO.location || DEFAULT_ADDRESS;
 
-  const solutionUrl = `${SITE_URL}/solutions/${solution.slug}`;
+  const solutionUrl = solution
+    ? `${SITE_URL}/solutions/${solution.slug}`
+    : `${SITE_URL}/solutions`;
 
   const relatedSolutions = useMemo(() => {
+    if (!solution) return [];
+
     return CORE_SOLUTIONS.filter(
       (item) =>
         item.slug !== solution.slug &&
         item.category === solution.category,
     ).slice(0, 3);
-  }, [solution.category, solution.slug]);
+  }, [solution]);
 
-  const solutionSchema = useMemo(
-    () => ({
+  const solutionSchema = useMemo(() => {
+    if (!solution) return undefined;
+
+    return {
       "@context": "https://schema.org",
       "@type": "Service",
       "@id": `${solutionUrl}#service`,
@@ -71,12 +106,11 @@ export const SolutionDetailPage: React.FC = () => {
         "@type": "Organization",
         name: "ADYANTA Technologies Pvt. Ltd.",
         url: SITE_URL,
-        telephone: "+91 90047 63926",
-        email: "adyantatechnologiespvtltd@gmail.com",
+        telephone: companyPhone,
+        email: companyEmail,
         address: {
           "@type": "PostalAddress",
-          streetAddress:
-            "Mansarover Complex, Kamothe, Sector-34",
+          streetAddress: "Mansarover Complex, Kamothe, Sector-34",
           addressLocality: "Navi Mumbai",
           addressRegion: "Maharashtra",
           addressCountry: "IN",
@@ -109,16 +143,14 @@ export const SolutionDetailPage: React.FC = () => {
 
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: `${solution.title} Capabilities`,
-        itemListElement: solution.modules.map(
-          (module) => ({
-            "@type": "Offer",
-            itemOffered: {
-              "@type": "Service",
-              name: module,
-            },
-          }),
-        ),
+        name: `${solution.title} Functional Modules`,
+        itemListElement: solution.modules.map((module) => ({
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: module,
+          },
+        })),
       },
 
       keywords: [
@@ -131,39 +163,69 @@ export const SolutionDetailPage: React.FC = () => {
         "software architecture",
         "ADYANTA Technologies",
       ],
-    }),
-    [solution, solutionUrl],
-  );
+    };
+  }, [
+    solution,
+    solutionUrl,
+    companyPhone,
+    companyEmail,
+  ]);
+
+  const updateForm = <K extends keyof InquiryForm>(
+    field: K,
+    value: InquiryForm[K],
+  ) => {
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
+  };
 
   const handleInquirySubmit = (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
 
+    if (!solution || submitting) return;
+
     const name = form.name.trim();
     const email = form.email.trim();
     const mobile = form.mobile.trim();
     const requirement = form.requirement.trim();
+    const digitCount = mobile.replace(/\D/g, "").length;
 
     if (!name || !email || !mobile) {
-      toast.error(
-        "Please enter your name, email, and mobile number.",
-      );
+      toast.error("Please complete your name, email and mobile number.");
       return;
     }
 
     if (name.length < 2) {
-      toast.error("Please enter a valid name.");
+      toast.error("Please enter a name with at least 2 characters.");
       return;
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (name.length > 100) {
+      toast.error("Your name must be 100 characters or fewer.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (mobile.replace(/\D/g, "").length < 10) {
-      toast.error("Please enter a valid mobile number.");
+    if (email.length > 150) {
+      toast.error("Your email address is too long.");
+      return;
+    }
+
+    if (digitCount < 10 || digitCount > 15) {
+      toast.error("Please enter a valid mobile number with 10–15 digits.");
+      return;
+    }
+
+    if (requirement.length > 2000) {
+      toast.error("Please keep your requirements within 2,000 characters.");
       return;
     }
 
@@ -177,56 +239,45 @@ export const SolutionDetailPage: React.FC = () => {
         service: solution.title,
         requirement:
           requirement ||
-          `Solution consultation for ${solution.title}.`,
+          `Consultation request for ${solution.title}.`,
         source: "Solution Enquiry",
         pageUrl: `/solutions/${solution.slug}`,
         status: "New",
         priority: "High",
       });
 
-      setTimeout(() => {
-        setSubmitting(false);
+      setForm({ ...INITIAL_FORM });
 
-        toast.success(
-          `Consultation request for ${solution.title} submitted.`,
-        );
-
-        setForm({
-          name: "",
-          email: "",
-          mobile: "",
-          requirement: "",
-        });
-      }, 400);
-    } catch {
-      setSubmitting(false);
-
-      toast.error(
-        "Unable to submit your request right now. Please try again.",
+      toast.success(
+        `Your enquiry for ${solution.title} has been submitted.`,
       );
+    } catch {
+      toast.error(
+        "We couldn't submit your enquiry. Please try again or contact our team directly.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const companyPhone = COMPANY_INFO.phone || "+91 90047 63926";
-  const companyEmail =
-    COMPANY_INFO.email ||
-    "adyantatechnologiespvtltd@gmail.com";
+  if (!solution) {
+    return <Navigate to="/solutions" replace />;
+  }
 
-  const companyAddress =
-    COMPANY_INFO.location ||
-    "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+  const phoneHref = `tel:${companyPhone.replace(/[^\d+]/g, "")}`;
+  const emailHref = `mailto:${companyEmail}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SeoHead
-        title={`${solution.title} | Enterprise Architecture Solution`}
-        description={`${solution.overview} Explore business impact, functional modules, deployment models and security standards for ${solution.title} from ADYANTA Technologies.`}
+        title={`${solution.title} | ADYANTA Technologies`}
+        description={`${solution.overview} Explore functional modules, business outcomes, deployment options and security considerations for ${solution.title} from ADYANTA Technologies.`}
         canonicalPath={`/solutions/${solution.slug}`}
         schemaData={solutionSchema}
       />
 
-      <main>
-        {/* HERO */}
+      <main id="main-content">
+        {/* Hero */}
         <BreadcrumbHero
           title={solution.title}
           subtitle={solution.overview}
@@ -243,368 +294,460 @@ export const SolutionDetailPage: React.FC = () => {
           bgImage="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&auto=format&fit=crop"
         />
 
-        {/* MAIN CONTENT */}
+        {/* Solution overview */}
         <section
           aria-labelledby="solution-overview-heading"
-          className="bg-background py-16"
+          className="bg-background py-12 sm:py-16 lg:py-20"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              {/* CONTENT */}
-              <div className="space-y-10 lg:col-span-8">
-                {/* INTRO */}
-                <header className="space-y-4">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* Main content */}
+              <div className="min-w-0 space-y-12 lg:col-span-8">
+                <header className="space-y-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                       <ShieldCheck
-                        className="h-3.5 w-3.5"
+                        className="h-4 w-4"
                         aria-hidden="true"
                       />
                       Enterprise Solution
                     </span>
 
-                    <span className="rounded-full border border-border bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
+                    <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground">
                       {solution.category}
                     </span>
                   </div>
 
                   <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
-                      Solution Architecture
+                    <p className={`mb-2 ${sectionEyebrowClassName}`}>
+                      Solution Overview
                     </p>
 
                     <h1
                       id="solution-overview-heading"
-                      className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+                      className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
                     >
                       {solution.title}
                     </h1>
 
-                    <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                    <p className="mt-5 max-w-3xl text-base leading-7 text-muted-foreground">
                       {solution.overview}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-4 pt-2 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-2">
+                  <div className="grid grid-cols-1 gap-3 border-t border-border/70 pt-5 sm:grid-cols-2">
+                    <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-4">
                       <Globe2
-                        className="h-4 w-4 text-amber-500"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
-                      <span>
-                        <strong className="text-foreground">
-                          Category:
-                        </strong>{" "}
-                        {solution.category}
-                      </span>
-                    </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground">
+                          Solution Category
+                        </p>
+                        <p className="mt-1 break-words text-sm text-muted-foreground">
+                          {solution.category}
+                        </p>
+                      </div>
+                    </div>
 
-                    <span className="inline-flex items-center gap-2">
-                      <Building2
-                        className="h-4 w-4 text-amber-500"
+                    <div className="flex items-start gap-3 rounded-lg bg-muted/40 p-4">
+                      <Users
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
-                      <span>
-                        <strong className="text-foreground">
-                          Target Audience:
-                        </strong>{" "}
-                        {solution.targetAudience}
-                      </span>
-                    </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-foreground">
+                          Designed For
+                        </p>
+                        <p className="mt-1 break-words text-sm text-muted-foreground">
+                          {solution.targetAudience}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </header>
 
-                {/* BUSINESS IMPACT */}
+                {/* Business outcomes */}
                 <section
                   aria-labelledby="business-impact-heading"
                   className="space-y-5"
                 >
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                  <div className="max-w-3xl">
+                    <p className={sectionEyebrowClassName}>
                       Business Outcomes
                     </p>
 
                     <h2
                       id="business-impact-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                     >
-                      Measurable Business Impact
+                      Business Priorities This Solution Can Address
                     </h2>
 
                     <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                      Explore the operational outcomes and business
-                      capabilities addressed through this solution
-                      architecture.
+                      Review the business outcomes and operational
+                      capabilities associated with this solution.
+                      The final scope and results depend on your
+                      workflows, implementation plan and requirements.
                     </p>
                   </div>
 
-                  <div className="space-y-3">
-                    {solution.businessImpact.map(
-                      (impact, index) => (
+                  {solution.businessImpact.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {solution.businessImpact.map((impact, index) => (
                         <article
                           key={`${impact}-${index}`}
-                          className="flex items-start gap-3 rounded-lg border border-border bg-card p-4"
+                          className="flex items-start gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50 sm:p-5"
                         >
-                          <CheckCircle2
-                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
-                            aria-hidden="true"
-                          />
-
-                          <span className="text-xs font-medium leading-relaxed text-foreground">
-                            {impact}
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
+                            <CheckCircle2
+                              className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                              aria-hidden="true"
+                            />
                           </span>
+
+                          <p className="pt-1 text-sm leading-6 text-foreground">
+                            {impact}
+                          </p>
                         </article>
-                      ),
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+                      Business outcomes can be defined during the
+                      requirements consultation.
+                    </p>
+                  )}
                 </section>
 
-                {/* FUNCTIONAL MODULES */}
+                {/* Functional modules */}
                 <section
                   aria-labelledby="functional-modules-heading"
                   className="space-y-5"
                 >
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                  <div className="max-w-3xl">
+                    <p className={sectionEyebrowClassName}>
                       Functional Scope
                     </p>
 
                     <h2
                       id="functional-modules-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                     >
-                      Delivered Functional Modules
+                      Functional Modules
                     </h2>
 
                     <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                      Core modules can be configured around the
-                      organization's operational workflows and
-                      project requirements.
+                      Explore the capabilities that may form part of
+                      your implementation. Module selection and
+                      configuration can be discussed against your
+                      organization's actual requirements.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {solution.modules.map(
-                      (module, index) => (
+                  {solution.modules.length > 0 ? (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {solution.modules.map((module, index) => (
                         <div
                           key={`${module}-${index}`}
-                          className="flex items-center gap-2.5 rounded-lg border border-border bg-muted/30 p-3.5"
+                          className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-4 transition-colors hover:border-amber-500/50"
                         >
-                          <Layers
-                            className="h-4 w-4 shrink-0 text-amber-500"
-                            aria-hidden="true"
-                          />
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background">
+                            <Layers
+                              className="h-4 w-4 text-amber-500"
+                              aria-hidden="true"
+                            />
+                          </span>
 
-                          <span className="text-xs font-medium text-foreground">
+                          <span className="pt-1 text-sm font-medium leading-6 text-foreground">
                             {module}
                           </span>
                         </div>
-                      ),
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+                      Functional modules will be scoped during the
+                      solution discovery process.
+                    </p>
+                  )}
                 </section>
 
-                {/* DEPLOYMENT & SECURITY */}
+                {/* Deployment and security */}
                 <section
                   aria-labelledby="deployment-security-heading"
                   className="space-y-5"
                 >
-                  <div>
-                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                      Technical Architecture
+                  <div className="max-w-3xl">
+                    <p className={sectionEyebrowClassName}>
+                      Technical Considerations
                     </p>
 
                     <h2
                       id="deployment-security-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                     >
-                      Deployment & Security Framework
+                      Deployment & Security
                     </h2>
+
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                      Review deployment options and security
+                      considerations relevant to the solution.
+                      Suitability depends on your infrastructure,
+                      access requirements and applicable policies.
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    {/* Deployment */}
-                    <article className="space-y-4 rounded-xl border border-border bg-card p-6">
-                      <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Server
-                          className="h-4 w-4 text-amber-500"
-                          aria-hidden="true"
-                        />
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <article className="rounded-xl border border-border bg-card p-5 sm:p-6">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10">
+                          <Server
+                            className="h-5 w-5 text-amber-600 dark:text-amber-400"
+                            aria-hidden="true"
+                          />
+                        </span>
 
-                        <h3>Deployment Models</h3>
+                        <div>
+                          <h3 className="font-display text-lg font-bold text-foreground">
+                            Deployment Models
+                          </h3>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Infrastructure and hosting considerations
+                          </p>
+                        </div>
                       </div>
 
-                      <ul className="space-y-2 text-xs text-muted-foreground">
-                        {solution.deploymentModels.map(
-                          (deployment, index) => (
-                            <li
-                              key={`${deployment}-${index}`}
-                              className="flex items-start gap-2"
-                            >
-                              <span
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                                aria-hidden="true"
-                              />
-
-                              <span>{deployment}</span>
-                            </li>
-                          ),
-                        )}
-                      </ul>
+                      {solution.deploymentModels.length > 0 ? (
+                        <ul className="mt-5 space-y-3">
+                          {solution.deploymentModels.map(
+                            (deployment, index) => (
+                              <li
+                                key={`${deployment}-${index}`}
+                                className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"
+                              >
+                                <CheckCircle2
+                                  className="mt-1 h-4 w-4 shrink-0 text-amber-500"
+                                  aria-hidden="true"
+                                />
+                                <span>{deployment}</span>
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      ) : (
+                        <p className="mt-5 text-sm leading-6 text-muted-foreground">
+                          Deployment options can be evaluated during
+                          technical discovery.
+                        </p>
+                      )}
                     </article>
 
-                    {/* Security */}
-                    <article className="space-y-4 rounded-xl border border-border bg-card p-6">
-                      <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Lock
-                          className="h-4 w-4 text-amber-500"
-                          aria-hidden="true"
-                        />
+                    <article className="rounded-xl border border-border bg-card p-5 sm:p-6">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10">
+                          <Lock
+                            className="h-5 w-5 text-amber-600 dark:text-amber-400"
+                            aria-hidden="true"
+                          />
+                        </span>
 
-                        <h3>Security Standards</h3>
+                        <div>
+                          <h3 className="font-display text-lg font-bold text-foreground">
+                            Security Standards
+                          </h3>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Security and governance considerations
+                          </p>
+                        </div>
                       </div>
 
-                      <ul className="space-y-2 text-xs text-muted-foreground">
-                        {solution.securityStandards.map(
-                          (standard, index) => (
-                            <li
-                              key={`${standard}-${index}`}
-                              className="flex items-start gap-2"
-                            >
-                              <span
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                                aria-hidden="true"
-                              />
-
-                              <span>{standard}</span>
-                            </li>
-                          ),
-                        )}
-                      </ul>
+                      {solution.securityStandards.length > 0 ? (
+                        <ul className="mt-5 space-y-3">
+                          {solution.securityStandards.map(
+                            (standard, index) => (
+                              <li
+                                key={`${standard}-${index}`}
+                                className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"
+                              >
+                                <ShieldCheck
+                                  className="mt-1 h-4 w-4 shrink-0 text-amber-500"
+                                  aria-hidden="true"
+                                />
+                                <span>{standard}</span>
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      ) : (
+                        <p className="mt-5 text-sm leading-6 text-muted-foreground">
+                          Security controls and applicable standards
+                          can be assessed during requirements analysis.
+                        </p>
+                      )}
                     </article>
                   </div>
                 </section>
 
-                {/* TARGET AUDIENCE */}
+                {/* Audience and discovery */}
                 <section
                   aria-labelledby="target-audience-heading"
-                  className="rounded-xl border border-border bg-muted/30 p-6"
+                  className="overflow-hidden rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/10 via-card to-card p-6 sm:p-8"
                 >
-                  <div className="flex items-start gap-3">
-                    <Building2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
-                      aria-hidden="true"
-                    />
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15">
+                      <Target
+                        className="h-5 w-5 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                    </span>
 
-                    <div>
+                    <div className="min-w-0">
+                      <p className={sectionEyebrowClassName}>
+                        Intended Audience
+                      </p>
+
                       <h2
                         id="target-audience-heading"
-                        className="font-display text-lg font-bold text-foreground"
+                        className="mt-2 font-display text-xl font-bold text-foreground sm:text-2xl"
                       >
-                        Designed For
+                        Is This Solution Right for Your Organization?
                       </h2>
 
-                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                      <p className="mt-3 text-sm leading-7 text-muted-foreground">
                         {solution.targetAudience}
                       </p>
+
+                      <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                        Share your current process, business priorities,
+                        user groups and integration needs so the
+                        potential scope can be evaluated.
+                      </p>
+
+                      <Button
+                        asChild
+                        className={`mt-5 bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 ${focusRingClassName}`}
+                      >
+                        <a href="#solution-inquiry">
+                          Discuss Your Requirements
+                          <ArrowRight
+                            className="ml-2 h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </a>
+                      </Button>
                     </div>
                   </div>
                 </section>
               </div>
 
-              {/* SIDEBAR */}
-              <aside className="lg:col-span-4">
-                <div className="sticky top-28 space-y-6">
-                  {/* INQUIRY FORM */}
+              {/* Consultation sidebar */}
+              <aside
+                aria-label="Solution consultation and company contact"
+                className="min-w-0 space-y-6 lg:col-span-4"
+              >
+                <div className="space-y-6 lg:sticky lg:top-28">
+                  {/* Inquiry form */}
                   <section
+                    id="solution-inquiry"
                     aria-labelledby="solution-inquiry-heading"
-                    className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-md"
+                    className="scroll-mt-28 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
                   >
-                    <div className="space-y-1 border-b border-border/60 pb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        Solution Demonstration
-                      </span>
+                    <div className="border-b border-border/70 pb-5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/10">
+                          <ClipboardCheck
+                            className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                            aria-hidden="true"
+                          />
+                        </span>
+
+                        <span className={sectionEyebrowClassName}>
+                          Solution Consultation
+                        </span>
+                      </div>
 
                       <h2
                         id="solution-inquiry-heading"
-                        className="font-display text-lg font-bold text-foreground"
+                        className="mt-4 font-display text-xl font-bold text-foreground"
                       >
-                        Request Solution Brief
+                        Discuss Your Project
                       </h2>
 
-                      <p className="text-xs leading-5 text-muted-foreground">
-                        Discuss {solution.title} with the ADYANTA
-                        Technologies systems team and share your
-                        organization-specific requirements.
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        Tell us a little about your requirements for{" "}
+                        <strong className="font-semibold text-foreground">
+                          {solution.title}
+                        </strong>
+                        .
                       </p>
                     </div>
 
                     <form
                       onSubmit={handleInquirySubmit}
-                      className="space-y-3 text-xs"
+                      className="mt-5 space-y-4"
                       noValidate
                     >
                       <div>
                         <label
                           htmlFor="solution-name"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Your Name *
+                          Full Name <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
                           id="solution-name"
                           name="name"
                           type="text"
-                          placeholder="Name"
+                          placeholder="Enter your full name"
                           value={form.name}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              name: event.target.value,
-                            })
+                            updateForm("name", event.target.value)
                           }
                           autoComplete="name"
                           minLength={2}
                           maxLength={100}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="solution-email"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Email *
+                          Business Email <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
                           id="solution-email"
                           name="email"
                           type="email"
-                          placeholder="name@organization.com"
+                          placeholder="you@company.com"
                           value={form.email}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              email: event.target.value,
-                            })
+                            updateForm("email", event.target.value)
                           }
                           autoComplete="email"
                           maxLength={150}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor="solution-mobile"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Mobile Number *
+                          Mobile Number <span aria-hidden="true">*</span>
                         </label>
 
                         <Input
@@ -615,127 +758,147 @@ export const SolutionDetailPage: React.FC = () => {
                           placeholder="+91 90000 00000"
                           value={form.mobile}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              mobile: event.target.value,
-                            })
+                            updateForm("mobile", event.target.value)
                           }
                           autoComplete="tel"
-                          minLength={10}
                           maxLength={20}
                           required
+                          disabled={submitting}
+                          className={inputClassName}
                         />
+
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          Include your country code if applicable.
+                        </p>
                       </div>
 
                       <div>
                         <label
                           htmlFor="solution-requirement"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Requirements
+                          Project Requirements
                         </label>
 
                         <Textarea
                           id="solution-requirement"
                           name="requirement"
-                          rows={4}
-                          placeholder="Specify your entity type, jurisdiction, users, modules or enterprise scope..."
+                          rows={5}
+                          placeholder="What are you looking to achieve? Mention workflows, users, integrations or technical constraints."
                           value={form.requirement}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              requirement:
-                                event.target.value,
-                            })
+                            updateForm("requirement", event.target.value)
                           }
                           maxLength={2000}
+                          disabled={submitting}
+                          className="mt-1.5 resize-y"
                         />
+
+                        <p className="mt-1 text-right text-xs text-muted-foreground">
+                          {form.requirement.length}/2000
+                        </p>
                       </div>
 
                       <Button
                         type="submit"
                         disabled={submitting}
-                        className="h-10 w-full rounded-md bg-amber-500 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                        className={`h-11 w-full bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60 ${focusRingClassName}`}
                       >
-                        {submitting
-                          ? "Submitting..."
-                          : "Request Technical Demo"}
+                        {submitting ? (
+                          <>
+                            <span
+                              className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-[#071A3D]/30 border-t-[#071A3D]"
+                              aria-hidden="true"
+                            />
+                            Submitting Request...
+                          </>
+                        ) : (
+                          <>
+                            Request a Consultation
+                            <ArrowRight
+                              className="ml-2 h-4 w-4"
+                              aria-hidden="true"
+                            />
+                          </>
+                        )}
                       </Button>
 
-                      <p className="text-[10px] leading-5 text-muted-foreground">
-                        Final solution scope, implementation planning,
-                        timelines and commercial terms depend on the
-                        actual business and technical requirements.
+                      <p className="text-xs leading-5 text-muted-foreground">
+                        Submitting this form records an enquiry for
+                        follow-up. Final scope, timelines, deliverables
+                        and commercial terms are subject to requirements
+                        assessment.
                       </p>
                     </form>
                   </section>
 
-                  {/* COMPANY CONTACT */}
+                  {/* Contact details */}
                   <section
                     aria-labelledby="company-contact-heading"
-                    className="rounded-xl border border-border bg-card p-6"
+                    className="rounded-2xl border border-border bg-card p-5 sm:p-6"
                   >
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        ADYANTA Technologies
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10">
+                        <BriefcaseBusiness
+                          className="h-5 w-5 text-amber-600 dark:text-amber-400"
+                          aria-hidden="true"
+                        />
                       </span>
 
-                      <h2
-                        id="company-contact-heading"
-                        className="font-display text-lg font-bold text-foreground"
-                      >
-                        Technology Consulting
-                      </h2>
+                      <div>
+                        <p className={sectionEyebrowClassName}>
+                          ADYANTA Technologies
+                        </p>
+                        <h2
+                          id="company-contact-heading"
+                          className="mt-1 font-display text-lg font-bold text-foreground"
+                        >
+                          Contact Our Team
+                        </h2>
+                      </div>
                     </div>
 
-                    <div className="mt-5 space-y-4 text-xs">
+                    <div className="mt-5 space-y-4">
                       <div className="flex items-start gap-3">
                         <Building2
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
-
-                        <span className="leading-5 text-muted-foreground">
+                        <p className="break-words text-sm leading-6 text-muted-foreground">
                           {companyAddress}
-                        </span>
+                        </p>
                       </div>
 
                       <a
-                        href={`tel:${companyPhone.replace(
-                          /\s+/g,
-                          "",
-                        )}`}
-                        className="flex items-center gap-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:hover:text-amber-400"
+                        href={phoneHref}
+                        className={`flex items-start gap-3 rounded-sm text-sm text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400 ${focusRingClassName}`}
                       >
                         <Phone
-                          className="h-4 w-4 shrink-0 text-amber-500"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
-
                         <span>{companyPhone}</span>
                       </a>
 
                       <a
-                        href={`mailto:${companyEmail}`}
-                        className="flex items-start gap-3 break-all text-xs font-semibold text-muted-foreground transition-colors hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:hover:text-amber-400"
+                        href={emailHref}
+                        className={`flex items-start gap-3 rounded-sm text-sm text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400 ${focusRingClassName}`}
                       >
                         <Mail
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
-
-                        <span>{companyEmail}</span>
+                        <span className="break-all">{companyEmail}</span>
                       </a>
                     </div>
 
-                    <div className="mt-5 flex flex-col gap-2">
+                    <div className="mt-6 grid grid-cols-1 gap-2">
                       <Button
                         asChild
-                        className="bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                        className={`w-full bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 ${focusRingClassName}`}
                       >
                         <Link to="/get-a-quote">
                           Get a Project Quote
-
                           <ArrowRight
                             className="ml-2 h-4 w-4"
                             aria-hidden="true"
@@ -746,12 +909,33 @@ export const SolutionDetailPage: React.FC = () => {
                       <Button
                         asChild
                         variant="outline"
-                        className="border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                        className={`w-full border-amber-500 text-foreground hover:bg-amber-500 hover:text-[#071A3D] ${focusRingClassName}`}
                       >
-                        <Link to="/contact">
-                          Contact ADYANTA
-                        </Link>
+                        <Link to="/contact">Contact ADYANTA</Link>
                       </Button>
+                    </div>
+                  </section>
+
+                  {/* Consultation expectations */}
+                  <section className="rounded-xl border border-border bg-muted/40 p-5">
+                    <div className="flex items-start gap-3">
+                      <Sparkles
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
+                        aria-hidden="true"
+                      />
+
+                      <div>
+                        <h2 className="text-sm font-bold text-foreground">
+                          Start with Your Business Needs
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                          A useful first discussion can cover your
+                          current challenges, expected outcomes,
+                          integrations, security requirements and
+                          implementation priorities.
+                        </p>
+                      </div>
                     </div>
                   </section>
                 </div>
@@ -760,215 +944,211 @@ export const SolutionDetailPage: React.FC = () => {
           </div>
         </section>
 
-        {/* RELATED SOLUTIONS */}
+        {/* Related solutions */}
         {relatedSolutions.length > 0 && (
           <section
             aria-labelledby="related-solutions-heading"
-            className="border-t border-border/60 bg-card py-14"
+            className="border-t border-border/70 bg-card py-14 sm:py-16"
           >
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <div className="mb-8">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Related Solutions
-                </p>
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-3xl">
+                  <p className={sectionEyebrowClassName}>
+                    Continue Exploring
+                  </p>
 
-                <h2
-                  id="related-solutions-heading"
-                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+                  <h2
+                    id="related-solutions-heading"
+                    className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                  >
+                    More {solution.category} Solutions
+                  </h2>
+
+                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                    Explore other solutions in the same category to
+                    compare functional scope and identify capabilities
+                    relevant to your requirements.
+                  </p>
+                </div>
+
+                <Button
+                  asChild
+                  variant="outline"
+                  className={`shrink-0 border-amber-500 hover:bg-amber-500 hover:text-[#071A3D] ${focusRingClassName}`}
                 >
-                  More {solution.category} Solutions
-                </h2>
-
-                <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-                  Explore related solution frameworks that may support
-                  adjacent business, operational or technology
-                  requirements.
-                </p>
+                  <Link to="/solutions">
+                    View All Solutions
+                    <ArrowRight
+                      className="ml-2 h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </Button>
               </div>
 
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {relatedSolutions.map(
-                  (relatedSolution) => (
-                    <article
-                      key={relatedSolution.id}
-                      className="group flex flex-col justify-between rounded-xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:shadow-md"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="rounded bg-muted px-2.5 py-1 text-[10px] font-medium text-foreground/80">
-                            {relatedSolution.category}
-                          </span>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {relatedSolutions.map((relatedSolution) => (
+                  <article
+                    key={relatedSolution.id}
+                    className="group flex h-full flex-col rounded-xl border border-border bg-background p-5 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-lg sm:p-6"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                        {relatedSolution.category}
+                      </span>
 
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <ShieldCheck
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <ShieldCheck
+                          className="h-3.5 w-3.5 text-amber-500"
+                          aria-hidden="true"
+                        />
+                        Solution
+                      </span>
+                    </div>
 
-                            Enterprise
-                          </span>
-                        </div>
+                    <h3 className="mt-5 font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                      <Link
+                        to={`/solutions/${relatedSolution.slug}`}
+                        className={`rounded-sm ${focusRingClassName}`}
+                      >
+                        {relatedSolution.title}
+                      </Link>
+                    </h3>
 
-                        <h3 className="mt-4 font-display text-xl font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
-                          <Link
-                            to={`/solutions/${relatedSolution.slug}`}
-                            className="focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                          >
-                            {relatedSolution.title}
-                          </Link>
-                        </h3>
+                    <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
+                      {relatedSolution.overview}
+                    </p>
 
-                        <p className="mt-3 line-clamp-3 text-xs leading-6 text-muted-foreground">
-                          {relatedSolution.overview}
-                        </p>
-                      </div>
-
-                      <div className="mt-5 border-t border-border/60 pt-4">
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                    <div className="mt-6 border-t border-border/70 pt-4">
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className={`w-full border-amber-500/70 hover:bg-amber-500 hover:text-[#071A3D] ${focusRingClassName}`}
+                      >
+                        <Link
+                          to={`/solutions/${relatedSolution.slug}`}
                         >
-                          <Link
-                            to={`/solutions/${relatedSolution.slug}`}
-                          >
-                            Explore Solution
-
-                            <ArrowRight
-                              className="ml-1 h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        </Button>
-                      </div>
-                    </article>
-                  ),
-                )}
+                          Explore Solution
+                          <ArrowRight
+                            className="ml-2 h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </Button>
+                    </div>
+                  </article>
+                ))}
               </div>
             </div>
           </section>
         )}
 
-        {/* INTERNAL SEO NAVIGATION */}
+        {/* Internal navigation */}
         <section
           aria-labelledby="solution-navigation-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 lg:p-10">
               <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
+                <p className={sectionEyebrowClassName}>
+                  Explore Our Capabilities
                 </p>
 
                 <h2
                   id="solution-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
+                  className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                 >
-                  Explore ADYANTA Technologies
+                  Discover More from ADYANTA Technologies
                 </h2>
 
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Explore software development services, technology
-                  competencies, industry solutions and verified project
-                  experience from ADYANTA Technologies.
+                  Explore our solutions, software services, technology
+                  capabilities and industry-focused offerings to find
+                  the right starting point for your project.
                 </p>
               </div>
 
               <nav
-                aria-label="Solution related navigation"
-                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                aria-label="Related ADYANTA website sections"
+                className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto justify-between border-amber-500 px-4 py-3 text-left text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                <Link
+                  to="/solutions"
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border p-4 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500/5 ${focusRingClassName}`}
                 >
-                  <Link to="/solutions">
-                    All Solutions
+                  <span>All Solutions</span>
+                  <Layers
+                    className="h-4 w-4 shrink-0 text-amber-500"
+                    aria-hidden="true"
+                  />
+                </Link>
 
-                    <ArrowRight
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto justify-between border-amber-500 px-4 py-3 text-left text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                <Link
+                  to="/services"
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border p-4 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500/5 ${focusRingClassName}`}
                 >
-                  <Link to="/services">
-                    Software Services
+                  <span>Software Services</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-amber-500"
+                    aria-hidden="true"
+                  />
+                </Link>
 
-                    <ArrowRight
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto justify-between border-amber-500 px-4 py-3 text-left text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                <Link
+                  to="/technology"
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border p-4 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500/5 ${focusRingClassName}`}
                 >
-                  <Link to="/technology">
-                    Technology Ecosystem
+                  <span>Technology Ecosystem</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-amber-500"
+                    aria-hidden="true"
+                  />
+                </Link>
 
-                    <ArrowRight
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-auto justify-between border-amber-500 px-4 py-3 text-left text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                <Link
+                  to="/industries"
+                  className={`flex min-h-14 items-center justify-between gap-3 rounded-lg border border-border p-4 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500/5 ${focusRingClassName}`}
                 >
-                  <Link to="/industries">
-                    Industries We Serve
-
-                    <ArrowRight
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                  </Link>
-                </Button>
+                  <span>Industries We Serve</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-amber-500"
+                    aria-hidden="true"
+                  />
+                </Link>
               </nav>
             </div>
           </div>
         </section>
 
-        {/* FINAL CTA */}
-        <section className="border-t border-border/60 bg-card py-14">
+        {/* Final CTA */}
+        <section className="border-t border-border/70 bg-card py-14 sm:py-16">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
-              From Origin to Infinity
-            </p>
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+              <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+              Plan Your Next Project
+            </span>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Architect Your Next Enterprise Solution
+            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+              Let's Discuss Your Business Requirements
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Discuss your operational workflows, technology
-              requirements, integrations and deployment environment with
-              ADYANTA Technologies.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Tell us about your workflows, business priorities,
+              integrations and deployment environment. We can discuss
+              the potential scope and technical considerations for
+              your solution.
             </p>
 
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Button
                 asChild
-                className="bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                size="lg"
+                className={`bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 ${focusRingClassName}`}
               >
                 <Link to="/get-a-quote">
-                  Get a Quote
-
+                  Request a Project Quote
                   <ArrowRight
                     className="ml-2 h-4 w-4"
                     aria-hidden="true"
@@ -978,12 +1158,11 @@ export const SolutionDetailPage: React.FC = () => {
 
               <Button
                 asChild
+                size="lg"
                 variant="outline"
-                className="border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className={`border-amber-500 hover:bg-amber-500 hover:text-[#071A3D] ${focusRingClassName}`}
               >
-                <Link to="/contact">
-                  Contact ADYANTA
-                </Link>
+                <Link to="/contact">Contact Our Team</Link>
               </Button>
             </div>
           </div>
@@ -992,3 +1171,5 @@ export const SolutionDetailPage: React.FC = () => {
     </div>
   );
 };
+
+export default SolutionDetailPage;

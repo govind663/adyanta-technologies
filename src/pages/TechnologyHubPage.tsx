@@ -9,7 +9,7 @@ import {
   Globe,
   ArrowRight,
   CheckCircle2,
-  Layers,
+  // Layers,
   Code2,
   Server,
   Lock,
@@ -19,7 +19,7 @@ import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
-const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
+// const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
 
 export const TechnologyHubPage: React.FC = () => {
   const hubs = [

@@ -1,9 +1,11 @@
 import {
+  Fragment,
   useMemo,
   useState,
   type FC,
   type FormEvent,
 } from 'react';
+
 import {
   AlertTriangle,
   CheckCircle2,
@@ -29,6 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { storageService } from '@/services/storageService';
+
 import type {
   PortfolioItem,
   ServiceItem,
@@ -38,7 +41,12 @@ import type {
   IndustryItem,
   SolutionItem,
 } from '@/types/adyanta';
+
 import { toast } from 'sonner';
+
+/* -------------------------------------------------------------------------- */
+/* Types                                                                      */
+/* -------------------------------------------------------------------------- */
 
 type CMSTab =
   | 'portfolio'
@@ -77,12 +85,18 @@ type DeleteTarget = {
   label: string;
 } | null;
 
-const TAB_META: Array<{
+type TabMeta = {
   id: CMSTab;
   label: string;
   icon: typeof FolderKanban;
   editable: boolean;
-}> = [
+};
+
+/* -------------------------------------------------------------------------- */
+/* Tab Metadata                                                               */
+/* -------------------------------------------------------------------------- */
+
+const TAB_META: TabMeta[] = [
   {
     id: 'portfolio',
     label: 'Portfolio',
@@ -139,6 +153,10 @@ const TAB_META: Array<{
   },
 ];
 
+/* -------------------------------------------------------------------------- */
+/* Default Form Data                                                          */
+/* -------------------------------------------------------------------------- */
+
 const EMPTY_FORM: FormDataState = {
   title: '',
   client: '',
@@ -153,17 +171,36 @@ const EMPTY_FORM: FormDataState = {
   altText: '',
 };
 
+/* -------------------------------------------------------------------------- */
+/* Utility Functions                                                          */
+/* -------------------------------------------------------------------------- */
+
 function slugify(value: string): string {
   return value
+    .normalize('NFKD')
     .trim()
     .toLowerCase()
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 140);
+    .slice(0, 140)
+    .replace(/-+$/g, '');
 }
 
 function normalizeText(value: unknown): string {
-  return String(value ?? '').trim();
+  if (value === null || value === undefined) {
+    return '';
+  }
+
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
+    return String(value).trim();
+  }
+
+  return '';
 }
 
 function normalizeRating(value: number): number {
@@ -180,105 +217,66 @@ export const AdminContentPage: FC = () => {
 
   const [search, setSearch] = useState('');
 
-  const [portfolioList, setPortfolioList] = useState<
-    PortfolioItem[]
-  >(() => storageService.getPortfolio());
+  const [portfolioList, setPortfolioList] = useState<PortfolioItem[]>(
+    () => storageService.getPortfolio(),
+  );
 
-  const [servicesList, setServicesList] = useState<
-    ServiceItem[]
-  >(() => storageService.getServices());
+  const [servicesList, setServicesList] = useState<ServiceItem[]>(
+    () => storageService.getServices(),
+  );
 
-  const [articlesList, setArticlesList] = useState<
-    InsightArticle[]
-  >(() => storageService.getArticles());
+  const [articlesList] = useState<InsightArticle[]>(
+    () => storageService.getArticles(),
+  );
 
-  const [industriesList, setIndustriesList] = useState<
-    IndustryItem[]
-  >(() => storageService.getIndustries());
+  const [industriesList] = useState<IndustryItem[]>(
+    () => storageService.getIndustries(),
+  );
 
-  const [solutionsList, setSolutionsList] = useState<
-    SolutionItem[]
-  >(() => storageService.getSolutions());
+  const [solutionsList] = useState<SolutionItem[]>(
+    () => storageService.getSolutions(),
+  );
 
-  const [galleryList, setGalleryList] = useState<
-    GalleryItem[]
-  >(() => storageService.getGallery());
+  const [galleryList, setGalleryList] = useState<GalleryItem[]>(
+    () => storageService.getGallery(),
+  );
 
   const [testimonialsList, setTestimonialsList] =
-    useState<TestimonialItem[]>(() =>
-      storageService.getTestimonials(),
+    useState<TestimonialItem[]>(
+      () => storageService.getTestimonials(),
     );
 
-  const [faqsList, setFaqsList] = useState(() =>
-    storageService.getFaqs(),
-  );
+  const [faqsList] = useState(() => storageService.getFaqs());
 
-  const [locationsList, setLocationsList] = useState(() =>
-    storageService.getCompanySettings().locations,
-  );
+  const [locationsList] = useState(() => {
+    const settings = storageService.getCompanySettings();
+    const location = normalizeText(settings.location);
+
+    if (!location) return [];
+
+    return [
+      {
+        city: location,
+        state: '',
+        country: '',
+        address: location,
+        phone: normalizeText(settings.phone),
+      },
+    ];
+  });
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const [modalMode, setModalMode] = useState<
-    'create' | 'edit'
-  >('create');
-
-  const [editingId, setEditingId] = useState<string | null>(
-    null,
-  );
-
-  const [deleteTarget, setDeleteTarget] =
-    useState<DeleteTarget>(null);
-
-  const [isSaving, setIsSaving] = useState(false);
-
-  const [formData, setFormData] =
-    useState<FormDataState>(EMPTY_FORM);
+  const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
+  const [formData, setFormData] = useState<FormDataState>(EMPTY_FORM);
 
   const currentTabMeta = useMemo(
-    () =>
-      TAB_META.find((item) => item.id === activeTab) ??
-      TAB_META[0],
+    () => TAB_META.find((item) => item.id === activeTab) ?? TAB_META[0],
     [activeTab],
   );
 
-  const currentCount = useMemo(() => {
-    switch (activeTab) {
-      case 'portfolio':
-        return portfolioList.length;
-      case 'services':
-        return servicesList.length;
-      case 'industries':
-        return industriesList.length;
-      case 'solutions':
-        return solutionsList.length;
-      case 'articles':
-        return articlesList.length;
-      case 'gallery':
-        return galleryList.length;
-      case 'testimonials':
-        return testimonialsList.length;
-      case 'locations':
-        return locationsList.length;
-      case 'faqs':
-        return faqsList.length;
-      default:
-        return 0;
-    }
-  }, [
-    activeTab,
-    portfolioList.length,
-    servicesList.length,
-    industriesList.length,
-    solutionsList.length,
-    articlesList.length,
-    galleryList.length,
-    testimonialsList.length,
-    locationsList.length,
-    faqsList.length,
-  ]);
-
-  const searchableItems = useMemo(() => {
+  const searchableItems = useMemo<unknown[]>(() => {
     switch (activeTab) {
       case 'portfolio':
         return portfolioList;
@@ -314,16 +312,14 @@ export const AdminContentPage: FC = () => {
     faqsList,
   ]);
 
-  const filteredItems = useMemo(() => {
+  const filteredItems = useMemo<unknown[]>(() => {
     const query = search.trim().toLowerCase();
 
-    if (!query) {
-      return searchableItems;
-    }
+    if (!query) return searchableItems;
 
-    return searchableItems.filter((item) => {
+    return searchableItems.filter((item: unknown) => {
       try {
-        return JSON.stringify(item)
+        return JSON.stringify(item ?? '')
           .toLowerCase()
           .includes(query);
       } catch {
@@ -331,6 +327,8 @@ export const AdminContentPage: FC = () => {
       }
     });
   }, [search, searchableItems]);
+
+  const currentCount = searchableItems.length;
 
   const totalContentItems =
     portfolioList.length +
@@ -351,203 +349,162 @@ export const AdminContentPage: FC = () => {
     (item) => item.published,
   ).length;
 
-  const resetForm = () => {
-    setFormData(EMPTY_FORM);
-  };
+  const resetForm = () => setFormData(EMPTY_FORM);
 
   const closeModal = () => {
-    if (isSaving) {
-      return;
-    }
-
     setIsModalOpen(false);
     setEditingId(null);
     resetForm();
   };
 
+  const openModal = (
+    mode: 'create' | 'edit',
+    id: string | null,
+    data: FormDataState,
+  ) => {
+    setModalMode(mode);
+    setEditingId(id);
+    setFormData(data);
+    setIsModalOpen(true);
+  };
+
   const handleOpenCreate = () => {
     if (!currentTabMeta.editable) {
       toast.info(
-        `${currentTabMeta.label} are currently managed from the source catalog.`,
+        `${currentTabMeta.label} are currently read-only in this CMS view.`,
       );
       return;
     }
 
-    setModalMode('create');
-    setEditingId(null);
-
-    setFormData({
-      ...EMPTY_FORM,
-      author: 'ADYANTA Engineering Lead',
-    });
-
-    setIsModalOpen(true);
+    openModal('create', null, { ...EMPTY_FORM });
   };
 
-  const handleOpenEdit = (
-    tab: EditableTab,
-    id: string,
-  ) => {
+  const handleOpenEdit = (tab: EditableTab, id: string) => {
     if (tab === 'portfolio') {
-      const item = portfolioList.find(
-        (entry) => entry.id === id,
-      );
+      const item = portfolioList.find((entry) => entry.id === id);
+      if (!item) return;
 
-      if (!item) {
-        return;
-      }
-
-      setModalMode('edit');
-      setEditingId(id);
-
-      setFormData({
+      openModal('edit', id, {
+        ...EMPTY_FORM,
         title: item.name,
         client: item.client,
         category: item.category,
         slug: item.slug,
         summary: item.shortSummary,
         liveUrl: item.liveUrl ?? '',
-        author: 'ADYANTA Engineering Lead',
-        review: '',
-        rating: 5,
-        imageUrl: '',
-        altText: '',
       });
-
-      setIsModalOpen(true);
       return;
     }
 
     if (tab === 'services') {
-      const item = servicesList.find(
-        (entry) => entry.id === id,
-      );
+      const item = servicesList.find((entry) => entry.id === id);
+      if (!item) return;
 
-      if (!item) {
-        return;
-      }
-
-      setModalMode('edit');
-      setEditingId(id);
-
-      setFormData({
+      openModal('edit', id, {
+        ...EMPTY_FORM,
         title: item.title,
-        client: '',
         category: item.category,
         slug: item.slug,
         summary: item.overview || item.shortDesc,
-        liveUrl: '',
-        author: 'ADYANTA Engineering Lead',
-        review: '',
-        rating: 5,
-        imageUrl: '',
-        altText: '',
       });
-
-      setIsModalOpen(true);
       return;
     }
 
     if (tab === 'gallery') {
-      const item = galleryList.find(
-        (entry) => entry.id === id,
-      );
+      const item = galleryList.find((entry) => entry.id === id);
+      if (!item) return;
 
-      if (!item) {
-        return;
-      }
-
-      setModalMode('edit');
-      setEditingId(id);
-
-      setFormData({
+      openModal('edit', id, {
+        ...EMPTY_FORM,
         title: item.title,
-        client: '',
         category: item.category,
-        slug: '',
         summary: item.caption,
-        liveUrl: '',
-        author: 'ADYANTA Engineering Lead',
-        review: '',
-        rating: 5,
         imageUrl: item.imageUrl,
         altText: item.altText,
       });
-
-      setIsModalOpen(true);
       return;
     }
 
-    if (tab === 'testimonials') {
-      const item = testimonialsList.find(
-        (entry) => entry.id === id,
-      );
+    const item = testimonialsList.find((entry) => entry.id === id);
+    if (!item) return;
 
-      if (!item) {
-        return;
+    openModal('edit', id, {
+      ...EMPTY_FORM,
+      title: item.company,
+      client: item.clientName,
+      category: item.designation,
+      slug: item.projectSlug ?? '',
+      review: item.review,
+      rating: normalizeRating(item.rating),
+    });
+  };
+
+  const makeHttpUrl = (value: string): string | undefined => {
+    const raw = normalizeText(value);
+    if (!raw) return undefined;
+
+    try {
+      const parsed = new URL(raw);
+
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        return undefined;
       }
 
-      setModalMode('edit');
-      setEditingId(id);
-
-      setFormData({
-        title: item.company,
-        client: item.clientName,
-        category: item.designation,
-        slug: item.projectSlug ?? '',
-        summary: '',
-        liveUrl: '',
-        author: 'ADYANTA Engineering Lead',
-        review: item.review,
-        rating: normalizeRating(item.rating),
-        imageUrl: '',
-        altText: '',
-      });
-
-      setIsModalOpen(true);
+      return parsed.toString();
+    } catch {
+      return undefined;
     }
   };
 
-  const handleSaveItem = (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSaveItem = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const title = normalizeText(formData.title);
     const client = normalizeText(formData.client);
     const category = normalizeText(formData.category);
     const summary = normalizeText(formData.summary);
-    const liveUrl = normalizeText(formData.liveUrl);
-    const imageUrl = normalizeText(formData.imageUrl);
+    const liveUrlInput = normalizeText(formData.liveUrl);
+    const imageUrlInput = normalizeText(formData.imageUrl);
     const altText = normalizeText(formData.altText);
     const review = normalizeText(formData.review);
+    const slug = slugify(formData.slug || title);
+
+    if (!currentTabMeta.editable) {
+      toast.error('This content section is read-only.');
+      return;
+    }
 
     if (activeTab === 'portfolio') {
       if (!title || !client) {
-        toast.error(
-          'Project name and client entity are required.',
-        );
+        toast.error('Project name and client entity are required.');
         return;
       }
 
+      let safeLiveUrl: string | undefined;
+
+      if (liveUrlInput) {
+        safeLiveUrl = makeHttpUrl(liveUrlInput);
+
+        if (!safeLiveUrl) {
+          toast.error('Please enter a valid HTTP or HTTPS project URL.');
+          return;
+        }
+      }
+
       const existing = editingId
-        ? portfolioList.find(
-            (item) => item.id === editingId,
-          )
+        ? portfolioList.find((item) => item.id === editingId)
         : undefined;
 
-      const baseItem =
+      const baseItem: PortfolioItem =
         existing ??
         ({
-          id: editingId || `port-${Date.now()}`,
+          id: `port-${Date.now()}`,
           name: title,
-          slug: slugify(formData.slug || title),
+          slug,
           client,
-          industry:
-            category || 'Government & Municipal',
+          industry: category || 'Government & Municipal',
           projectType: 'Enterprise Software Platform',
-          category:
-            category || 'Government & Municipal',
+          category: category || 'Government & Municipal',
           technologies: [],
           shortSummary: summary,
           businessProblem: '',
@@ -556,7 +513,6 @@ export const AdminContentPage: FC = () => {
           modules: [],
           workflow: '',
           integrations: [],
-          liveUrl: liveUrl || undefined,
           verified: false,
           featured: false,
         } as PortfolioItem);
@@ -564,37 +520,34 @@ export const AdminContentPage: FC = () => {
       const updatedItem: PortfolioItem = {
         ...baseItem,
         name: title,
-        slug: slugify(formData.slug || title),
+        slug,
         client,
-        industry:
-          category || baseItem.industry,
-        category:
-          category || baseItem.category,
-        shortSummary:
-          summary || baseItem.shortSummary,
-        liveUrl:
-          liveUrl || undefined,
+        industry: category || baseItem.industry,
+        category: (category || baseItem.category) as PortfolioItem['category'],
+        shortSummary: summary || baseItem.shortSummary,
+        liveUrl: safeLiveUrl,
       };
 
       const updated =
         modalMode === 'edit' && editingId
           ? portfolioList.map((item) =>
-              item.id === editingId
-                ? updatedItem
-                : item,
+              item.id === editingId ? updatedItem : item,
             )
           : [updatedItem, ...portfolioList];
 
-      setPortfolioList(updated);
-      storageService.savePortfolio(updated);
+      try {
+        storageService.savePortfolio(updated);
+        setPortfolioList(updated);
+        toast.success(
+          modalMode === 'edit'
+            ? 'Portfolio record updated.'
+            : 'Portfolio record created.',
+        );
+        closeModal();
+      } catch {
+        toast.error('Portfolio could not be saved. Please try again.');
+      }
 
-      toast.success(
-        modalMode === 'edit'
-          ? 'Portfolio record updated successfully.'
-          : 'Portfolio record created successfully.',
-      );
-
-      closeModal();
       return;
     }
 
@@ -605,19 +558,16 @@ export const AdminContentPage: FC = () => {
       }
 
       const existing = editingId
-        ? servicesList.find(
-            (item) => item.id === editingId,
-          )
+        ? servicesList.find((item) => item.id === editingId)
         : undefined;
 
-      const baseItem =
+      const baseItem: ServiceItem =
         existing ??
         ({
-          id: editingId || `serv-${Date.now()}`,
+          id: `serv-${Date.now()}`,
           title,
-          slug: slugify(formData.slug || title),
-          category:
-            category || 'Software Engineering',
+          slug,
+          category: category || 'Software Engineering',
           shortDesc: summary,
           overview: summary,
           businessProblems: [],
@@ -636,158 +586,130 @@ export const AdminContentPage: FC = () => {
       const updatedItem: ServiceItem = {
         ...baseItem,
         title,
-        slug: slugify(formData.slug || title),
-        category:
-          category || baseItem.category,
-        shortDesc:
-          summary || baseItem.shortDesc,
-        overview:
-          summary || baseItem.overview,
+        slug,
+        category: category || baseItem.category,
+        shortDesc: summary || baseItem.shortDesc,
+        overview: summary || baseItem.overview,
       };
 
       const updated =
         modalMode === 'edit' && editingId
           ? servicesList.map((item) =>
-              item.id === editingId
-                ? updatedItem
-                : item,
+              item.id === editingId ? updatedItem : item,
             )
           : [updatedItem, ...servicesList];
 
-      setServicesList(updated);
-      storageService.saveServices(updated);
+      try {
+        storageService.saveServices(updated);
+        setServicesList(updated);
+        toast.success(
+          modalMode === 'edit'
+            ? 'Service record updated.'
+            : 'Service record created.',
+        );
+        closeModal();
+      } catch {
+        toast.error('Service could not be saved. Please try again.');
+      }
 
-      toast.success(
-        modalMode === 'edit'
-          ? 'Service record updated successfully.'
-          : 'Service record created successfully.',
-      );
-
-      closeModal();
       return;
     }
 
     if (activeTab === 'gallery') {
-      if (!title || !imageUrl) {
-        toast.error(
-          'Asset title and image URL are required.',
-        );
+      if (!title || !imageUrlInput) {
+        toast.error('Asset title and image URL are required.');
+        return;
+      }
+
+      const safeImageUrl = makeHttpUrl(imageUrlInput);
+
+      if (!safeImageUrl) {
+        toast.error('Please enter a valid HTTP or HTTPS image URL.');
         return;
       }
 
       const existing = editingId
-        ? galleryList.find(
-            (item) => item.id === editingId,
-          )
+        ? galleryList.find((item) => item.id === editingId)
         : undefined;
 
       const newAsset: GalleryItem = {
-        id: editingId || `gal-${Date.now()}`,
+        id: existing?.id ?? `gal-${Date.now()}`,
         title,
-        category:
-          category || 'Technology',
-        imageUrl,
-        altText:
-          altText || title,
-        caption:
-          summary || title,
+        category: category || 'Technology',
+        imageUrl: safeImageUrl,
+        altText: altText || title,
+        caption: summary || title,
         tags: Array.from(
-          new Set(
-            [
-              category || 'Technology',
-              'Engineering',
-            ].filter(Boolean),
-          ),
+          new Set([category || 'Technology', 'Engineering']),
         ),
-        featured:
-          existing?.featured ?? false,
+        featured: existing?.featured ?? false,
       };
 
       const updated =
         modalMode === 'edit' && editingId
           ? galleryList.map((item) =>
-              item.id === editingId
-                ? {
-                    ...item,
-                    ...newAsset,
-                  }
-                : item,
+              item.id === editingId ? newAsset : item,
             )
           : [newAsset, ...galleryList];
 
-      setGalleryList(updated);
-      storageService.saveGallery(updated);
+      try {
+        storageService.saveGallery(updated);
+        setGalleryList(updated);
+        toast.success(
+          modalMode === 'edit'
+            ? 'Gallery asset updated.'
+            : 'Gallery asset added.',
+        );
+        closeModal();
+      } catch {
+        toast.error('Gallery asset could not be saved.');
+      }
 
-      toast.success(
-        modalMode === 'edit'
-          ? 'Gallery asset updated successfully.'
-          : 'Gallery asset added successfully.',
-      );
-
-      closeModal();
       return;
     }
 
     if (activeTab === 'testimonials') {
       if (!client || !review) {
-        toast.error(
-          'Client representative and verified review are required.',
-        );
+        toast.error('Client representative and review are required.');
         return;
       }
 
       const existing = editingId
-        ? testimonialsList.find(
-            (item) => item.id === editingId,
-          )
+        ? testimonialsList.find((item) => item.id === editingId)
         : undefined;
 
       const newReview: TestimonialItem = {
-        id: editingId || `test-${Date.now()}`,
+        id: existing?.id ?? `test-${Date.now()}`,
         clientName: client,
-        company:
-          title || 'Verified Partner Entity',
-        designation:
-          category || 'Project Representative',
+        company: title || 'Verified Partner Entity',
+        designation: category || 'Project Representative',
         review,
-        rating: normalizeRating(
-          formData.rating,
-        ),
-        projectSlug:
-          normalizeText(formData.slug) ||
-          undefined,
-        published:
-          existing?.published ?? true,
-        order:
-          existing?.order ??
-          testimonialsList.length + 1,
+        rating: normalizeRating(formData.rating),
+        projectSlug: normalizeText(formData.slug) || undefined,
+        published: existing?.published ?? true,
+        order: existing?.order ?? testimonialsList.length + 1,
       };
 
       const updated =
         modalMode === 'edit' && editingId
           ? testimonialsList.map((item) =>
-              item.id === editingId
-                ? newReview
-                : item,
+              item.id === editingId ? newReview : item,
             )
           : [newReview, ...testimonialsList];
 
-      setTestimonialsList(updated);
-      storageService.saveTestimonials(updated);
-
-      toast.success(
-        modalMode === 'edit'
-          ? 'Review record updated successfully.'
-          : 'Verified review record created successfully.',
-      );
-
-      closeModal();
-      return;
+      try {
+        storageService.saveTestimonials(updated);
+        setTestimonialsList(updated);
+        toast.success(
+          modalMode === 'edit'
+            ? 'Review record updated.'
+            : 'Review record created.',
+        );
+        closeModal();
+      } catch {
+        toast.error('Review could not be saved.');
+      }
     }
-
-    toast.info(
-      `${currentTabMeta.label} are currently read-only in this CMS view.`,
-    );
   };
 
   const requestDelete = (
@@ -795,98 +717,96 @@ export const AdminContentPage: FC = () => {
     id: string,
     label: string,
   ) => {
-    setDeleteTarget({
-      tab,
-      id,
-      label,
-    });
+    setDeleteTarget({ tab, id, label });
   };
 
   const confirmDelete = () => {
-    if (!deleteTarget) {
-      return;
+    if (!deleteTarget) return;
+
+    try {
+      if (deleteTarget.tab === 'portfolio') {
+        const updated = portfolioList.filter(
+          (item) => item.id !== deleteTarget.id,
+        );
+        storageService.savePortfolio(updated);
+        setPortfolioList(updated);
+      } else if (deleteTarget.tab === 'services') {
+        const updated = servicesList.filter(
+          (item) => item.id !== deleteTarget.id,
+        );
+        storageService.saveServices(updated);
+        setServicesList(updated);
+      } else if (deleteTarget.tab === 'gallery') {
+        const updated = galleryList.filter(
+          (item) => item.id !== deleteTarget.id,
+        );
+        storageService.saveGallery(updated);
+        setGalleryList(updated);
+      } else {
+        const updated = testimonialsList.filter(
+          (item) => item.id !== deleteTarget.id,
+        );
+        storageService.saveTestimonials(updated);
+        setTestimonialsList(updated);
+      }
+
+      toast.success('Record removed successfully.');
+      setDeleteTarget(null);
+    } catch {
+      toast.error('Record could not be removed. Please try again.');
     }
-
-    if (deleteTarget.tab === 'portfolio') {
-      const updated = portfolioList.filter(
-        (item) => item.id !== deleteTarget.id,
-      );
-
-      setPortfolioList(updated);
-      storageService.savePortfolio(updated);
-
-      toast.success(
-        'Portfolio record removed successfully.',
-      );
-    }
-
-    if (deleteTarget.tab === 'services') {
-      const updated = servicesList.filter(
-        (item) => item.id !== deleteTarget.id,
-      );
-
-      setServicesList(updated);
-      storageService.saveServices(updated);
-
-      toast.success(
-        'Service record removed successfully.',
-      );
-    }
-
-    if (deleteTarget.tab === 'gallery') {
-      const updated = galleryList.filter(
-        (item) => item.id !== deleteTarget.id,
-      );
-
-      setGalleryList(updated);
-      storageService.saveGallery(updated);
-
-      toast.success(
-        'Gallery asset removed successfully.',
-      );
-    }
-
-    if (deleteTarget.tab === 'testimonials') {
-      const updated = testimonialsList.filter(
-        (item) => item.id !== deleteTarget.id,
-      );
-
-      setTestimonialsList(updated);
-      storageService.saveTestimonials(updated);
-
-      toast.success(
-        'Review record removed successfully.',
-      );
-    }
-
-    setDeleteTarget(null);
   };
+
+  const renderActions = (
+    tab: EditableTab,
+    id: string,
+    label: string,
+  ) => (
+    <div className="flex items-center gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => handleOpenEdit(tab, id)}
+        aria-label={`Edit ${label}`}
+        className="h-8 text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
+      >
+        <Edit2 className="h-4 w-4" />
+      </Button>
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => requestDelete(tab, id, label)}
+        aria-label={`Delete ${label}`}
+        className="h-8 text-destructive hover:bg-destructive/10"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  );
 
   return (
     <AdminLayout>
       <main className="mx-auto w-full max-w-7xl space-y-6">
-        {/* Page Header */}
-        <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+        <header className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20">
                 <FolderKanban className="h-6 w-6" />
               </div>
 
-              <div className="min-w-0">
+              <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
                   Content Operations
                 </p>
-
-                <h1 className="mt-1 font-display text-2xl font-bold text-foreground">
+                <h1 className="mt-1 text-2xl font-bold text-foreground">
                   Content &amp; Catalog Management
                 </h1>
-
-                <p className="mt-1 max-w-4xl text-xs leading-5 text-muted-foreground">
-                  Manage verified portfolio records, services,
-                  media assets and review content while keeping
-                  company-facing information controlled and
-                  reviewable.
+                <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                  Manage portfolio entries, services, gallery assets and
+                  customer reviews from one organized workspace.
                 </p>
               </div>
             </div>
@@ -895,81 +815,77 @@ export const AdminContentPage: FC = () => {
               type="button"
               onClick={handleOpenCreate}
               disabled={!currentTabMeta.editable}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="gap-2 bg-amber-500 text-[#071A3D] hover:bg-amber-600 disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               Create {currentTabMeta.label}
             </Button>
           </div>
-        </section>
+        </header>
 
-        {/* Governance */}
         <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
           <div className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-
             <div>
               <h2 className="text-sm font-bold text-foreground">
-                Content Governance
+                Content governance
               </h2>
-
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                Publish only factual, reviewable information. Avoid
-                fabricated metrics, awards, certifications,
-                performance guarantees, testimonials or unsupported
-                client claims.
+                Keep public content factual and approved. Publish only
+                authentic client feedback and verified project claims.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Summary Stats */}
         <section
           aria-label="CMS summary"
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <p className="text-xs font-medium text-muted-foreground">
-              Total Catalog Records
-            </p>
-            <p className="mt-2 font-display text-3xl font-bold text-foreground">
-              {totalContentItems}
-            </p>
-          </div>
+          {[
+            {
+              label: 'Total catalog records',
+              value: totalContentItems,
+              icon: Layers,
+            },
+            {
+              label: 'Verified portfolio',
+              value: verifiedPortfolioCount,
+              icon: ShieldCheck,
+            },
+            {
+              label: 'Published reviews',
+              value: publishedTestimonials,
+              icon: Star,
+            },
+            {
+              label: 'Current section records',
+              value: currentCount,
+              icon: FileText,
+            },
+          ].map((stat) => {
+            const Icon = stat.icon;
 
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <p className="text-xs font-medium text-muted-foreground">
-              Verified Portfolio
-            </p>
-            <p className="mt-2 font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-              {verifiedPortfolioCount}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <p className="text-xs font-medium text-muted-foreground">
-              Published Reviews
-            </p>
-            <p className="mt-2 font-display text-3xl font-bold text-foreground">
-              {publishedTestimonials}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <p className="text-xs font-medium text-muted-foreground">
-              Current Section
-            </p>
-            <p className="mt-2 truncate font-display text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {currentCount}
-            </p>
-            <p className="mt-0.5 text-[10px] text-muted-foreground">
-              {currentTabMeta.label} records
-            </p>
-          </div>
+            return (
+              <article
+                key={stat.label}
+                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {stat.label}
+                  </p>
+                  <Icon className="h-4 w-4 text-amber-500" />
+                </div>
+                <p className="mt-3 text-3xl font-bold text-foreground">
+                  {stat.value}
+                </p>
+              </article>
+            );
+          })}
         </section>
 
-        {/* Tabs */}
-        <section className="rounded-2xl border border-border bg-card shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div
             className="flex gap-1 overflow-x-auto border-b border-border p-2"
             role="tablist"
@@ -979,566 +895,345 @@ export const AdminContentPage: FC = () => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
 
-              let count = 0;
-
-              switch (tab.id) {
-                case 'portfolio':
-                  count = portfolioList.length;
-                  break;
-                case 'services':
-                  count = servicesList.length;
-                  break;
-                case 'industries':
-                  count = industriesList.length;
-                  break;
-                case 'solutions':
-                  count = solutionsList.length;
-                  break;
-                case 'articles':
-                  count = articlesList.length;
-                  break;
-                case 'gallery':
-                  count = galleryList.length;
-                  break;
-                case 'testimonials':
-                  count = testimonialsList.length;
-                  break;
-                case 'locations':
-                  count = locationsList.length;
-                  break;
-                case 'faqs':
-                  count = faqsList.length;
-                  break;
-              }
+              const countByTab: Record<CMSTab, number> = {
+                portfolio: portfolioList.length,
+                services: servicesList.length,
+                industries: industriesList.length,
+                solutions: solutionsList.length,
+                articles: articlesList.length,
+                gallery: galleryList.length,
+                testimonials: testimonialsList.length,
+                locations: locationsList.length,
+                faqs: faqsList.length,
+              };
 
               return (
                 <button
                   key={tab.id}
+                  id={`tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls={`panel-${tab.id}`}
                   onClick={() => {
                     setActiveTab(tab.id);
                     setSearch('');
                   }}
                   className={[
-                    'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-all',
-                    'focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2',
+                    'flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500',
                     active
-                      ? 'bg-amber-500 font-bold text-[#071A3D] shadow-md shadow-amber-500/20'
+                      ? 'bg-amber-500 text-[#071A3D]'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   ].join(' ')}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
-                  <span
-                    className={[
-                      'rounded-full px-1.5 py-0.5 text-[9px]',
-                      active
-                        ? 'bg-[#071A3D]/10 text-[#071A3D]'
-                        : 'bg-muted text-muted-foreground',
-                    ].join(' ')}
-                  >
-                    {count}
+                  <Icon className="h-4 w-4" />
+                  {tab.label}
+                  <span className="rounded-full bg-black/5 px-1.5 py-0.5 text-[10px] dark:bg-white/10">
+                    {countByTab[tab.id]}
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Search Toolbar */}
-          <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
               <Input
                 type="search"
                 value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
+                onChange={(event) => setSearch(event.target.value)}
                 placeholder={`Search ${currentTabMeta.label.toLowerCase()}...`}
-                className="h-10 pl-9 pr-10 text-sm focus-visible:ring-amber-500"
                 aria-label={`Search ${currentTabMeta.label}`}
+                className="h-10 pl-9 focus-visible:ring-amber-500"
               />
-
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  aria-label="Clear search"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
             </div>
 
-            <div className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Showing{' '}
               <span className="font-bold text-foreground">
                 {filteredItems.length}
               </span>{' '}
-              of{' '}
-              <span className="font-bold text-foreground">
-                {currentCount}
-              </span>{' '}
-              records
-            </div>
+              of {currentCount} records
+            </p>
           </div>
         </section>
 
-        {/* Portfolio */}
-        {activeTab === 'portfolio' && (
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filteredItems.length === 0 ? (
+        <section
+          id={`panel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${activeTab}`}
+          className="space-y-4"
+        >
+          {activeTab === 'portfolio' && (
+            filteredItems.length === 0 ? (
               <EmptyState
                 title="No portfolio records found"
-                description="Try another search or create a new portfolio record."
+                description="Try a different search or create a new portfolio entry."
+                actionLabel="Create portfolio"
                 onAction={handleOpenCreate}
-                actionLabel="Create Portfolio"
               />
             ) : (
-              (filteredItems as PortfolioItem[]).map(
-                (item) => (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {(filteredItems as PortfolioItem[]).map((item) => (
                   <article
                     key={item.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-lg"
                   >
-                    <div className="space-y-4">
+                    <div>
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <span className="inline-flex rounded-full bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                        <div>
+                          <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                             {item.category}
                           </span>
-
-                          <h2 className="mt-2 font-display text-base font-bold leading-6 text-foreground">
+                          <h2 className="mt-3 text-base font-bold text-foreground">
                             {item.name}
                           </h2>
-
-                          <p className="mt-1 text-[11px] text-muted-foreground">
-                            Client:{' '}
-                            <span className="font-semibold text-foreground">
-                              {item.client}
-                            </span>
-                          </p>
                         </div>
-
                         {item.verified && (
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-1 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <ShieldCheck className="h-3 w-3" />
-                            Verified
-                          </span>
+                          <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-500" />
                         )}
                       </div>
 
-                      <p className="line-clamp-3 text-xs leading-5 text-muted-foreground">
-                        {item.shortSummary}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Client: {item.client}
+                      </p>
+                      <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">
+                        {item.shortSummary || 'No summary provided.'}
                       </p>
 
                       {item.technologies.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {item.technologies
-                            .slice(0, 5)
-                            .map((technology) => (
-                              <span
-                                key={technology}
-                                className="rounded-md border border-border bg-muted/50 px-2 py-1 text-[9px] font-medium text-muted-foreground"
-                              >
-                                {technology}
-                              </span>
-                            ))}
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {item.technologies.slice(0, 5).map((technology) => (
+                            <span
+                              key={technology}
+                              className="rounded-md bg-muted px-2 py-1 text-[10px] text-muted-foreground"
+                            >
+                              {technology}
+                            </span>
+                          ))}
                         </div>
                       )}
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-4">
-                      <div>
-                        {item.liveUrl ? (
-                          <a
-                            href={item.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 hover:underline dark:text-amber-400"
-                          >
-                            Live Domain
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          <span className="text-[10px] text-muted-foreground">
-                            Internal / controlled record
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleOpenEdit(
-                              'portfolio',
-                              item.id,
-                            )
-                          }
-                          className="h-8 rounded-md px-2.5 text-xs text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-                          aria-label={`Edit ${item.name}`}
+                    <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
+                      {item.liveUrl && makeHttpUrl(item.liveUrl) ? (
+                        <a
+                          href={makeHttpUrl(item.liveUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:underline dark:text-amber-400"
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
-                        </Button>
-
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            requestDelete(
-                              'portfolio',
-                              item.id,
-                              item.name,
-                            )
-                          }
-                          className="h-8 rounded-md px-2.5 text-xs text-destructive hover:bg-destructive/10"
-                          aria-label={`Delete ${item.name}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
+                          Open project <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          Internal record
+                        </span>
+                      )}
+                      {renderActions('portfolio', item.id, item.name)}
                     </div>
                   </article>
-                ),
-              )
-            )}
-          </section>
-        )}
+                ))}
+              </div>
+            )
+          )}
 
-        {/* Services */}
-        {activeTab === 'services' && (
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {filteredItems.length === 0 ? (
+          {activeTab === 'services' && (
+            filteredItems.length === 0 ? (
               <EmptyState
                 title="No services found"
-                description="Try another search or create a new service record."
+                description="Try a different search or add a service."
+                actionLabel="Create service"
                 onAction={handleOpenCreate}
-                actionLabel="Create Service"
               />
             ) : (
-              (filteredItems as ServiceItem[]).map(
-                (service) => (
-                  <article
-                    key={service.id}
-                    className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                          {service.category}
-                        </span>
-
-                        <span className="font-mono text-[9px] text-muted-foreground">
-                          /{service.slug}
-                        </span>
-                      </div>
-
-                      <h2 className="font-display text-base font-bold text-foreground">
-                        {service.title}
-                      </h2>
-
-                      <p className="line-clamp-3 text-xs leading-5 text-muted-foreground">
-                        {service.overview ||
-                          service.shortDesc}
-                      </p>
-
-                      {service.technologies.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {service.technologies
-                            .slice(0, 5)
-                            .map((technology) => (
-                              <span
-                                key={technology}
-                                className="rounded-md bg-muted px-2 py-1 text-[9px] text-muted-foreground"
-                              >
-                                {technology}
-                              </span>
-                            ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-5 flex justify-end gap-2 border-t border-border/60 pt-4">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          handleOpenEdit(
-                            'services',
-                            service.id,
-                          )
-                        }
-                        className="h-8 text-xs text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-                      >
-                        <Edit2 className="mr-1.5 h-3.5 w-3.5" />
-                        Edit
-                      </Button>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          requestDelete(
-                            'services',
-                            service.id,
-                            service.title,
-                          )
-                        }
-                        className="h-8 text-xs text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                        Delete
-                      </Button>
-                    </div>
-                  </article>
-                ),
-              )
-            )}
-          </section>
-        )}
-
-        {/* Industries */}
-        {activeTab === 'industries' && (
-          <ReadOnlyGrid
-            items={
-              filteredItems as IndustryItem[]
-            }
-            emptyTitle="No industries found"
-            emptyDescription="Try another search term."
-            renderItem={(item) => (
-              <article
-                key={item.id}
-                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-              >
-                <span className="rounded-full bg-muted px-2.5 py-1 text-[9px] font-semibold text-muted-foreground">
-                  {item.category}
-                </span>
-
-                <h2 className="mt-3 font-display text-base font-bold text-foreground">
-                  {item.name}
-                </h2>
-
-                <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground">
-                  {item.overview}
-                </p>
-
-                <div className="mt-4 border-t border-border/60 pt-3 text-[10px] text-muted-foreground">
-                  Verified case studies:{' '}
-                  <span className="font-bold text-foreground">
-                    {item.verifiedCaseStudies.length}
-                  </span>
-                </div>
-              </article>
-            )}
-          />
-        )}
-
-        {/* Solutions */}
-        {activeTab === 'solutions' && (
-          <ReadOnlyGrid
-            items={
-              filteredItems as SolutionItem[]
-            }
-            emptyTitle="No solutions found"
-            emptyDescription="Try another search term."
-            renderItem={(item) => (
-              <article
-                key={item.id}
-                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-              >
-                <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                  {item.category}
-                </span>
-
-                <h2 className="mt-2 font-display text-base font-bold text-foreground">
-                  {item.title}
-                </h2>
-
-                <p className="mt-2 line-clamp-4 text-xs leading-5 text-muted-foreground">
-                  {item.overview}
-                </p>
-              </article>
-            )}
-          />
-        )}
-
-        {/* Articles */}
-        {activeTab === 'articles' && (
-          <ReadOnlyGrid
-            items={
-              filteredItems as InsightArticle[]
-            }
-            emptyTitle="No insights found"
-            emptyDescription="Try another search term."
-            renderItem={(article) => (
-              <article
-                key={article.id}
-                className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-muted px-2 py-1 text-[9px] font-semibold text-muted-foreground">
-                    {article.category}
-                  </span>
-
-                  <span className="text-[9px] text-muted-foreground">
-                    {article.publishedDate}
-                  </span>
-                </div>
-
-                <h2 className="mt-3 font-display text-base font-bold text-foreground">
-                  {article.title}
-                </h2>
-
-                <p className="mt-2 line-clamp-3 text-xs leading-5 text-muted-foreground">
-                  {article.summary}
-                </p>
-
-                <div className="mt-4 border-t border-border/60 pt-3 text-[10px] text-muted-foreground">
-                  Author:{' '}
-                  <span className="font-semibold text-foreground">
-                    {article.author}
-                  </span>
-                </div>
-              </article>
-            )}
-          />
-        )}
-
-        {/* Gallery */}
-        {activeTab === 'gallery' && (
-          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredItems.length === 0 ? (
-              <EmptyState
-                title="No media assets found"
-                description="Try another search or add a new media asset."
-                onAction={handleOpenCreate}
-                actionLabel="Add Media Asset"
-              />
-            ) : (
-              (filteredItems as GalleryItem[]).map(
-                (item) => (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {(filteredItems as ServiceItem[]).map((item) => (
                   <article
                     key={item.id}
-                    className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-lg"
+                  >
+                    <div>
+                      <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                        {item.category}
+                      </span>
+                      <h2 className="mt-3 text-base font-bold text-foreground">
+                        {item.title}
+                      </h2>
+                      <p className="mt-2 line-clamp-4 text-sm leading-6 text-muted-foreground">
+                        {item.overview || item.shortDesc || 'No description provided.'}
+                      </p>
+                      <p className="mt-3 break-all font-mono text-[10px] text-muted-foreground">
+                        /{item.slug}
+                      </p>
+                    </div>
+                    <div className="mt-4 flex justify-end border-t border-border pt-3">
+                      {renderActions('services', item.id, item.title)}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )
+          )}
+
+          {activeTab === 'industries' && (
+            <ReadOnlyGrid
+              items={filteredItems as IndustryItem[]}
+              emptyTitle="No industries found"
+              emptyDescription="Try a different search term."
+              renderItem={(item) => (
+                <article
+                  key={item.id}
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                    {item.category}
+                  </span>
+                  <h2 className="mt-2 text-base font-bold text-foreground">
+                    {item.name}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {item.overview}
+                  </p>
+                  <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                    Verified case studies: {item.verifiedCaseStudies.length}
+                  </p>
+                </article>
+              )}
+            />
+          )}
+
+          {activeTab === 'solutions' && (
+            <ReadOnlyGrid
+              items={filteredItems as SolutionItem[]}
+              emptyTitle="No solutions found"
+              emptyDescription="Try a different search term."
+              renderItem={(item) => (
+                <article
+                  key={item.id}
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                    {item.category}
+                  </span>
+                  <h2 className="mt-2 text-base font-bold text-foreground">
+                    {item.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {item.overview}
+                  </p>
+                </article>
+              )}
+            />
+          )}
+
+          {activeTab === 'articles' && (
+            <ReadOnlyGrid
+              items={filteredItems as InsightArticle[]}
+              emptyTitle="No insights found"
+              emptyDescription="Try a different search term."
+              renderItem={(item) => (
+                <article
+                  key={item.id}
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-semibold text-muted-foreground">
+                      {item.category}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground">
+                      {item.publishedDate}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 text-base font-bold text-foreground">
+                    {item.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    {item.summary}
+                  </p>
+                  <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                    Author: {item.author}
+                  </p>
+                </article>
+              )}
+            />
+          )}
+
+          {activeTab === 'gallery' && (
+            filteredItems.length === 0 ? (
+              <EmptyState
+                title="No gallery assets found"
+                description="Try a different search or add a media asset."
+                actionLabel="Add media asset"
+                onAction={handleOpenCreate}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {(filteredItems as GalleryItem[]).map((item) => (
+                  <article
+                    key={item.id}
+                    className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-amber-500/40 hover:shadow-lg"
                   >
                     <div className="aspect-[16/10] overflow-hidden bg-muted">
                       <img
-                        src={item.imageUrl}
-                        alt={item.altText}
+                        src={makeHttpUrl(item.imageUrl)}
+                        alt={item.altText || item.title}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        onError={(event) => {
+                          event.currentTarget.style.visibility = 'hidden';
+                        }}
                       />
                     </div>
-
-                    <div className="space-y-3 p-5">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                          {item.category}
-                        </span>
-
-                        {item.featured && (
-                          <span className="text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            Featured
-                          </span>
-                        )}
-                      </div>
-
-                      <h2 className="font-display text-base font-bold text-foreground">
+                    <div className="p-5">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                        {item.category}
+                      </span>
+                      <h2 className="mt-2 text-base font-bold text-foreground">
                         {item.title}
                       </h2>
-
-                      <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
                         {item.caption}
                       </p>
-
-                      <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            handleOpenEdit(
-                              'gallery',
-                              item.id,
-                            )
-                          }
-                          className="h-8 text-xs text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-                        >
-                          <Edit2 className="mr-1.5 h-3.5 w-3.5" />
-                          Edit
-                        </Button>
-
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() =>
-                            requestDelete(
-                              'gallery',
-                              item.id,
-                              item.title,
-                            )
-                          }
-                          className="h-8 text-xs text-destructive hover:bg-destructive/10"
-                        >
-                          <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                          Delete
-                        </Button>
+                      <div className="mt-4 flex justify-end border-t border-border pt-3">
+                        {renderActions('gallery', item.id, item.title)}
                       </div>
                     </div>
                   </article>
-                ),
-              )
-            )}
-          </section>
-        )}
+                ))}
+              </div>
+            )
+          )}
 
-        {/* Testimonials */}
-        {activeTab === 'testimonials' && (
-          <section className="space-y-4">
-            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+          {activeTab === 'testimonials' && (
+            <>
+              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
                 <p className="text-xs leading-5 text-muted-foreground">
-                  Only authentic and reviewable customer feedback
-                  should be published. Do not create or modify
-                  reviews to imply experiences that cannot be
-                  verified.
+                  Publish only authentic customer feedback that is approved
+                  for public use.
                 </p>
               </div>
-            </div>
 
-            {filteredItems.length === 0 ? (
-              <EmptyState
-                title="No review records found"
-                description="Try another search or create a verified review record."
-                onAction={handleOpenCreate}
-                actionLabel="Add Review"
-              />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {(filteredItems as TestimonialItem[]).map(
-                  (item) => (
+              {filteredItems.length === 0 ? (
+                <EmptyState
+                  title="No review records found"
+                  description="Try a different search or add a verified review."
+                  actionLabel="Add review"
+                  onAction={handleOpenCreate}
+                />
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {(filteredItems as TestimonialItem[]).map((item) => (
                     <article
                       key={item.id}
-                      className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                      className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-1 text-amber-500">
                           {Array.from({
-                            length: normalizeRating(
-                              item.rating,
-                            ),
+                            length: normalizeRating(item.rating),
                           }).map((_, index) => (
                             <Star
                               key={index}
@@ -1546,193 +1241,126 @@ export const AdminContentPage: FC = () => {
                             />
                           ))}
                         </div>
-
                         <span
                           className={[
-                            'rounded-full px-2.5 py-1 text-[9px] font-bold',
+                            'rounded-full px-2.5 py-1 text-[10px] font-bold',
                             item.published
                               ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                               : 'bg-muted text-muted-foreground',
                           ].join(' ')}
                         >
-                          {item.published
-                            ? 'Published'
-                            : 'Draft'}
+                          {item.published ? 'Published' : 'Draft'}
                         </span>
                       </div>
-
-                      <p className="mt-4 text-xs leading-6 text-muted-foreground">
+                      <p className="mt-4 text-sm leading-6 text-muted-foreground">
                         “{item.review}”
                       </p>
-
-                      <div className="mt-5 flex items-end justify-between gap-3 border-t border-border/60 pt-4">
+                      <div className="mt-4 flex items-end justify-between gap-3 border-t border-border pt-4">
                         <div className="min-w-0">
                           <h2 className="truncate text-sm font-bold text-foreground">
                             {item.clientName}
                           </h2>
-
-                          <p className="mt-1 truncate text-[10px] text-muted-foreground">
-                            {item.company} ·{' '}
-                            {item.designation}
+                          <p className="mt-1 truncate text-xs text-muted-foreground">
+                            {item.company} · {item.designation}
                           </p>
                         </div>
-
-                        <div className="flex shrink-0 items-center gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              handleOpenEdit(
-                                'testimonials',
-                                item.id,
-                              )
-                            }
-                            className="h-8 px-2.5 text-xs text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-                          >
-                            <Edit2 className="h-3.5 w-3.5" />
-                          </Button>
-
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              requestDelete(
-                                'testimonials',
-                                item.id,
-                                item.clientName,
-                              )
-                            }
-                            className="h-8 px-2.5 text-xs text-destructive hover:bg-destructive/10"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
+                        {renderActions('testimonials', item.id, item.clientName)}
                       </div>
                     </article>
-                  ),
-                )}
-              </div>
-            )}
-          </section>
-        )}
+                  ))}
+                </div>
+              )}
+            </>
+          )}
 
-        {/* Locations */}
-        {activeTab === 'locations' && (
-          <ReadOnlyGrid
-            items={filteredItems}
-            emptyTitle="No locations found"
-            emptyDescription="Try another city, state or address."
-            renderItem={(location, index) => {
-              const item = location as {
-                city?: string;
-                state?: string;
-                country?: string;
-                address?: string;
-                phone?: string;
-              };
+          {activeTab === 'locations' && (
+            <ReadOnlyGrid
+              items={filteredItems}
+              emptyTitle="No locations found"
+              emptyDescription="No company location is configured in settings."
+              renderItem={(location, index) => {
+                const item = location as {
+                  city?: string;
+                  state?: string;
+                  country?: string;
+                  address?: string;
+                  phone?: string;
+                };
 
-              return (
-                <article
-                  key={`${normalizeText(
-                    item.city,
-                  )}-${index}`}
-                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-                >
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-                      <MapPin className="h-5 w-5" />
-                    </span>
-
-                    <div className="min-w-0">
-                      <h2 className="font-display text-base font-bold text-foreground">
-                        {normalizeText(
-                          item.city,
-                        ) || 'Location'}
-                      </h2>
-
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {[
-                          item.state,
-                          item.country,
-                        ]
-                          .map(normalizeText)
-                          .filter(Boolean)
-                          .join(', ')}
-                      </p>
+                return (
+                  <article
+                    key={`${normalizeText(item.city)}-${index}`}
+                    className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h2 className="font-bold text-foreground">
+                          {normalizeText(item.city) || 'Company location'}
+                        </h2>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {[item.state, item.country]
+                            .map(normalizeText)
+                            .filter(Boolean)
+                            .join(', ')}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-
-                  <p className="mt-4 text-xs leading-5 text-muted-foreground">
-                    {normalizeText(
-                      item.address,
-                    ) || 'Address not available'}
-                  </p>
-
-                  {normalizeText(item.phone) && (
-                    <p className="mt-3 text-[10px] font-semibold text-foreground">
-                      {normalizeText(item.phone)}
+                    <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                      {normalizeText(item.address) || 'Address not available'}
                     </p>
-                  )}
-                </article>
-              );
-            }}
-          />
-        )}
-
-        {/* FAQs */}
-        {activeTab === 'faqs' && (
-          <ReadOnlyGrid
-            items={filteredItems}
-            emptyTitle="No FAQs found"
-            emptyDescription="Try another question or keyword."
-            renderItem={(faq, index) => {
-              const item = faq as {
-                category?: string;
-                question?: string;
-                answer?: string;
-              };
-
-              return (
-                <article
-                  key={`${normalizeText(
-                    item.question,
-                  )}-${index}`}
-                  className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-                >
-                  <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
-                    {normalizeText(
-                      item.category,
-                    ) || 'General'}
-                  </span>
-
-                  <h2 className="mt-3 font-display text-base font-bold leading-6 text-foreground">
-                    {normalizeText(
-                      item.question,
+                    {normalizeText(item.phone) && (
+                      <p className="mt-3 text-xs font-semibold text-foreground">
+                        {normalizeText(item.phone)}
+                      </p>
                     )}
-                  </h2>
+                  </article>
+                );
+              }}
+            />
+          )}
 
-                  <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                    {normalizeText(item.answer)}
-                  </p>
-                </article>
-              );
-            }}
-          />
-        )}
+          {activeTab === 'faqs' && (
+            <ReadOnlyGrid
+              items={filteredItems}
+              emptyTitle="No FAQs found"
+              emptyDescription="No matching questions were found."
+              renderItem={(faq, index) => {
+                const item = faq as {
+                  category?: string;
+                  question?: string;
+                  answer?: string;
+                };
 
-        {/* Edit/Create Modal */}
+                return (
+                  <article
+                    key={`${normalizeText(item.question)}-${index}`}
+                    className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-lg"
+                  >
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400">
+                      {normalizeText(item.category) || 'General'}
+                    </span>
+                    <h2 className="mt-3 text-base font-bold leading-6 text-foreground">
+                      {normalizeText(item.question)}
+                    </h2>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      {normalizeText(item.answer)}
+                    </p>
+                  </article>
+                );
+              }}
+            />
+          )}
+        </section>
+
+        {/* Create / Edit modal */}
         {isModalOpen && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            role="presentation"
             onMouseDown={(event) => {
-              if (
-                event.target === event.currentTarget
-              ) {
-                closeModal();
-              }
+              if (event.target === event.currentTarget) closeModal();
             }}
           >
             <section
@@ -1740,51 +1368,31 @@ export const AdminContentPage: FC = () => {
               aria-modal="true"
               aria-labelledby="cms-modal-title"
               className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl"
-              onMouseDown={(event) =>
-                event.stopPropagation()
-              }
             >
               <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-card px-6 py-5">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
-                    CMS Record
+                    Content record
                   </p>
-
-                  <h2
-                    id="cms-modal-title"
-                    className="mt-1 font-display text-lg font-bold text-foreground"
-                  >
-                    {modalMode === 'create'
-                      ? 'Create'
-                      : 'Edit'}{' '}
-                    {currentTabMeta.label}
+                  <h2 id="cms-modal-title" className="mt-1 text-lg font-bold text-foreground">
+                    {modalMode === 'create' ? 'Create' : 'Edit'} {currentTabMeta.label}
                   </h2>
                 </div>
-
                 <button
                   type="button"
                   onClick={closeModal}
-                  disabled={isSaving}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:opacity-50"
-                  aria-label="Close CMS dialog"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  aria-label="Close dialog"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </header>
 
-              <form
-                onSubmit={handleSaveItem}
-                className="space-y-5 p-6"
-              >
-                {(activeTab === 'portfolio' ||
-                  activeTab === 'services') && (
+              <form onSubmit={handleSaveItem} className="space-y-5 p-6">
+                {(activeTab === 'portfolio' || activeTab === 'services') && (
                   <>
                     <FormField
-                      label={
-                        activeTab === 'portfolio'
-                          ? 'Project Name'
-                          : 'Service Title'
-                      }
+                      label={activeTab === 'portfolio' ? 'Project name' : 'Service title'}
                       required
                     >
                       <Input
@@ -1795,33 +1403,27 @@ export const AdminContentPage: FC = () => {
                             title: event.target.value,
                           }))
                         }
-                        placeholder={
-                          activeTab === 'portfolio'
-                            ? 'e.g. Municipal Fire NOC Portal'
-                            : 'e.g. Custom Laravel Development'
-                        }
-                        className="h-11 text-sm focus-visible:ring-amber-500"
                         required
+                        maxLength={180}
+                        className="h-11 focus-visible:ring-amber-500"
+                        placeholder="Enter a clear, descriptive title"
                       />
                     </FormField>
 
                     {activeTab === 'portfolio' && (
-                      <FormField
-                        label="Client Entity"
-                        required
-                      >
+                      <FormField label="Client entity" required>
                         <Input
                           value={formData.client}
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              client:
-                                event.target.value,
+                              client: event.target.value,
                             }))
                           }
-                          placeholder="Verified client / organization name"
-                          className="h-11 text-sm focus-visible:ring-amber-500"
                           required
+                          maxLength={180}
+                          className="h-11 focus-visible:ring-amber-500"
+                          placeholder="Approved organization name"
                         />
                       </FormField>
                     )}
@@ -1833,15 +1435,14 @@ export const AdminContentPage: FC = () => {
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              category:
-                                event.target.value,
+                              category: event.target.value,
                             }))
                           }
-                          placeholder="Government, Enterprise, AI..."
-                          className="h-11 text-sm focus-visible:ring-amber-500"
+                          maxLength={100}
+                          className="h-11 focus-visible:ring-amber-500"
+                          placeholder="Category"
                         />
                       </FormField>
-
                       <FormField label="Slug">
                         <Input
                           value={formData.slug}
@@ -1851,49 +1452,43 @@ export const AdminContentPage: FC = () => {
                               slug: event.target.value,
                             }))
                           }
-                          placeholder="custom-project-slug"
-                          className="h-11 text-sm focus-visible:ring-amber-500"
+                          maxLength={140}
+                          className="h-11 focus-visible:ring-amber-500"
+                          placeholder="generated-from-title"
                         />
                       </FormField>
                     </div>
 
                     {activeTab === 'portfolio' && (
-                      <FormField label="Live URL">
+                      <FormField label="Live project URL">
                         <Input
                           type="url"
                           value={formData.liveUrl}
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              liveUrl:
-                                event.target.value,
+                              liveUrl: event.target.value,
                             }))
                           }
+                          className="h-11 focus-visible:ring-amber-500"
                           placeholder="https://example.com"
-                          className="h-11 text-sm focus-visible:ring-amber-500"
                         />
                       </FormField>
                     )}
 
-                    <FormField
-                      label={
-                        activeTab === 'portfolio'
-                          ? 'Project Summary'
-                          : 'Service Overview'
-                      }
-                    >
+                    <FormField label="Summary">
                       <Textarea
                         rows={5}
                         value={formData.summary}
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            summary:
-                              event.target.value,
+                            summary: event.target.value,
                           }))
                         }
-                        placeholder="Write only factual and approved information..."
-                        className="resize-y text-sm leading-6 focus-visible:ring-amber-500"
+                        maxLength={3000}
+                        className="resize-y leading-6 focus-visible:ring-amber-500"
+                        placeholder="Enter accurate, approved information."
                       />
                     </FormField>
                   </>
@@ -1901,10 +1496,7 @@ export const AdminContentPage: FC = () => {
 
                 {activeTab === 'gallery' && (
                   <>
-                    <FormField
-                      label="Asset Title"
-                      required
-                    >
+                    <FormField label="Asset title" required>
                       <Input
                         value={formData.title}
                         onChange={(event) =>
@@ -1913,9 +1505,9 @@ export const AdminContentPage: FC = () => {
                             title: event.target.value,
                           }))
                         }
-                        placeholder="Technology platform screenshot"
-                        className="h-11 text-sm focus-visible:ring-amber-500"
                         required
+                        maxLength={180}
+                        className="h-11 focus-visible:ring-amber-500"
                       />
                     </FormField>
 
@@ -1926,48 +1518,42 @@ export const AdminContentPage: FC = () => {
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              category:
-                                event.target.value,
+                              category: event.target.value,
                             }))
                           }
-                          placeholder="Technology, AI, Cloud..."
-                          className="h-11 text-sm focus-visible:ring-amber-500"
+                          maxLength={100}
+                          className="h-11 focus-visible:ring-amber-500"
                         />
                       </FormField>
-
-                      <FormField
-                        label="Image URL"
-                        required
-                      >
+                      <FormField label="Image URL" required>
                         <Input
                           type="url"
                           value={formData.imageUrl}
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              imageUrl:
-                                event.target.value,
+                              imageUrl: event.target.value,
                             }))
                           }
-                          placeholder="https://..."
-                          className="h-11 text-sm focus-visible:ring-amber-500"
                           required
+                          className="h-11 focus-visible:ring-amber-500"
+                          placeholder="https://example.com/image.webp"
                         />
                       </FormField>
                     </div>
 
-                    <FormField label="SEO Alt Text">
+                    <FormField label="Alt text">
                       <Input
                         value={formData.altText}
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            altText:
-                              event.target.value,
+                            altText: event.target.value,
                           }))
                         }
-                        placeholder="Describe the image accurately"
-                        className="h-11 text-sm focus-visible:ring-amber-500"
+                        maxLength={250}
+                        className="h-11 focus-visible:ring-amber-500"
+                        placeholder="Describe the image for accessibility"
                       />
                     </FormField>
 
@@ -1978,12 +1564,11 @@ export const AdminContentPage: FC = () => {
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            summary:
-                              event.target.value,
+                            summary: event.target.value,
                           }))
                         }
-                        placeholder="Short factual caption..."
-                        className="text-sm leading-6 focus-visible:ring-amber-500"
+                        maxLength={1000}
+                        className="focus-visible:ring-amber-500"
                       />
                     </FormField>
                   </>
@@ -1991,58 +1576,51 @@ export const AdminContentPage: FC = () => {
 
                 {activeTab === 'testimonials' && (
                   <>
-                    <FormField
-                      label="Client Representative"
-                      required
-                    >
+                    <FormField label="Client representative" required>
                       <Input
                         value={formData.client}
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            client:
-                              event.target.value,
+                            client: event.target.value,
                           }))
                         }
-                        placeholder="Verified client representative"
-                        className="h-11 text-sm focus-visible:ring-amber-500"
                         required
+                        maxLength={180}
+                        className="h-11 focus-visible:ring-amber-500"
                       />
                     </FormField>
 
                     <div className="grid gap-5 sm:grid-cols-2">
-                      <FormField label="Company / Organization">
+                      <FormField label="Company / organization">
                         <Input
                           value={formData.title}
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              title:
-                                event.target.value,
+                              title: event.target.value,
                             }))
                           }
-                          placeholder="Organization name"
-                          className="h-11 text-sm focus-visible:ring-amber-500"
+                          maxLength={180}
+                          className="h-11 focus-visible:ring-amber-500"
                         />
                       </FormField>
-
                       <FormField label="Designation">
                         <Input
                           value={formData.category}
                           onChange={(event) =>
                             setFormData((current) => ({
                               ...current,
-                              category:
-                                event.target.value,
+                              category: event.target.value,
                             }))
                           }
-                          placeholder="Role / designation"
-                          className="h-11 text-sm focus-visible:ring-amber-500"
+                          maxLength={120}
+                          className="h-11 focus-visible:ring-amber-500"
                         />
                       </FormField>
                     </div>
 
-                    <FormField label="Project Slug">
+                    <FormField label="Related project slug">
                       <Input
                         value={formData.slug}
                         onChange={(event) =>
@@ -2051,28 +1629,25 @@ export const AdminContentPage: FC = () => {
                             slug: event.target.value,
                           }))
                         }
-                        placeholder="optional-project-slug"
-                        className="h-11 text-sm focus-visible:ring-amber-500"
+                        maxLength={140}
+                        className="h-11 focus-visible:ring-amber-500"
                       />
                     </FormField>
 
-                    <FormField
-                      label="Verified Review"
-                      required
-                    >
+                    <FormField label="Review text" required>
                       <Textarea
                         rows={5}
                         value={formData.review}
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            review:
-                              event.target.value,
+                            review: event.target.value,
                           }))
                         }
-                        placeholder="Enter only authentic, reviewable feedback..."
-                        className="text-sm leading-6 focus-visible:ring-amber-500"
                         required
+                        maxLength={4000}
+                        className="leading-6 focus-visible:ring-amber-500"
+                        placeholder="Enter authentic, approved client feedback."
                       />
                     </FormField>
 
@@ -2082,25 +1657,16 @@ export const AdminContentPage: FC = () => {
                         onChange={(event) =>
                           setFormData((current) => ({
                             ...current,
-                            rating: normalizeRating(
-                              Number(
-                                event.target.value,
-                              ),
-                            ),
+                            rating: normalizeRating(Number(event.target.value)),
                           }))
                         }
                         className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-amber-500"
                       >
-                        {[1, 2, 3, 4, 5].map(
-                          (rating) => (
-                            <option
-                              key={rating}
-                              value={rating}
-                            >
-                              {rating} / 5
-                            </option>
-                          ),
-                        )}
+                        {[1, 2, 3, 4, 5].map((rating) => (
+                          <option key={rating} value={rating}>
+                            {rating} / 5
+                          </option>
+                        ))}
                       </select>
                     </FormField>
                   </>
@@ -2109,53 +1675,41 @@ export const AdminContentPage: FC = () => {
                 <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
                   <div className="flex items-start gap-3">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-
-                    <p className="text-[11px] leading-5 text-muted-foreground">
-                      This record may be displayed publicly. Save
-                      only information that is accurate, approved
-                      and appropriate for public publication.
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Review all information before saving. Public content
+                      should be accurate and authorized for publication.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
+                <footer className="flex flex-col-reverse gap-2 border-t border-border pt-5 sm:flex-row sm:justify-end">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={closeModal}
-                    disabled={isSaving}
-                    className="rounded-md border-amber-500 bg-background px-5 py-2.5 text-sm font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] dark:text-amber-400"
+                    className="sm:min-w-28"
                   >
                     Cancel
                   </Button>
-
                   <Button
                     type="submit"
-                    disabled={isSaving}
-                    className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-2.5 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="gap-2 bg-amber-500 text-[#071A3D] hover:bg-amber-600 sm:min-w-36"
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    {isSaving
-                      ? 'Saving...'
-                      : modalMode === 'create'
-                        ? 'Create Record'
-                        : 'Save Changes'}
+                    {modalMode === 'create' ? 'Create record' : 'Save changes'}
                   </Button>
-                </div>
+                </footer>
               </form>
             </section>
           </div>
         )}
 
-        {/* Delete Confirmation */}
+        {/* Delete confirmation */}
         {deleteTarget && (
           <div
             className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-            role="presentation"
             onMouseDown={(event) => {
-              if (
-                event.target === event.currentTarget
-              ) {
+              if (event.target === event.currentTarget) {
                 setDeleteTarget(null);
               }
             }}
@@ -2165,49 +1719,35 @@ export const AdminContentPage: FC = () => {
               aria-modal="true"
               aria-labelledby="delete-title"
               className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl"
-              onMouseDown={(event) =>
-                event.stopPropagation()
-              }
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                 <Trash2 className="h-5 w-5" />
               </div>
-
-              <h2
-                id="delete-title"
-                className="mt-4 text-lg font-bold text-foreground"
-              >
-                Remove this record?
+              <h2 id="delete-title" className="mt-4 text-lg font-bold text-foreground">
+                Delete this record?
               </h2>
-
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">
                 You are about to remove{' '}
-                <span className="font-semibold text-foreground">
-                  "{deleteTarget.label}"
-                </span>
-                . This change will be written to the current
-                application storage.
+                <strong className="text-foreground">
+                  {deleteTarget.label}
+                </strong>
+                . This action cannot be undone from this screen.
               </p>
-
-              <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() =>
-                    setDeleteTarget(null)
-                  }
-                  className="rounded-md px-5 py-2.5 text-sm font-semibold"
+                  onClick={() => setDeleteTarget(null)}
                 >
                   Cancel
                 </Button>
-
                 <Button
                   type="button"
                   onClick={confirmDelete}
-                  className="rounded-md bg-destructive px-5 py-2.5 text-sm font-semibold text-destructive-foreground hover:bg-destructive/90 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                  className="gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  <Trash2 className="mr-1.5 h-4 w-4" />
-                  Remove Record
+                  <Trash2 className="h-4 w-4" />
+                  Delete record
                 </Button>
               </div>
             </section>
@@ -2222,17 +1762,25 @@ type FormFieldProps = {
   label: string;
   required?: boolean;
   children: React.ReactNode;
+  htmlFor?: string;
+  description?: string;
 };
 
 const FormField: FC<FormFieldProps> = ({
   label,
   required = false,
   children,
+  htmlFor,
+  description,
 }) => {
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-semibold text-foreground">
+      <label
+        htmlFor={htmlFor}
+        className="block text-sm font-semibold text-foreground"
+      >
         {label}
+
         {required && (
           <span
             className="ml-1 text-red-500"
@@ -2244,15 +1792,26 @@ const FormField: FC<FormFieldProps> = ({
       </label>
 
       {children}
+
+      {description && (
+        <p className="text-xs leading-5 text-muted-foreground">
+          {description}
+        </p>
+      )}
     </div>
   );
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Empty State                                */
+/* -------------------------------------------------------------------------- */
+
 type EmptyStateProps = {
   title: string;
   description: string;
-  actionLabel: string;
-  onAction: () => void;
+  actionLabel?: string;
+  onAction?: () => void;
+  icon?: FC<{ className?: string }>;
 };
 
 const EmptyState: FC<EmptyStateProps> = ({
@@ -2260,38 +1819,49 @@ const EmptyState: FC<EmptyStateProps> = ({
   description,
   actionLabel,
   onAction,
+  icon: Icon = Search,
 }) => {
+  const hasAction = Boolean(actionLabel && onAction);
+
   return (
-    <div className="col-span-full rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
-        <Search className="h-6 w-6" />
+    <div className="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card/70 px-6 py-12 text-center transition-colors duration-200 hover:border-amber-500/40">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-500">
+        <Icon className="h-7 w-7" aria-hidden="true" />
       </div>
 
-      <h2 className="mt-4 text-lg font-bold text-foreground">
+      <h2 className="mt-5 text-lg font-bold tracking-tight text-foreground">
         {title}
       </h2>
 
-      <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted-foreground">
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
         {description}
       </p>
 
-      <Button
-        type="button"
-        onClick={onAction}
-        className="mt-5 inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-      >
-        <Plus className="h-4 w-4" />
-        {actionLabel}
-      </Button>
+      {hasAction && (
+        <Button
+          type="button"
+          onClick={onAction}
+          className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          {actionLabel}
+        </Button>
+      )}
     </div>
   );
 };
+
+/* -------------------------------------------------------------------------- */
+/*                                Read-Only Grid                              */
+/* -------------------------------------------------------------------------- */
 
 type ReadOnlyGridProps<T> = {
   items: T[];
   emptyTitle: string;
   emptyDescription: string;
   renderItem: (item: T, index: number) => React.ReactNode;
+  getKey?: (item: T, index: number) => React.Key;
+  emptyIcon?: FC<{ className?: string }>;
 };
 
 function ReadOnlyGrid<T>({
@@ -2299,23 +1869,43 @@ function ReadOnlyGrid<T>({
   emptyTitle,
   emptyDescription,
   renderItem,
+  getKey,
+  emptyIcon = Search,
 }: ReadOnlyGridProps<T>) {
   if (items.length === 0) {
     return (
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <section
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        aria-live="polite"
+      >
         <EmptyState
           title={emptyTitle}
           description={emptyDescription}
-          onAction={() => undefined}
-          actionLabel="No Action Available"
+          icon={emptyIcon}
         />
       </section>
     );
   }
 
   return (
-    <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {items.map(renderItem)}
+    <section
+      className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+      aria-live="polite"
+    >
+      {items.map((item, index) => {
+        const renderedItem = renderItem(item, index);
+        const key = getKey?.(item, index);
+
+        if (key !== undefined) {
+          return (
+            <Fragment key={key}>
+              {renderedItem}
+            </Fragment>
+          );
+        }
+
+        return renderedItem;
+      })}
     </section>
   );
 }

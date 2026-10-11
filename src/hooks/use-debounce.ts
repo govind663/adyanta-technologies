@@ -1,15 +1,23 @@
-import * as React from "react";
+import { useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 
-export function useDebounce<T>(value: T, delay?: number): T {
-  const [debouncedValue, setDebouncedValue] = React.useState<T>(value);
+/**
+ * Navigate to the previous page.
+ *
+ * If no previous in-app history is available,
+ * navigate to the provided fallback route.
+ *
+ * @param fallback - Route to navigate to when history is unavailable.
+ * @returns A callback that navigates to the previous page.
+ */
+export function useGoBack(fallback = "/") {
+  const navigate = useNavigate();
 
-  React.useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay ?? 500);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value, delay]);
-
-  return debouncedValue;
+  return useCallback(() => {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate(fallback, { replace: true });
+    }
+  }, [navigate, fallback]);
 }

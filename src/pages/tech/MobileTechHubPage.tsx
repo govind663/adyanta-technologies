@@ -12,15 +12,245 @@ import {
   Camera,
   Database,
   Workflow,
-  ExternalLink,
   Code2,
   LockKeyhole,
+  GitBranch,
+  RefreshCw,
+  Handshake,
+  Building2,
+  ClipboardCheck,
+  Network,
+  Layers,
+  Cloud,
+  ScanLine,
 } from "lucide-react";
 
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+
+const capabilities = [
+  {
+    icon: Smartphone,
+    title: "Android & iOS App Development",
+    description:
+      "Develop mobile applications around your business workflows, user journeys, backend services and supported device capabilities.",
+    points: [
+      "Business and customer-facing applications",
+      "Mobile interfaces for operational workflows",
+      "Platform-specific implementation where needed",
+    ],
+  },
+  {
+    icon: Layers,
+    title: "Cross-Platform Applications",
+    description:
+      "Evaluate cross-platform development for projects that need to share application logic and user experiences across supported mobile platforms.",
+    points: [
+      "Shared application functionality",
+      "Consistent user journeys",
+      "Platform-specific features when required",
+    ],
+  },
+  {
+    icon: WifiOff,
+    title: "Offline-First Mobile Workflows",
+    description:
+      "Design local data capture, queued actions and synchronization workflows for applications used in locations with intermittent connectivity.",
+    points: [
+      "Local data storage",
+      "Synchronization and retry handling",
+      "Connectivity-aware user experiences",
+    ],
+  },
+  {
+    icon: Network,
+    title: "API & Backend Integration",
+    description:
+      "Connect mobile applications with existing business systems, backend services and authorized third-party APIs.",
+    points: [
+      "REST API integration",
+      "Authentication and session handling",
+      "Structured request and error handling",
+    ],
+  },
+  {
+    icon: Bell,
+    title: "Push Notifications & Alerts",
+    description:
+      "Integrate mobile notifications for relevant reminders, assignments, workflow changes and application events.",
+    points: [
+      "Event-driven notifications",
+      "User-specific alerts",
+      "Notification preferences where required",
+    ],
+  },
+  {
+    icon: Fingerprint,
+    title: "Authentication & Device Security",
+    description:
+      "Implement suitable authentication, session controls and supported biometric features according to the application's security requirements.",
+    points: [
+      "Authentication flows",
+      "Biometric options where supported",
+      "Controlled session and local data handling",
+    ],
+  },
+];
+
+const architectureAreas = [
+  "Local Data Storage",
+  "Offline Data Capture",
+  "Background Synchronization",
+  "REST API Integration",
+  "Push Notifications",
+  "GPS & Location Services",
+  "Camera Integration",
+  "QR & Barcode Scanning",
+  "Biometric Authentication",
+  "Role-Based Application Access",
+  "Media Upload Workflows",
+  "Retry & Error Recovery",
+];
+
+const deliveryApproach = [
+  {
+    step: "01",
+    icon: ClipboardCheck,
+    title: "Discovery & Requirements",
+    description:
+      "Understand target users, business goals, device requirements, field conditions, connectivity constraints and backend dependencies.",
+  },
+  {
+    step: "02",
+    icon: GitBranch,
+    title: "Architecture & UX Planning",
+    description:
+      "Define navigation, screens, data flows, API contracts, authentication, local storage and platform-specific requirements.",
+  },
+  {
+    step: "03",
+    icon: Code2,
+    title: "Development & Integration",
+    description:
+      "Implement agreed mobile functionality, connect backend services and validate device integrations and important workflows.",
+  },
+  {
+    step: "04",
+    icon: RefreshCw,
+    title: "Testing & Release",
+    description:
+      "Test supported devices, connectivity scenarios, application states and release requirements before deployment and subsequent improvements.",
+  },
+];
+
+const securityControls = [
+  "Secure API communication",
+  "Role-based access controls",
+  "Authentication and session handling",
+  "Biometric authentication where appropriate",
+  "Controlled local data storage",
+  "Input and payload validation",
+  "Media upload safeguards",
+  "Error and session recovery",
+];
+
+const securityPriorities = [
+  {
+    title: "Backend-Enforced Authorization",
+    description:
+      "Critical permissions and business rules should be validated by backend services, not only by the mobile interface.",
+  },
+  {
+    title: "Appropriate Local Data Handling",
+    description:
+      "Store only the data required for the application and define suitable controls for sensitive information kept on a device.",
+  },
+  {
+    title: "Reliable Synchronization",
+    description:
+      "For offline workflows, define retry behavior, conflict handling and clear user feedback when synchronization is delayed or unsuccessful.",
+  },
+  {
+    title: "Privacy-Aware Device Features",
+    description:
+      "Request location, camera and other device permissions only when needed, with behavior aligned to the application's purpose.",
+  },
+];
+
+const useCases = [
+  {
+    icon: MapPin,
+    title: "Field Service & Inspections",
+    description:
+      "Capture field observations, service records, inspection details and location information from supported devices.",
+  },
+  {
+    icon: ScanLine,
+    title: "Inventory & Scanning",
+    description:
+      "Support QR or barcode workflows for inventory checks, asset identification and operational record updates.",
+  },
+  {
+    icon: Workflow,
+    title: "Enterprise Workflows",
+    description:
+      "Bring task assignments, approvals, status updates and selected ERP or CRM functions to mobile users.",
+  },
+  {
+    icon: Camera,
+    title: "Media & Evidence Capture",
+    description:
+      "Capture and upload images, documents or other media for inspections, service records and field reporting.",
+  },
+  {
+    icon: Bell,
+    title: "Customer & Service Apps",
+    description:
+      "Build mobile experiences for service requests, notifications, customer interactions and selected self-service journeys.",
+  },
+  {
+    icon: Cloud,
+    title: "Connected Business Systems",
+    description:
+      "Connect mobile experiences with backend platforms and authorized services through defined API integration points.",
+  },
+];
+
+const engagementModels = [
+  {
+    icon: Building2,
+    title: "Direct Mobile App Projects",
+    description:
+      "Discuss a new Android or iOS application, an existing product enhancement or a mobile workflow for your organization.",
+  },
+  {
+    icon: Handshake,
+    title: "White-Label & Subcontracting",
+    description:
+      "Explore mobile development support for software agencies, consultancies and delivery partners that need additional engineering capacity.",
+  },
+  {
+    icon: Network,
+    title: "Technology Partnerships",
+    description:
+      "Discuss API integration, mobile modules, backend-connected applications or ongoing development support for suitable engagements.",
+  },
+  {
+    icon: RefreshCw,
+    title: "Existing App Enhancement",
+    description:
+      "Assess usability improvements, new features, integration work or maintenance requirements for an existing mobile application.",
+  },
+];
+
+const relatedLinks = [
+  { label: "Software Services", to: "/services" },
+  { label: "Technology Ecosystem", to: "/technology" },
+  { label: "ERP, CRM & HRMS", to: "/erp-crm" },
+  { label: "Portfolio", to: "/portfolio" },
+];
 
 export const MobileTechHubPage: React.FC = () => {
   const mobileSchema = {
@@ -29,32 +259,26 @@ export const MobileTechHubPage: React.FC = () => {
     "@id": `${SITE_URL}/mobile-app-development#service`,
     name: "Mobile App Development for Android & iOS",
     description:
-      "ADYANTA Technologies develops mobile applications for Android and iOS with offline-first workflows, API integrations, push notifications, device capabilities, secure authentication and field-ready application architecture.",
+      "Mobile application development for Android and iOS, including cross-platform applications, offline-first workflows, API integration, push notifications, location services and field operations applications.",
     url: `${SITE_URL}/mobile-app-development`,
-    serviceType:
-      "Android and iOS Mobile Application Development",
+    serviceType: [
+      "Android App Development",
+      "iOS App Development",
+      "Cross-Platform Mobile Development",
+      "Mobile API Integration",
+      "Offline-First Application Development",
+      "Enterprise Mobile Applications",
+    ],
     provider: {
       "@type": "Organization",
       name: "ADYANTA Technologies Pvt. Ltd.",
       url: SITE_URL,
     },
     areaServed: [
-      {
-        "@type": "Country",
-        name: "India",
-      },
-      {
-        "@type": "State",
-        name: "Maharashtra",
-      },
-      {
-        "@type": "City",
-        name: "Navi Mumbai",
-      },
-      {
-        "@type": "Place",
-        name: "Worldwide",
-      },
+      { "@type": "Country", name: "India" },
+      { "@type": "State", name: "Maharashtra" },
+      { "@type": "City", name: "Navi Mumbai" },
+      { "@type": "Place", name: "Worldwide" },
     ],
     mainEntityOfPage: {
       "@type": "WebPage",
@@ -67,13 +291,13 @@ export const MobileTechHubPage: React.FC = () => {
       itemListElement: [
         "Android App Development",
         "iOS App Development",
-        "Cross-Platform Mobile Development",
-        "Offline-First Applications",
-        "Push Notification Integration",
-        "GPS & Location Services",
-        "Camera & Barcode Integration",
-        "Biometric Authentication",
-        "API & Backend Integration",
+        "Cross-Platform Mobile Applications",
+        "Offline-First Mobile Workflows",
+        "API and Backend Integration",
+        "Push Notifications",
+        "GPS and Location Services",
+        "Camera and Barcode Integration",
+        "Authentication and Device Security",
         "Field Operations Applications",
       ].map((name, index) => ({
         "@type": "Offer",
@@ -86,127 +310,34 @@ export const MobileTechHubPage: React.FC = () => {
     },
   };
 
-  const capabilities = [
-    {
-      icon: Smartphone,
-      title: "Android & iOS Applications",
-      description:
-        "Build mobile applications for Android and iOS around the business workflows, user roles, backend services and device capabilities required by the project.",
-    },
-    {
-      icon: WifiOff,
-      title: "Offline-First Mobile Workflows",
-      description:
-        "Design local data capture, queued actions and synchronization patterns for field applications that must continue working when connectivity is limited.",
-    },
-    {
-      icon: Bell,
-      title: "Push Notifications & Alerts",
-      description:
-        "Integrate application notifications for reminders, workflow updates, operational alerts and user-specific events.",
-    },
-    {
-      icon: Fingerprint,
-      title: "Secure Authentication",
-      description:
-        "Implement appropriate application authentication and device-level security capabilities, including biometric authentication where supported by the use case.",
-    },
-    {
-      icon: MapPin,
-      title: "GPS & Location Services",
-      description:
-        "Use location services for field inspections, service operations, attendance workflows, delivery tracking and other location-aware applications.",
-    },
-    {
-      icon: Camera,
-      title: "Camera & Device Integration",
-      description:
-        "Connect cameras, barcode or QR scanning and other supported device capabilities to application workflows where required.",
-    },
-  ];
-
-  const architectureAreas = [
-    "Offline Data Capture",
-    "Local SQLite Storage",
-    "Background Synchronization",
-    "REST API Integration",
-    "Push Notifications",
-    "GPS & Location Services",
-    "Camera & QR/Barcode Scanning",
-    "Biometric Authentication",
-    "Role-Based Application Access",
-    "Secure Session Management",
-    "Media Upload & Processing",
-    "Error Recovery & Retry Workflows",
-  ];
-
-  const deliveryApproach = [
-    {
-      step: "01",
-      title: "Mobile Use-Case Discovery",
-      description:
-        "Map users, field conditions, devices, workflows, connectivity constraints and backend dependencies before application architecture is finalized.",
-    },
-    {
-      step: "02",
-      title: "Application Architecture",
-      description:
-        "Define screens, navigation, data flows, local storage, APIs, authentication and device integrations around the agreed requirements.",
-    },
-    {
-      step: "03",
-      title: "Development & Integration",
-      description:
-        "Develop the mobile application, integrate backend APIs and implement offline synchronization, notifications and required device capabilities.",
-    },
-    {
-      step: "04",
-      title: "Testing & Release",
-      description:
-        "Validate workflows across supported devices, connectivity states and application scenarios before production release and maintenance.",
-    },
-  ];
-
   return (
     <div className="flex min-h-screen flex-col">
       <SeoHead
-        title="Mobile App Development for Android & iOS | ADYANTA Technologies"
-        description="Explore ADYANTA Technologies' Android and iOS mobile app development capabilities including offline-first apps, React Native, API integration, push notifications, GPS, camera scanning, biometric authentication and field applications."
+        title="Mobile App Development Company | Android & iOS | ADYANTA"
+        description="ADYANTA Technologies offers mobile app development for Android and iOS, cross-platform apps, offline-first workflows, API integration, push notifications and enterprise field applications."
         canonicalPath="/mobile-app-development"
         schemaData={mobileSchema}
       />
 
-      {/* ======================================================
-          HERO
-      ======================================================= */}
-
       <BreadcrumbHero
         title="Mobile App Development for Android & iOS"
-        subtitle="Engineer dependable mobile applications for field teams, enterprise users, customer workflows and citizen-facing services with secure APIs, offline-ready architecture and device integrations."
-        badge="Mobile Engineering Technology Practice"
+        subtitle="Build mobile experiences for customers, enterprise users and field teams with carefully planned application architecture, backend integrations and device capabilities."
+        badge="Mobile Application Engineering"
         breadcrumbs={[
-          {
-            label: "Technology",
-            path: "/technology",
-          },
-          {
-            label: "Mobile App Development",
-          },
+          { label: "Technology", path: "/technology" },
+          { label: "Mobile App Development" },
         ]}
         bgImage="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=1920&auto=format&fit=crop"
       />
 
       <main>
-        {/* ======================================================
-            INTRODUCTION
-        ======================================================= */}
-
+        {/* Overview */}
         <section
           aria-labelledby="mobile-overview-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-8">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Mobile Application Engineering
@@ -216,95 +347,98 @@ export const MobileTechHubPage: React.FC = () => {
                   id="mobile-overview-heading"
                   className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
                 >
-                  Field-Ready Android & iOS Applications
+                  Mobile Applications Designed Around Real Workflows
                 </h1>
 
-                <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground">
-                  ADYANTA Technologies develops mobile applications around
-                  practical business workflows, mobile APIs, device
-                  capabilities and real-world connectivity conditions.
-                  Applications can be designed for enterprise users,
-                  field operators, customers and citizen-facing services.
+                <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base">
+                  ADYANTA Technologies develops mobile applications for
+                  business operations, customer experiences and field
+                  workflows. Application architecture is planned around
+                  user needs, supported devices, backend systems,
+                  connectivity conditions and the agreed project scope.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    <Smartphone
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                    Android & iOS
-                  </span>
+                  {[
+                    { icon: Smartphone, label: "Android & iOS" },
+                    { icon: Layers, label: "Cross-Platform Apps" },
+                    { icon: WifiOff, label: "Offline-First Workflows" },
+                    { icon: ShieldCheck, label: "Security-Aware Design" },
+                  ].map(({ icon: Icon, label }) => (
+                    <span
+                      key={label}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground"
+                    >
+                      <Icon
+                        className="h-3.5 w-3.5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </span>
+                  ))}
+                </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <WifiOff
-                      className="h-3.5 w-3.5 text-amber-500"
-                      aria-hidden="true"
-                    />
-                    Offline-First
-                  </span>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    to="/get-a-quote"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Discuss Your App
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <ShieldCheck
-                      className="h-3.5 w-3.5 text-emerald-700"
-                      aria-hidden="true"
-                    />
-                    Secure Mobile Delivery
-                  </span>
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Contact Our Team
+                  </Link>
                 </div>
               </div>
 
               <aside className="lg:col-span-4">
-                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                <div className="h-full rounded-xl border border-border bg-card p-6 shadow-sm">
                   <div className="flex items-center gap-2">
                     <Code2
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
-
                     <h2 className="font-display text-lg font-bold text-foreground">
                       Mobile Engineering Focus
                     </h2>
                   </div>
 
-                  <div className="mt-5 space-y-3">
+                  <ul className="mt-5 space-y-3">
                     {[
-                      "Android and iOS application development",
-                      "Offline data capture and sync",
-                      "REST API and backend integration",
-                      "Push notifications",
-                      "GPS and field operations",
-                      "Camera and QR/barcode workflows",
-                      "Biometric authentication",
+                      "Android and iOS development",
+                      "Cross-platform application planning",
+                      "Offline data capture and synchronization",
+                      "API and backend integration",
+                      "Push notifications and alerts",
+                      "Location and scanning workflows",
+                      "Authentication and access controls",
                     ].map((item) => (
-                      <div
-                        key={item}
-                        className="flex items-start gap-2.5"
-                      >
+                      <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
-
-                        <span className="text-xs leading-5 text-muted-foreground">
+                        <span className="text-sm leading-5 text-muted-foreground">
                           {item}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CAPABILITIES
-        ======================================================= */}
-
+        {/* Capabilities */}
         <section
           aria-labelledby="mobile-capabilities-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -316,26 +450,26 @@ export const MobileTechHubPage: React.FC = () => {
                 id="mobile-capabilities-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Mobile App Development Capabilities
+                Mobile App Development Services
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Mobile applications are designed around the required
-                platform strategy, backend integration, device features and
-                operating environment of each project.
+                Choose an application approach based on your audience,
+                required features, integration needs, budget and supported
+                devices.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {capabilities.map((capability) => {
                 const Icon = capability.icon;
 
                 return (
                   <article
                     key={capability.title}
-                    className="group rounded-xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="group rounded-xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
                       <Icon
                         className="h-5 w-5 text-amber-500"
                         aria-hidden="true"
@@ -346,9 +480,24 @@ export const MobileTechHubPage: React.FC = () => {
                       {capability.title}
                     </h3>
 
-                    <p className="mt-3 text-xs leading-6 text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       {capability.description}
                     </p>
+
+                    <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
+                      {capability.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 );
               })}
@@ -356,16 +505,13 @@ export const MobileTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            ARCHITECTURE
-        ======================================================= */}
-
+        {/* Architecture */}
         <section
           aria-labelledby="mobile-architecture-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Application Architecture
@@ -375,14 +521,14 @@ export const MobileTechHubPage: React.FC = () => {
                   id="mobile-architecture-heading"
                   className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Mobile Architecture & Integration Components
+                  Architecture, Device Features & Integrations
                 </h2>
 
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Applications that support field operations or unreliable
-                  connectivity can use local storage and synchronization
-                  workflows so users can continue relevant work and sync
-                  data when connectivity becomes available.
+                  Application architecture depends on the features,
+                  supported platforms, backend contracts and operational
+                  conditions. The following components can be considered
+                  where they fit the project requirements.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -395,8 +541,7 @@ export const MobileTechHubPage: React.FC = () => {
                         className="h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
-
-                      <span className="text-xs font-medium text-foreground">
+                      <span className="text-sm font-medium text-foreground">
                         {area}
                       </span>
                     </div>
@@ -405,60 +550,59 @@ export const MobileTechHubPage: React.FC = () => {
               </div>
 
               <aside className="lg:col-span-5">
-                <div className="rounded-xl border border-border bg-card p-6">
+                <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
                   <div className="flex items-center gap-2">
                     <Database
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
-
                     <h3 className="font-display text-lg font-bold text-foreground">
-                      Offline-First Processing
+                      How Offline-First Workflows Can Work
                     </h3>
                   </div>
 
-                  <p className="mt-4 text-xs leading-6 text-muted-foreground">
-                    For suitable use cases, local application storage can
-                    temporarily hold field records, actions or media while
-                    connectivity is unavailable. Synchronization rules then
-                    reconcile the local state with backend services.
+                  <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                    For suitable applications, local storage and queued
+                    actions can let users continue selected tasks when
+                    network access is unavailable. The application can
+                    then synchronize with backend services when connectivity
+                    returns.
                   </p>
 
-                  <div className="mt-5 space-y-3">
+                  <ol className="mt-5 space-y-3">
                     {[
-                      "Capture data locally",
-                      "Queue required actions",
-                      "Detect connectivity",
-                      "Synchronize with backend",
-                      "Handle retries and failures",
+                      "Capture supported data locally",
+                      "Queue actions that need synchronization",
+                      "Check connectivity and sync conditions",
+                      "Send pending changes to backend services",
+                      "Handle retries, conflicts and failures",
                     ].map((step, index) => (
-                      <div
-                        key={step}
-                        className="flex items-center gap-3"
-                      >
+                      <li key={step} className="flex items-start gap-3">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-[#071A3D]">
                           {index + 1}
                         </span>
-
-                        <span className="text-xs font-medium text-foreground">
+                        <span className="pt-0.5 text-sm leading-5 text-foreground">
                           {step}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ol>
+
+                  <p className="mt-5 rounded-lg border border-border bg-background p-3 text-xs leading-5 text-muted-foreground">
+                    Synchronization behavior, conflict resolution and
+                    offline data availability should be specified and
+                    tested for each application's use case.
+                  </p>
                 </div>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            DEVICE & FIELD USE CASES
-        ======================================================= */}
-
+        {/* Use cases */}
         <section
           aria-labelledby="mobile-use-cases-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -474,54 +618,34 @@ export const MobileTechHubPage: React.FC = () => {
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Mobile applications can support workflows where users need
-                access to enterprise processes, customer services, field
-                data or device capabilities away from a traditional desktop
-                environment.
+                Mobile apps can extend selected business processes to users
+                working away from desktop systems, including field teams,
+                service personnel and customers.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  icon: MapPin,
-                  title: "Field Inspections",
-                  text: "Capture inspection information, location data, media and field observations from mobile devices.",
-                },
-                {
-                  icon: Workflow,
-                  title: "Workflow Operations",
-                  text: "Move approvals, assignments, status updates and operational actions into mobile workflows.",
-                },
-                {
-                  icon: Camera,
-                  title: "Scanning & Evidence",
-                  text: "Use camera and scanning capabilities for QR, barcode, document or visual evidence workflows.",
-                },
-                {
-                  icon: Bell,
-                  title: "Alerts & Notifications",
-                  text: "Deliver application updates, reminders and workflow events through mobile notifications.",
-                },
-              ].map((useCase) => {
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {useCases.map((useCase) => {
                 const Icon = useCase.icon;
 
                 return (
                   <article
                     key={useCase.title}
-                    className="rounded-xl border border-border bg-background p-6"
+                    className="rounded-xl border border-border bg-background p-6 transition-colors hover:border-amber-500/40"
                   >
-                    <Icon
-                      className="h-6 w-6 text-amber-500"
-                      aria-hidden="true"
-                    />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
                     <h3 className="mt-4 font-display text-lg font-bold text-foreground">
                       {useCase.title}
                     </h3>
 
-                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                      {useCase.text}
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {useCase.description}
                     </p>
                   </article>
                 );
@@ -530,16 +654,13 @@ export const MobileTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            SECURITY
-        ======================================================= */}
-
+        {/* Security */}
         <section
           aria-labelledby="mobile-security-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
               <div className="lg:col-span-7">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Mobile Security
@@ -549,37 +670,27 @@ export const MobileTechHubPage: React.FC = () => {
                   id="mobile-security-heading"
                   className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Secure Authentication, Data & API Integration
+                  Secure Authentication, Data & API Communication
                 </h2>
 
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Mobile applications should protect sessions, API
-                  communication, sensitive data and user permissions
-                  according to the application's risk profile and backend
-                  architecture.
+                  Mobile security should be considered across the client,
+                  backend APIs, device storage, authentication flow and
+                  permissions. The exact controls depend on the data
+                  involved and the application's risk profile.
                 </p>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {[
-                    "Secure API Communication",
-                    "Role-Based Access",
-                    "Authentication & Session Controls",
-                    "Biometric Authentication",
-                    "Secure Local Data Handling",
-                    "Input & Payload Validation",
-                    "Media Upload Controls",
-                    "Error & Session Recovery",
-                  ].map((control) => (
+                  {securityControls.map((control) => (
                     <div
                       key={control}
-                      className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-3.5"
+                      className="flex items-start gap-2.5 rounded-lg border border-border bg-card p-3.5"
                     >
                       <ShieldCheck
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
-
-                      <span className="text-xs font-medium text-foreground">
+                      <span className="text-sm leading-5 text-foreground">
                         {control}
                       </span>
                     </div>
@@ -588,44 +699,25 @@ export const MobileTechHubPage: React.FC = () => {
               </div>
 
               <aside className="lg:col-span-5">
-                <div className="rounded-xl border border-border bg-card p-6">
+                <div className="h-full rounded-xl border border-border bg-card p-6 sm:p-7">
                   <div className="flex items-center gap-2">
                     <LockKeyhole
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
-
                     <h3 className="font-display text-lg font-bold text-foreground">
                       Security Design Priorities
                     </h3>
                   </div>
 
-                  <div className="mt-5 space-y-4">
-                    {[
-                      {
-                        title: "Least-Privilege Access",
-                        text: "Expose only the application data and workflows required for each user role.",
-                      },
-                      {
-                        title: "Backend-Centric Validation",
-                        text: "Critical validation and authorization should remain enforced by the backend rather than relying only on the mobile client.",
-                      },
-                      {
-                        title: "Controlled Device Storage",
-                        text: "Local application storage should be limited and structured around the data the application actually requires.",
-                      },
-                      {
-                        title: "Secure Integration",
-                        text: "Mobile applications can connect to defined APIs and services through controlled authentication and communication patterns.",
-                      },
-                    ].map((priority) => (
+                  <div className="mt-5 space-y-5">
+                    {securityPriorities.map((priority) => (
                       <div key={priority.title}>
                         <h4 className="text-sm font-bold text-foreground">
                           {priority.title}
                         </h4>
-
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {priority.text}
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                          {priority.description}
                         </p>
                       </div>
                     ))}
@@ -636,13 +728,10 @@ export const MobileTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            DELIVERY APPROACH
-        ======================================================= */}
-
+        {/* Delivery approach */}
         <section
           aria-labelledby="mobile-delivery-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="mb-8 max-w-3xl">
@@ -654,201 +743,205 @@ export const MobileTechHubPage: React.FC = () => {
                 id="mobile-delivery-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Mobile Application Engineering Process
+                A Structured Mobile Application Delivery Process
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                The delivery process aligns the mobile experience with
-                backend systems, device capabilities, connectivity
-                conditions and the operational workflow of the application.
+                Requirements, architecture, implementation and validation
+                are aligned to the intended user experience and agreed
+                technical scope.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {deliveryApproach.map((phase) => (
-                <article
-                  key={phase.step}
-                  className="rounded-xl border border-border bg-background p-6"
-                >
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-                    PHASE {phase.step}
-                  </span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {deliveryApproach.map((phase) => {
+                const Icon = phase.icon;
 
-                  <h3 className="mt-3 font-display text-base font-bold text-foreground">
-                    {phase.title}
-                  </h3>
+                return (
+                  <article
+                    key={phase.step}
+                    className="rounded-xl border border-border bg-background p-6"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                        PHASE {phase.step}
+                      </span>
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                    {phase.description}
-                  </p>
-                </article>
-              ))}
+                    <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                      {phase.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {phase.description}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CONSULTATION
-        ======================================================= */}
-
+        {/* Engagement models */}
         <section
-          aria-labelledby="mobile-consultation-heading"
-          className="bg-background py-14"
+          aria-labelledby="mobile-partnerships-heading"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-3xl">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                    Mobile App Consultation
-                  </p>
+            <div className="mb-8 max-w-3xl">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Flexible Collaboration
+              </p>
 
-                  <h2
-                    id="mobile-consultation-heading"
-                    className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+              <h2
+                id="mobile-partnerships-heading"
+                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+              >
+                Mobile Development Projects & Technology Partnerships
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                Whether you need a new mobile product or additional
+                engineering support for an existing delivery team, discuss
+                the scope, responsibilities and preferred engagement model
+                with ADYANTA Technologies.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {engagementModels.map((model) => {
+                const Icon = model.icon;
+
+                return (
+                  <article
+                    key={model.title}
+                    className="rounded-xl border border-border bg-card p-5 transition-all hover:border-amber-500/40 hover:shadow-sm sm:p-6"
                   >
-                    Define Your Android or iOS Application Scope
-                  </h2>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    Discuss application workflows, offline requirements,
-                    APIs, notifications, GPS, device integrations,
-                    authentication and backend architecture with the
-                    ADYANTA Technologies team.
-                  </p>
-                </div>
+                    <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                      {model.title}
+                    </h3>
 
-                <Link
-                  to="/get-a-quote"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Request Mobile App Scope
-                  <ArrowRight
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  />
-                </Link>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {model.description}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="mt-7 flex flex-col gap-4 rounded-xl border border-amber-500/30 bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              <div>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Planning a mobile project or delivery partnership?
+                </h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  Share the target platforms, required features, integration
+                  needs and expected engagement model.
+                </p>
               </div>
+
+              <Link
+                to="/get-a-quote"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+              >
+                Discuss a Project
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            INTERNAL SEO NAVIGATION
-        ======================================================= */}
-
+        {/* Related navigation */}
         <section
-          aria-labelledby="mobile-navigation-heading"
-          className="border-t border-border/60 bg-card py-14"
+          aria-labelledby="mobile-related-heading"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="rounded-xl border border-border bg-background p-6 sm:p-8">
-              <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
-                </p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Explore More
+              </p>
 
-                <h2
-                  id="mobile-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
-                >
-                  Explore ADYANTA Technologies
-                </h2>
+              <h2
+                id="mobile-related-heading"
+                className="font-display text-2xl font-bold text-foreground"
+              >
+                Explore ADYANTA Technologies
+              </h2>
 
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Explore software services, enterprise technologies,
-                  industries and verified production capabilities related
-                  to mobile application engineering.
-                </p>
-              </div>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+                Explore related software services, enterprise technology
+                capabilities and examples of work relevant to your project.
+              </p>
 
               <nav
-                aria-label="Mobile technology related navigation"
+                aria-label="Related technology pages"
                 className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Software Services
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-                  <ExternalLink
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-between rounded-lg bg-amber-500 px-4 py-3 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Contact ADYANTA
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {relatedLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="inline-flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:hover:text-amber-400"
+                  >
+                    {item.label}
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-500"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            FINAL CTA
-        ======================================================= */}
-
-        <section className="border-t border-border/60 bg-background py-14">
+        {/* Final CTA */}
+        <section
+          aria-labelledby="mobile-final-cta-heading"
+          className="border-t border-border/60 bg-background py-16 sm:py-20"
+        >
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
               From Origin to Infinity
             </p>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build Your Next Mobile Application
+            <h2
+              id="mobile-final-cta-heading"
+              className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+            >
+              Bring Your Mobile App Idea to the Next Stage
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Plan an Android or iOS application for enterprise users,
-              field teams, customers or citizen-facing services with
-              architecture aligned to your business and backend systems.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Discuss an Android or iOS application, an offline-capable
+              field workflow, a backend integration or mobile development
+              support for your existing delivery team.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 Start Your Mobile Project
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-card px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex items-center justify-center rounded-md border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 Contact ADYANTA
               </Link>
@@ -859,3 +952,5 @@ export const MobileTechHubPage: React.FC = () => {
     </div>
   );
 };
+
+export default MobileTechHubPage;

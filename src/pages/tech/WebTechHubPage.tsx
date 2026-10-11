@@ -13,27 +13,248 @@ import {
   Workflow,
   LockKeyhole,
   FileSearch,
-  ExternalLink,
+  // ExternalLink,
+  Smartphone,
+  Layers3,
+  Accessibility,
+  Handshake,
+  ClipboardCheck,
+  Rocket,
+  // Network,
 } from "lucide-react";
 
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+const PAGE_URL = `${SITE_URL}/web-development`;
+
+const capabilities = [
+  {
+    icon: Globe,
+    title: "Corporate Website Development",
+    description:
+      "Create responsive corporate websites with clear information architecture, service pages, brand-aligned layouts and conversion-focused user journeys.",
+    points: [
+      "Corporate and service websites",
+      "Landing pages and lead-generation flows",
+      "Responsive navigation and layouts",
+    ],
+  },
+  {
+    icon: Code2,
+    title: "React & TypeScript Applications",
+    description:
+      "Develop component-driven frontend experiences with reusable UI patterns, typed application logic and maintainable routing structures.",
+    points: [
+      "Reusable component architecture",
+      "Structured routes and page layouts",
+      "Typed frontend development",
+    ],
+  },
+  {
+    icon: Zap,
+    title: "Performance Engineering",
+    description:
+      "Improve loading and interaction experience through appropriate asset handling, rendering improvements, image optimization and delivery configuration.",
+    points: [
+      "Asset and image optimization",
+      "Rendering and bundle review",
+      "Core Web Vitals-oriented improvements",
+    ],
+  },
+  {
+    icon: Search,
+    title: "Technical SEO Architecture",
+    description:
+      "Build search-friendly page structures with relevant metadata, canonical URLs, semantic headings, internal links and appropriate structured data.",
+    points: [
+      "Metadata and canonical management",
+      "Internal linking architecture",
+      "Indexability and structured data",
+    ],
+  },
+  {
+    icon: Database,
+    title: "CMS & Content Operations",
+    description:
+      "Support managed content workflows for services, portfolios, articles, FAQs, media and other business website content.",
+    points: [
+      "Content model planning",
+      "CMS and API integration",
+      "Maintainable publishing workflows",
+    ],
+  },
+  {
+    icon: ShieldCheck,
+    title: "Web Security & Access Controls",
+    description:
+      "Build security considerations into web application design through validation, authentication, authorization and secure integration patterns.",
+    points: [
+      "Input validation",
+      "Access-control design",
+      "Secure API integration",
+    ],
+  },
+];
+
+const architectureAreas = [
+  "Responsive Web Architecture",
+  "React & TypeScript Frontends",
+  "Reusable Component Systems",
+  "REST API Integration",
+  "CMS & Content Management",
+  "Technical SEO Metadata",
+  "Canonical URL Management",
+  "JSON-LD Structured Data",
+  "Responsive Image Optimization",
+  "Caching & Asset Optimization",
+  "Semantic HTML & Accessibility",
+  "Application Security Controls",
+];
+
+const seoCapabilities = [
+  "Title & Meta Description Planning",
+  "Canonical URL Management",
+  "Semantic Heading Hierarchy",
+  "Breadcrumb Navigation",
+  "Contextual Internal Linking",
+  "Open Graph Metadata",
+  "Relevant JSON-LD Schema",
+  "XML Sitemap Compatibility",
+  "Robots & Indexability Review",
+  "Image Alt Text & Optimization",
+  "Mobile-Friendly Page Layouts",
+  "Search-Intent-Based Content",
+];
+
+const performancePriorities = [
+  {
+    icon: Gauge,
+    title: "Loading & Runtime Performance",
+    description:
+      "Review asset sizes, rendering behavior, code delivery and caching opportunities based on the actual application and hosting setup.",
+  },
+  {
+    icon: Accessibility,
+    title: "Accessibility & Usability",
+    description:
+      "Use semantic HTML, keyboard-friendly interactions, accessible labels, visible focus indicators and appropriate contrast.",
+  },
+  {
+    icon: LockKeyhole,
+    title: "Security & Data Handling",
+    description:
+      "Consider validation, authorization, secure form processing, API permissions and safe handling of application errors.",
+  },
+];
+
+const deliveryPhases = [
+  {
+    step: "01",
+    icon: ClipboardCheck,
+    title: "Discovery & Information Architecture",
+    description:
+      "Define business objectives, target audiences, content hierarchy, navigation, required pages and integration requirements.",
+  },
+  {
+    step: "02",
+    icon: Layers3,
+    title: "UI & Application Architecture",
+    description:
+      "Plan responsive layouts, component structure, frontend patterns, content models and application integration boundaries.",
+  },
+  {
+    step: "03",
+    icon: Code2,
+    title: "Development & Optimization",
+    description:
+      "Implement the agreed website or application features, responsive behavior, SEO foundations and performance improvements.",
+  },
+  {
+    step: "04",
+    icon: Rocket,
+    title: "Testing & Production Handover",
+    description:
+      "Validate layouts, forms, navigation, metadata, accessibility and integrations within the agreed release scope.",
+  },
+];
+
+const engagementModels = [
+  {
+    icon: Globe,
+    title: "Corporate Website Projects",
+    description:
+      "Build or modernize a corporate website with service architecture, business messaging, responsive layouts and lead-generation journeys.",
+  },
+  {
+    icon: Workflow,
+    title: "Web Application Development",
+    description:
+      "Develop application interfaces, business workflows, dashboards and API-connected experiences around defined functional requirements.",
+  },
+  {
+    icon: Search,
+    title: "Technical SEO Improvements",
+    description:
+      "Review and improve metadata, canonicalization, semantic structure, internal navigation, structured data and indexability foundations.",
+  },
+  {
+    icon: Handshake,
+    title: "White-Label & Delivery Partnerships",
+    description:
+      "Discuss scoped frontend engineering, website implementation and technical support for agencies, IT providers and delivery partners.",
+  },
+];
+
+const relatedLinks = [
+  {
+    to: "/services",
+    title: "Software Services",
+    description:
+      "Explore software development and engineering services.",
+  },
+  {
+    to: "/technology",
+    title: "Technology",
+    description:
+      "Explore technology practices and implementation capabilities.",
+  },
+  {
+    to: "/portfolio",
+    title: "Portfolio",
+    description:
+      "Review available project and implementation examples.",
+  },
+  {
+    to: "/contact",
+    title: "Contact ADYANTA",
+    description:
+      "Discuss a website, application or technical SEO requirement.",
+  },
+];
 
 export const WebTechHubPage: React.FC = () => {
   const webSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
-    "@id": `${SITE_URL}/web-development#service`,
+    "@id": `${PAGE_URL}#service`,
     name: "Corporate Web Development & Technical SEO Services",
     description:
-      "ADYANTA Technologies develops high-performance corporate websites, React and TypeScript web applications, enterprise portals, CMS platforms and technical SEO architectures.",
-    url: `${SITE_URL}/web-development`,
-    serviceType:
-      "Corporate Web Development and Technical SEO",
+      "ADYANTA Technologies provides corporate website development, React and TypeScript web application engineering, CMS integration, technical SEO architecture, performance optimization and web security engineering.",
+    url: PAGE_URL,
+    serviceType: [
+      "Corporate Web Development",
+      "Web Application Development",
+      "React and TypeScript Development",
+      "Technical SEO",
+      "CMS Integration",
+      "Web Performance Optimization",
+      "Web Application Security",
+    ],
     provider: {
       "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
       name: "ADYANTA Technologies Pvt. Ltd.",
       url: SITE_URL,
     },
@@ -57,19 +278,19 @@ export const WebTechHubPage: React.FC = () => {
     ],
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `${SITE_URL}/web-development#webpage`,
-      url: `${SITE_URL}/web-development`,
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
     },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Web Development Capabilities",
       itemListElement: [
         "Corporate Website Development",
-        "React & TypeScript Development",
+        "React and TypeScript Applications",
         "Enterprise Web Applications",
-        "Technical SEO",
-        "Structured Data & Schema",
-        "Content Management Systems",
+        "Technical SEO Architecture",
+        "Structured Data Implementation",
+        "CMS and Content Integration",
         "Performance Optimization",
         "Web Security",
         "API Integration",
@@ -85,119 +306,21 @@ export const WebTechHubPage: React.FC = () => {
     },
   };
 
-  const capabilities = [
-    {
-      icon: Globe,
-      title: "Corporate Web Platforms",
-      description:
-        "Design responsive corporate websites and enterprise web platforms around brand requirements, business workflows, content architecture and conversion paths.",
-    },
-    {
-      icon: Code2,
-      title: "React & TypeScript Applications",
-      description:
-        "Build maintainable frontend architectures using component-driven development, structured routing, reusable UI systems and typed application logic.",
-    },
-    {
-      icon: Zap,
-      title: "Performance Optimization",
-      description:
-        "Optimize assets, rendering, images, application structure and delivery workflows to improve practical page performance and user experience.",
-    },
-    {
-      icon: Search,
-      title: "Technical SEO Architecture",
-      description:
-        "Implement crawlable page structures, metadata, canonical URLs, internal linking, structured data and search-friendly content architecture.",
-    },
-    {
-      icon: Database,
-      title: "CMS & Content Operations",
-      description:
-        "Connect websites with administrative content workflows for services, portfolios, articles, FAQs, media and other managed website content.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Web Security & Access Controls",
-      description:
-        "Apply appropriate authentication, authorization, input validation, secure API integration and application-level security practices.",
-    },
-  ];
-
-  const architectureAreas = [
-    "Responsive Web Architecture",
-    "React & TypeScript Frontends",
-    "Reusable Component Systems",
-    "REST API Integration",
-    "CMS & Content Management",
-    "Technical SEO Metadata",
-    "Canonical & Internal Linking",
-    "JSON-LD Structured Data",
-    "Responsive Image Optimization",
-    "Caching & Asset Optimization",
-    "Accessibility & Semantic HTML",
-    "Application Security Controls",
-  ];
-
-  const deliveryApproach = [
-    {
-      step: "01",
-      title: "Discovery & Information Architecture",
-      description:
-        "Define business objectives, target users, content hierarchy, page structure, navigation and required integrations.",
-    },
-    {
-      step: "02",
-      title: "UI & Application Architecture",
-      description:
-        "Establish component structure, page layouts, frontend patterns, content models and backend integration requirements.",
-    },
-    {
-      step: "03",
-      title: "Development & Optimization",
-      description:
-        "Implement the website or web application with responsive behavior, performance work, SEO foundations and required functionality.",
-    },
-    {
-      step: "04",
-      title: "Validation & Production",
-      description:
-        "Validate responsive behavior, forms, links, metadata, accessibility, integrations and production configuration before release.",
-    },
-  ];
-
-  const seoCapabilities = [
-    "Title & Meta Description Architecture",
-    "Canonical URL Management",
-    "Semantic Heading Structure",
-    "Breadcrumb Navigation",
-    "Internal Link Architecture",
-    "Open Graph & Social Metadata",
-    "JSON-LD Structured Data",
-    "Sitemap-Friendly Page Structure",
-    "Indexability Controls",
-    "Image Alt Text & Optimization",
-    "Mobile Responsive Experience",
-    "Search-Focused Content Architecture",
-  ];
-
   return (
     <div className="flex min-h-screen flex-col">
       <SeoHead
-        title="Corporate Web Development, React & Technical SEO | ADYANTA Technologies"
-        description="Explore ADYANTA Technologies' corporate web development capabilities including React, TypeScript, enterprise web platforms, CMS, technical SEO, structured data, performance optimization, responsive architecture and web security."
+        title="Corporate Web Development, React & Technical SEO | ADYANTA"
+        description="ADYANTA Technologies delivers corporate website development, React and TypeScript applications, CMS integration, technical SEO, structured data, performance optimization and secure web architecture."
         canonicalPath="/web-development"
         schemaData={webSchema}
       />
 
-      {/* ======================================================
-          HERO
-      ======================================================= */}
+      {/* Hero */}
 
       <BreadcrumbHero
-        title="High-Performance Corporate Web Development"
-        subtitle="Build responsive corporate websites, enterprise web applications and search-friendly digital platforms with modern frontend architecture, technical SEO, content management and security controls."
-        badge="Frontend & Web Architecture Technology Practice"
+        title="Corporate Web Development & Web Applications"
+        subtitle="Build responsive corporate websites, enterprise web applications and search-friendly digital platforms with maintainable frontend architecture, technical SEO and practical security controls."
+        badge="Web Engineering & Digital Architecture"
         breadcrumbs={[
           {
             label: "Technology",
@@ -210,119 +333,161 @@ export const WebTechHubPage: React.FC = () => {
         bgImage="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1920&auto=format&fit=crop"
       />
 
-      <main>
-        {/* ======================================================
-            INTRODUCTION
-        ======================================================= */}
+      <main id="main-content">
+        {/* Overview */}
 
         <section
           aria-labelledby="web-overview-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-8">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Web Engineering Practice
                 </p>
 
-                <h1
+                <h2
                   id="web-overview-heading"
                   className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
                 >
-                  Corporate Websites, Enterprise Web Applications & Technical SEO
-                </h1>
+                  Corporate Websites, Enterprise Applications & Technical SEO
+                </h2>
+
+                <p className="mt-5 max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base">
+                  ADYANTA Technologies develops web platforms around business
+                  objectives, content architecture, usability, maintainability
+                  and discoverability. Project scope can range from corporate
+                  websites and service portals to React-based interfaces,
+                  integrated business applications and content-managed
+                  platforms.
+                </p>
 
                 <p className="mt-4 max-w-4xl text-sm leading-7 text-muted-foreground">
-                  ADYANTA Technologies develops modern web platforms around
-                  performance, maintainability, responsive experience,
-                  discoverability and business requirements. Projects can
-                  range from corporate websites and content-managed portals
-                  to React-based enterprise applications and integrated
-                  digital platforms.
+                  The implementation approach depends on your requirements,
+                  existing systems, content operations, integrations and
+                  release environment. Technical SEO, responsive behavior,
+                  accessibility and application security can be considered
+                  throughout the delivery process.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                    <Globe
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                    Web Development
-                  </span>
+                  {[
+                    {
+                      label: "Web Development",
+                      icon: Globe,
+                    },
+                    {
+                      label: "Technical SEO",
+                      icon: Search,
+                    },
+                    {
+                      label: "Performance",
+                      icon: Gauge,
+                    },
+                    {
+                      label: "Responsive UX",
+                      icon: Smartphone,
+                    },
+                  ].map((item) => {
+                    const Icon = item.icon;
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <Search
-                      className="h-3.5 w-3.5 text-amber-500"
-                      aria-hidden="true"
-                    />
-                    Technical SEO
-                  </span>
+                    return (
+                      <span
+                        key={item.label}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground"
+                      >
+                        <Icon
+                          className="h-3.5 w-3.5 text-amber-500"
+                          aria-hidden="true"
+                        />
+                        {item.label}
+                      </span>
+                    );
+                  })}
+                </div>
 
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-foreground">
-                    <Gauge
-                      className="h-3.5 w-3.5 text-amber-500"
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    to="/get-a-quote"
+                    className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Discuss Your Web Project
+                    <ArrowRight
+                      className="h-4 w-4"
                       aria-hidden="true"
                     />
-                    Performance Engineering
-                  </span>
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center justify-center rounded-md border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Contact ADYANTA
+                  </Link>
                 </div>
               </div>
 
-              <aside className="lg:col-span-4">
-                <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <Code2
-                      className="h-5 w-5 text-amber-500"
-                      aria-hidden="true"
-                    />
+              <aside
+                aria-labelledby="web-focus-heading"
+                className="lg:col-span-4"
+              >
+                <div className="h-full rounded-xl border border-border bg-card p-6 shadow-sm sm:p-7">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
+                      <Code2
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                    <h2 className="font-display text-lg font-bold text-foreground">
+                    <h3
+                      id="web-focus-heading"
+                      className="font-display text-lg font-bold text-foreground"
+                    >
                       Web Engineering Focus
-                    </h2>
+                    </h3>
                   </div>
 
-                  <div className="mt-5 space-y-3">
+                  <ul className="mt-6 space-y-4">
                     {[
-                      "Corporate websites and digital platforms",
-                      "React and TypeScript applications",
-                      "Responsive component architectures",
+                      "Corporate websites and service platforms",
+                      "React and TypeScript interfaces",
+                      "Responsive component architecture",
                       "Technical SEO and structured data",
-                      "CMS and content workflows",
-                      "API and third-party integrations",
-                      "Web security and accessibility",
+                      "CMS and API integrations",
+                      "Performance and accessibility",
+                      "Application security controls",
                     ].map((item) => (
-                      <div
+                      <li
                         key={item}
-                        className="flex items-start gap-2.5"
+                        className="flex items-start gap-3"
                       >
                         <CheckCircle2
                           className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                           aria-hidden="true"
                         />
 
-                        <span className="text-xs leading-5 text-muted-foreground">
+                        <span className="text-sm leading-6 text-muted-foreground">
                           {item}
                         </span>
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CAPABILITIES
-        ======================================================= */}
+        {/* Core capabilities */}
 
         <section
           aria-labelledby="web-capabilities-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-8 max-w-3xl">
+            <div className="mb-9 max-w-3xl">
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                 Core Capabilities
               </p>
@@ -331,40 +496,57 @@ export const WebTechHubPage: React.FC = () => {
                 id="web-capabilities-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Corporate Web & Application Development Capabilities
+                Corporate Web & Application Development Services
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Website architecture can be tailored for content-heavy
-                corporate environments, enterprise workflows, marketing
-                operations, customer portals or application-driven business
-                systems.
+              <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
+                Plan the right web architecture for corporate communication,
+                marketing operations, managed content, customer-facing
+                experiences and application-driven business workflows.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {capabilities.map((capability) => {
                 const Icon = capability.icon;
 
                 return (
                   <article
                     key={capability.title}
-                    className="group rounded-xl border border-border bg-background p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
+                    className="group flex h-full flex-col rounded-xl border border-border bg-background p-6 transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10 transition-colors group-hover:bg-amber-500/15">
                       <Icon
                         className="h-5 w-5 text-amber-500"
                         aria-hidden="true"
                       />
                     </div>
 
-                    <h3 className="mt-5 font-display text-lg font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                    <h3 className="mt-5 font-display text-lg font-bold text-foreground">
                       {capability.title}
                     </h3>
 
-                    <p className="mt-3 text-xs leading-6 text-muted-foreground">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       {capability.description}
                     </p>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-border pt-4">
+                      {capability.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2"
+                        >
+                          <CheckCircle2
+                            className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                            aria-hidden="true"
+                          />
+
+                          <span className="text-xs leading-5 text-muted-foreground">
+                            {point}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 );
               })}
@@ -372,16 +554,14 @@ export const WebTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            WEB ARCHITECTURE
-        ======================================================= */}
+        {/* Architecture */}
 
         <section
           aria-labelledby="web-architecture-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Application Architecture
@@ -391,75 +571,95 @@ export const WebTechHubPage: React.FC = () => {
                   id="web-architecture-heading"
                   className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Modern Web Architecture Components
+                  Maintainable, Responsive Web Architecture
                 </h2>
 
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Web platforms can combine frontend components, backend
-                  services, content systems, APIs and SEO infrastructure into
-                  a maintainable architecture matched to the project's
-                  business requirements.
+                  A well-structured website connects its frontend, content,
+                  application logic and integrations without making future
+                  maintenance unnecessarily difficult. Architecture choices
+                  should reflect project complexity, expected usage and
+                  operational needs.
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {architectureAreas.map((area) => (
-                    <div
+                    <li
                       key={area}
-                      className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-3.5"
+                      className="flex items-start gap-3 rounded-lg border border-border bg-card p-4"
                     >
                       <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
-                      <span className="text-xs font-medium text-foreground">
+                      <span className="text-sm leading-5 text-foreground">
                         {area}
                       </span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
 
-              <aside className="lg:col-span-5">
-                <div className="rounded-xl border border-border bg-card p-6">
-                  <div className="flex items-center gap-2">
+              <aside
+                aria-labelledby="web-flow-heading"
+                className="lg:col-span-5"
+              >
+                <div className="rounded-xl border border-border bg-card p-6 sm:p-7">
+                  <div className="flex items-center gap-3">
                     <Workflow
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
 
-                    <h3 className="font-display text-lg font-bold text-foreground">
-                      Content & Application Flow
+                    <h3
+                      id="web-flow-heading"
+                      className="font-display text-lg font-bold text-foreground"
+                    >
+                      How the Platform Fits Together
                     </h3>
                   </div>
 
-                  <div className="mt-5 space-y-4">
+                  <div className="mt-6 space-y-5">
                     {[
                       {
-                        title: "User Interface",
-                        text: "Responsive pages and application views provide the primary interaction layer for visitors and users.",
+                        title: "Presentation Layer",
+                        description:
+                          "Responsive pages and interface components deliver the visitor or user experience.",
                       },
                       {
-                        title: "Application Logic",
-                        text: "Frontend and backend logic process forms, workflows, content and business rules.",
+                        title: "Application Layer",
+                        description:
+                          "Frontend and backend logic support forms, workflows, validation and business rules.",
                       },
                       {
-                        title: "Data & APIs",
-                        text: "Structured data and APIs connect the web layer to business applications and external services.",
+                        title: "Content & Data Layer",
+                        description:
+                          "CMS platforms, databases and APIs provide managed content and application data.",
                       },
                       {
-                        title: "Search & Content Layer",
-                        text: "Metadata, structured data and internal linking support discoverability alongside managed content.",
+                        title: "Discovery & Measurement",
+                        description:
+                          "Metadata, internal links, indexability settings and analytics integrations support ongoing site evaluation.",
                       },
-                    ].map((area) => (
-                      <div key={area.title}>
-                        <h4 className="text-sm font-bold text-foreground">
-                          {area.title}
-                        </h4>
+                    ].map((item, index) => (
+                      <div
+                        key={item.title}
+                        className="flex gap-3"
+                      >
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-500/10 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                          0{index + 1}
+                        </div>
 
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {area.text}
-                        </p>
+                        <div>
+                          <h4 className="text-sm font-bold text-foreground">
+                            {item.title}
+                          </h4>
+
+                          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                            {item.description}
+                          </p>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -469,16 +669,14 @@ export const WebTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            TECHNICAL SEO
-        ======================================================= */}
+        {/* Technical SEO */}
 
         <section
           aria-labelledby="web-seo-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-7">
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                   Search Architecture
@@ -488,74 +686,91 @@ export const WebTechHubPage: React.FC = () => {
                   id="web-seo-heading"
                   className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Technical SEO & Search-Friendly Web Architecture
+                  Technical SEO Built Into Website Structure
                 </h2>
 
                 <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                  Technical SEO is treated as part of the web architecture,
-                  covering page metadata, canonicalization, semantic
-                  structure, internal navigation, structured data, indexing
-                  controls and image optimization.
+                  Technical SEO establishes the foundations that help search
+                  engines discover, understand and process relevant pages.
+                  Implementation can include metadata, canonical URLs,
+                  semantic structure, internal links, structured data and
+                  indexability configuration.
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {seoCapabilities.map((capability) => (
-                    <div
-                      key={capability}
-                      className="flex items-center gap-2.5 rounded-lg border border-border bg-background p-3.5"
+                <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {seoCapabilities.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 rounded-lg border border-border bg-background p-4"
                     >
                       <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
-                      <span className="text-xs font-medium text-foreground">
-                        {capability}
+                      <span className="text-sm leading-5 text-foreground">
+                        {item}
                       </span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
+
+                <p className="mt-5 text-xs leading-5 text-muted-foreground">
+                  Technical SEO improvements help establish a search-friendly
+                  foundation but do not guarantee rankings, indexing or
+                  specific traffic outcomes.
+                </p>
               </div>
 
-              <aside className="lg:col-span-5">
-                <div className="rounded-xl border border-border bg-background p-6">
-                  <div className="flex items-center gap-2">
+              <aside
+                aria-labelledby="seo-priorities-heading"
+                className="lg:col-span-5"
+              >
+                <div className="rounded-xl border border-border bg-background p-6 sm:p-7">
+                  <div className="flex items-center gap-3">
                     <FileSearch
                       className="h-5 w-5 text-amber-500"
                       aria-hidden="true"
                     />
 
-                    <h3 className="font-display text-lg font-bold text-foreground">
+                    <h3
+                      id="seo-priorities-heading"
+                      className="font-display text-lg font-bold text-foreground"
+                    >
                       Search & Content Priorities
                     </h3>
                   </div>
 
-                  <div className="mt-5 space-y-4">
+                  <div className="mt-6 space-y-5">
                     {[
                       {
-                        title: "Crawlable Structure",
-                        text: "Use semantic HTML, clear headings and accessible navigation so important content is discoverable by users and search systems.",
+                        title: "Clear Page Purpose",
+                        description:
+                          "Give each important page a distinct purpose, useful content and appropriate metadata.",
                       },
                       {
-                        title: "Intent-Based Pages",
-                        text: "Create dedicated service, technology, industry and case-study pages around clear information architecture.",
+                        title: "Crawlable Navigation",
+                        description:
+                          "Use descriptive internal links and meaningful page relationships.",
                       },
                       {
-                        title: "Structured Data",
-                        text: "Use appropriate schema markup to describe organizations, services, articles, FAQs and page relationships.",
+                        title: "Relevant Structured Data",
+                        description:
+                          "Describe supported entities and services using suitable schema types without inventing claims.",
                       },
                       {
-                        title: "Internal Linking",
-                        text: "Connect related pages through contextual internal links that support both users and site discovery.",
+                        title: "Content Quality",
+                        description:
+                          "Align page content with visitor needs and search intent instead of relying on keyword repetition.",
                       },
-                    ].map((priority) => (
-                      <div key={priority.title}>
+                    ].map((item) => (
+                      <div key={item.title}>
                         <h4 className="text-sm font-bold text-foreground">
-                          {priority.title}
+                          {item.title}
                         </h4>
 
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {priority.text}
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                          {item.description}
                         </p>
                       </div>
                     ))}
@@ -566,99 +781,70 @@ export const WebTechHubPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            PERFORMANCE & SECURITY
-        ======================================================= */}
+        {/* Performance, accessibility and security */}
 
         <section
-          aria-labelledby="web-performance-heading"
-          className="bg-background py-14"
+          aria-labelledby="web-quality-heading"
+          className="bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-8 max-w-3xl">
+            <div className="mb-9 max-w-3xl">
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                Operational Priorities
+                Quality & Reliability
               </p>
 
               <h2
-                id="web-performance-heading"
+                id="web-quality-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Performance, Accessibility & Web Security
+                Performance, Accessibility & Security
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                A production website should balance visual quality,
-                functionality, performance, accessibility and security
-                rather than optimizing one concern in isolation.
+              <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-base">
+                A production-ready web platform should balance performance,
+                usability, accessibility, security and maintainability
+                according to its business context.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <article className="rounded-xl border border-border bg-card p-6">
-                <Zap
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {performancePriorities.map((item) => {
+                const Icon = item.icon;
 
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Performance Engineering
-                </h3>
+                return (
+                  <article
+                    key={item.title}
+                    className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-amber-500/40"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-500/10">
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Optimize bundles, images, rendering, caching and page
-                  structure according to the actual application architecture
-                  and content requirements.
-                </p>
-              </article>
+                    <h3 className="mt-5 font-display text-lg font-bold text-foreground">
+                      {item.title}
+                    </h3>
 
-              <article className="rounded-xl border border-border bg-card p-6">
-                <ShieldCheck
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
-
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Accessibility
-                </h3>
-
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Use semantic HTML, accessible labels, keyboard navigation,
-                  visible focus states and appropriate ARIA support where
-                  required.
-                </p>
-              </article>
-
-              <article className="rounded-xl border border-border bg-card p-6">
-                <LockKeyhole
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
-
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Web Security
-                </h3>
-
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Apply validation, authentication, authorization, secure
-                  integrations and appropriate application-level security
-                  practices.
-                </p>
-              </article>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            DELIVERY APPROACH
-        ======================================================= */}
+        {/* Delivery process */}
 
         <section
           aria-labelledby="web-delivery-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-8 max-w-3xl">
+            <div className="mb-9 max-w-3xl">
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                 Delivery Method
               </p>
@@ -667,51 +853,129 @@ export const WebTechHubPage: React.FC = () => {
                 id="web-delivery-heading"
                 className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                Web Design, Development & Deployment Process
+                From Discovery to Production Handover
               </h2>
 
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                Web delivery follows a structured process from information
-                architecture and frontend implementation through SEO,
-                testing and production deployment.
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                A structured delivery process helps align page architecture,
+                development, integrations and validation with agreed
+                requirements.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {deliveryApproach.map((phase) => (
-                <article
-                  key={phase.step}
-                  className="rounded-xl border border-border bg-background p-6"
+            <ol className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {deliveryPhases.map((phase) => {
+                const Icon = phase.icon;
+
+                return (
+                  <li
+                    key={phase.step}
+                    className="rounded-xl border border-border bg-background p-6"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold tracking-wider text-amber-600 dark:text-amber-400">
+                        PHASE {phase.step}
+                      </span>
+
+                      <Icon
+                        className="h-5 w-5 text-amber-500"
+                        aria-hidden="true"
+                      />
+                    </div>
+
+                    <h3 className="mt-5 font-display text-base font-bold text-foreground">
+                      {phase.title}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                      {phase.description}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </section>
+
+        {/* Engagement models */}
+
+        <section
+          aria-labelledby="web-engagement-heading"
+          className="bg-background py-14 sm:py-16"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-4">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                  Engagement Options
+                </p>
+
+                <h2
+                  id="web-engagement-heading"
+                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  <span className="font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
-                    PHASE {phase.step}
-                  </span>
+                  Web Engineering for Your Delivery Model
+                </h2>
 
-                  <h3 className="mt-3 font-display text-base font-bold text-foreground">
-                    {phase.title}
-                  </h3>
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                  Start with a new website, improve an existing platform or
+                  discuss scoped engineering support for an ongoing delivery
+                  pipeline.
+                </p>
 
-                  <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                    {phase.description}
-                  </p>
-                </article>
-              ))}
+                <Link
+                  to="/get-a-quote"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-amber-600 transition-colors hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400 dark:hover:text-amber-300"
+                >
+                  Discuss an engagement
+                  <ArrowRight
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+                {engagementModels.map((model) => {
+                  const Icon = model.icon;
+
+                  return (
+                    <article
+                      key={model.title}
+                      className="rounded-xl border border-border bg-card p-5 sm:p-6"
+                    >
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                        <Icon
+                          className="h-5 w-5 text-amber-500"
+                          aria-hidden="true"
+                        />
+                      </div>
+
+                      <h3 className="mt-4 font-display text-base font-bold text-foreground">
+                        {model.title}
+                      </h3>
+
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        {model.description}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CONSULTATION CTA
-        ======================================================= */}
+        {/* Consultation CTA */}
 
         <section
           aria-labelledby="web-consultation-heading"
-          className="bg-background py-14"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div className="max-w-3xl">
+            <div className="overflow-hidden rounded-2xl border border-amber-500/20 bg-background">
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                <div className="p-6 sm:p-9 lg:col-span-8 lg:p-10">
                   <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                     Web Platform Consultation
                   </p>
@@ -720,137 +984,147 @@ export const WebTechHubPage: React.FC = () => {
                     id="web-consultation-heading"
                     className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                   >
-                    Plan Your Corporate Website or Web Application
+                    What Do You Need Your Website to Achieve?
                   </h2>
 
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                    Discuss website architecture, React development, CMS,
-                    technical SEO, performance, APIs, accessibility or
-                    enterprise web application requirements with ADYANTA
-                    Technologies.
+                  <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+                    Share your business objectives, required pages,
+                    application workflows, content requirements and
+                    integration needs. The scope can then be discussed
+                    against your project priorities.
                   </p>
+
+                  <ul className="mt-5 space-y-2.5">
+                    {[
+                      "Corporate website or service platform",
+                      "React application or business workflow",
+                      "Technical SEO and performance improvements",
+                    ].map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-sm text-muted-foreground"
+                      >
+                        <CheckCircle2
+                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <Link
-                  to="/get-a-quote"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Request Web Platform Consultation
-                  <ArrowRight
-                    className="h-4 w-4"
-                    aria-hidden="true"
-                  />
-                </Link>
+                <div className="flex flex-col justify-center gap-3 border-t border-border bg-amber-500/5 p-6 sm:p-9 lg:col-span-4 lg:border-l lg:border-t-0">
+                  <Link
+                    to="/get-a-quote"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Request a Project Quote
+                    <ArrowRight
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    className="inline-flex w-full items-center justify-center rounded-md border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  >
+                    Contact ADYANTA
+                  </Link>
+
+                  <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
+                    Scope, dependencies and deliverables are agreed before
+                    implementation begins.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            INTERNAL SEO NAVIGATION
-        ======================================================= */}
+        {/* Related navigation */}
 
         <section
           aria-labelledby="web-navigation-heading"
-          className="border-t border-border/60 bg-card py-14"
+          className="bg-background py-12 sm:py-14"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-background p-6 sm:p-8">
-              <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
-                </p>
+            <div className="mb-7 max-w-3xl">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Explore More
+              </p>
 
-                <h2
-                  id="web-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
-                >
-                  Explore ADYANTA Technologies
-                </h2>
-
-                <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Explore software services, technology practices,
-                  enterprise solutions and verified production capabilities
-                  related to web engineering.
-                </p>
-              </div>
-
-              <nav
-                aria-label="Web development related navigation"
-                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              <h2
+                id="web-navigation-heading"
+                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Software Services
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                Explore ADYANTA Technologies
+              </h2>
 
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-                  <ExternalLink
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-between rounded-lg bg-amber-500 px-4 py-3 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Contact ADYANTA
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </nav>
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                Explore related software engineering, technology and
+                project information.
+              </p>
             </div>
+
+            <nav
+              aria-label="Related technology pages"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {relatedLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="group rounded-xl border border-border bg-card p-5 transition-all hover:border-amber-500/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="font-display text-sm font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                      {item.title}
+                    </span>
+
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-500 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </span>
+
+                  <span className="mt-2 block text-xs leading-5 text-muted-foreground">
+                    {item.description}
+                  </span>
+                </Link>
+              ))}
+            </nav>
           </div>
         </section>
 
-        {/* ======================================================
-            FINAL CTA
-        ======================================================= */}
+        {/* Final CTA */}
 
-        <section className="border-t border-border/60 bg-background py-14">
+        <section
+          aria-labelledby="web-final-cta-heading"
+          className="border-t border-border/60 bg-card py-14 sm:py-16"
+        >
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
               From Origin to Infinity
             </p>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build a High-Performance Digital Platform
+            <h2
+              id="web-final-cta-heading"
+              className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+            >
+              Build a Better Digital Experience
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Plan your corporate website, enterprise web application,
-              React platform, CMS implementation or technical SEO
-              architecture with ADYANTA Technologies.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Plan a corporate website, React application, CMS integration
+              or technical SEO initiative with ADYANTA Technologies.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-amber-500 px-6 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 sm:w-auto"
               >
                 Start Your Web Project
                 <ArrowRight
@@ -861,7 +1135,7 @@ export const WebTechHubPage: React.FC = () => {
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-card px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex w-full items-center justify-center rounded-md border border-amber-500 bg-background px-6 py-3 text-sm font-semibold text-amber-600 transition-colors hover:bg-amber-500 hover:text-[#071A3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:text-amber-400 sm:w-auto"
               >
                 Contact ADYANTA
               </Link>
@@ -872,3 +1146,5 @@ export const WebTechHubPage: React.FC = () => {
     </div>
   );
 };
+
+export default WebTechHubPage;

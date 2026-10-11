@@ -1,15 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+
+import React, { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  Terminal,
   ArrowRight,
-  Search,
-  CheckCircle2,
-  ShieldCheck,
-  Filter,
-  X,
+  // CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Code2,
+  Filter,
+  Search,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,29 +21,86 @@ import { CORE_SERVICES } from "@/data/mockData";
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 const ITEMS_PER_PAGE = 6;
 
+const PAGE_TITLE =
+  "Software Development & IT Consulting Services | ADYANTA Technologies";
+
+const PAGE_DESCRIPTION =
+  "Explore ADYANTA Technologies' software engineering services, including custom software, web and mobile applications, enterprise systems, AI automation, cloud, DevOps and digital transformation.";
+
+const normalizeText = (value: string) =>
+  value.trim().toLocaleLowerCase();
+
+const parsePage = (value: string | null): number => {
+  if (!value || !/^\d+$/.test(value)) return 1;
+
+  const page = Number(value);
+
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+};
+
+const updateSearchParams = (
+  current: URLSearchParams,
+  updates: Record<string, string | null>,
+) => {
+  const next = new URLSearchParams(current);
+
+  Object.entries(updates).forEach(([key, value]) => {
+    if (value === null || value === "") {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+  });
+
+  return next;
+};
+
+const getServiceSearchText = (service: (typeof CORE_SERVICES)[number]) =>
+  [
+    service.title,
+    service.category,
+    service.shortDesc,
+    service.overview,
+    ...(service.technologies ?? []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLocaleLowerCase();
+
+const ServiceIcon = () => (
+  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10">
+    <Code2
+      className="h-5 w-5 text-amber-600 dark:text-amber-400"
+      aria-hidden="true"
+    />
+  </div>
+);
+
 export const ServicesIndexPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const pageParam = Number(searchParams.get("page") || "1");
-
-  const initialPage =
-    Number.isFinite(pageParam) && pageParam > 0
-      ? Math.floor(pageParam)
-      : 1;
-
-  const [currentPage, setCurrentPage] = useState(initialPage);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const searchQuery = searchParams.get("q") ?? "";
+  const requestedCategory = searchParams.get("category") ?? "all";
+  const requestedPage = parsePage(searchParams.get("page"));
 
   const categories = useMemo(() => {
     const uniqueCategories = Array.from(
-      new Set(CORE_SERVICES.map((service) => service.category)),
-    );
+      new Set(
+        CORE_SERVICES.map((service) => service.category).filter(
+          (category): category is string =>
+            typeof category === "string" && category.trim().length > 0,
+        ),
+      ),
+    ).sort((a, b) => a.localeCompare(b));
 
     return ["all", ...uniqueCategories];
   }, []);
 
-  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const selectedCategory = categories.includes(requestedCategory)
+    ? requestedCategory
+    : "all";
+
+  const normalizedSearch = normalizeText(searchQuery);
 
   const filteredServices = useMemo(() => {
     return CORE_SERVICES.filter((service) => {
@@ -51,45 +108,46 @@ export const ServicesIndexPage: React.FC = () => {
         selectedCategory === "all" ||
         service.category === selectedCategory;
 
-      if (!normalizedSearch) {
-        return matchesCategory;
-      }
+      if (!matchesCategory) return false;
+      if (!normalizedSearch) return true;
 
-      const searchableContent = [
-        service.title,
-        service.category,
-        service.shortDesc,
-        service.overview,
-        ...(service.technologies || []),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      return (
-        matchesCategory &&
-        searchableContent.includes(normalizedSearch)
-      );
+      return getServiceSearchText(service).includes(normalizedSearch);
     });
-  }, [normalizedSearch, selectedCategory]);
+  }, [selectedCategory, normalizedSearch]);
 
   const totalPages = Math.max(
     1,
     Math.ceil(filteredServices.length / ITEMS_PER_PAGE),
   );
 
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  /*
+   * Normalize invalid query parameters and out-of-range pages.
+   * Search, category and pagination remain shareable via the URL.
+   */
   useEffect(() => {
-    const safePage = Math.min(currentPage, totalPages);
+    const needsNormalization =
+      searchParams.get("page") !==
+        (currentPage === 1 ? null : String(currentPage)) ||
+      (requestedCategory !== "all" &&
+        selectedCategory !== requestedCategory);
 
-    if (safePage !== currentPage) {
-      setCurrentPage(safePage);
+    if (!needsNormalization) return;
 
-      setSearchParams(
-        safePage === 1 ? {} : { page: String(safePage) },
-        { replace: true },
-      );
-    }
-  }, [currentPage, totalPages, setSearchParams]);
+    const next = updateSearchParams(searchParams, {
+      page: currentPage === 1 ? null : String(currentPage),
+      category: selectedCategory === "all" ? null : selectedCategory,
+    });
+
+    setSearchParams(next, { replace: true });
+  }, [
+    currentPage,
+    requestedCategory,
+    selectedCategory,
+    searchParams,
+    setSearchParams,
+  ]);
 
   const paginatedServices = useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -100,63 +158,62 @@ export const ServicesIndexPage: React.FC = () => {
     );
   }, [currentPage, filteredServices]);
 
-  const goToPage = (page: number) => {
-    const safePage = Math.max(1, Math.min(page, totalPages));
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 || selectedCategory !== "all";
 
-    setCurrentPage(safePage);
-
-    setSearchParams(
-      safePage === 1 ? {} : { page: String(safePage) },
-    );
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
+  const updateFilters = (
+    updates: Record<string, string | null>,
+    replace = false,
+  ) => {
+    const next = updateSearchParams(searchParams, {
+      ...updates,
+      page: null,
     });
+
+    setSearchParams(next, { replace });
   };
 
   const handleSearchChange = (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    setSearchQuery(event.target.value);
-    setCurrentPage(1);
-
-    if (searchParams.get("page")) {
-      setSearchParams({}, { replace: true });
-    }
+    updateFilters({
+      q: event.target.value || null,
+    });
   };
 
   const handleCategoryChange = (category: string) => {
-    setSelectedCategory(category);
-    setCurrentPage(1);
-
-    if (searchParams.get("page")) {
-      setSearchParams({}, { replace: true });
-    }
+    updateFilters({
+      category: category === "all" ? null : category,
+    });
   };
 
   const clearFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory("all");
-    setCurrentPage(1);
     setSearchParams({}, { replace: true });
   };
 
-  const hasActiveFilters =
-    Boolean(searchQuery.trim()) || selectedCategory !== "all";
+  const goToPage = (page: number) => {
+    const safePage = Math.max(1, Math.min(page, totalPages));
 
-  const getPageUrl = (page: number) =>
-    page <= 1 ? "/services" : `/services?page=${page}`;
+    const next = updateSearchParams(searchParams, {
+      page: safePage === 1 ? null : String(safePage),
+    });
 
-  const servicesSchema = useMemo(() => {
-    return {
+    setSearchParams(next);
+
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const servicesSchema = useMemo(
+    () => ({
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "@id": `${SITE_URL}/services#webpage`,
       url: `${SITE_URL}/services`,
-      name: "Enterprise Services & Software Engineering Solutions",
-      description:
-        "Explore ADYANTA Technologies' software engineering, enterprise application, AI, cloud, cybersecurity, mobile, web and digital transformation services.",
+      name: "Software Development & IT Consulting Services",
+      description: PAGE_DESCRIPTION,
+      inLanguage: "en",
       about: {
         "@type": "Organization",
         name: "ADYANTA Technologies Pvt. Ltd.",
@@ -168,117 +225,138 @@ export const ServicesIndexPage: React.FC = () => {
         itemListElement: CORE_SERVICES.map((service, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          url: `${SITE_URL}/services/${service.slug}`,
           name: service.title,
+          url: `${SITE_URL}/services/${service.slug}`,
         })),
       },
-    };
-  }, []);
+    }),
+    [],
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
       <SeoHead
-        title="Enterprise Services & Software Engineering Solutions"
-        description="Explore ADYANTA Technologies' complete software engineering service catalog including custom software, Laravel, React, enterprise applications, AI automation, cloud, DevOps, cybersecurity, mobile apps and digital transformation."
+        title={PAGE_TITLE}
+        description={PAGE_DESCRIPTION}
         canonicalPath="/services"
         schemaData={servicesSchema}
       />
 
       <BreadcrumbHero
-        title="End-to-End Enterprise Services"
-        subtitle="Precision software development, e-governance systems, and architectural consulting built for reliability, data sovereignty, and measurable business impact."
-        badge={`${CORE_SERVICES.length} Core Engineering Disciplines`}
+        title="Software Development & IT Services"
+        subtitle="Explore software engineering, enterprise applications, web platforms, automation and technology consulting capabilities for your next project."
+        badge={`${CORE_SERVICES.length} Service Categories & Offerings`}
         breadcrumbs={[{ label: "Services" }]}
         bgImage="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1920&auto=format&fit=crop"
       />
 
-      <main>
-        {/* Search & Filters */}
+      <main id="main-content" className="flex-1">
+        {/* Search and filters */}
         <section
           aria-labelledby="services-filter-heading"
-          className="border-b border-border/60 bg-card py-8"
+          className="border-b border-border/70 bg-card py-7 sm:py-9"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="flex flex-col gap-5">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                  <div className="mr-1 flex items-center gap-2 text-xs font-semibold text-foreground">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="space-y-5">
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-3 flex items-center gap-2">
                     <Filter
                       className="h-4 w-4 text-amber-500"
                       aria-hidden="true"
                     />
-                    <span id="services-filter-heading">
-                      Filter Services
-                    </span>
+
+                    <h2
+                      id="services-filter-heading"
+                      className="text-sm font-bold text-foreground"
+                    >
+                      Find the Right Service
+                    </h2>
                   </div>
 
                   <div
                     className="flex flex-wrap gap-2"
                     role="group"
-                    aria-label="Service categories"
+                    aria-label="Filter services by category"
                   >
                     {categories.map((category) => {
-                      const isActive = selectedCategory === category;
+                      const active = selectedCategory === category;
 
                       return (
                         <button
                           key={category}
                           type="button"
-                          onClick={() =>
-                            handleCategoryChange(category)
-                          }
-                          aria-pressed={isActive}
-                          className={`rounded-full px-3 py-1.5 text-xs capitalize transition-all focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                            isActive
-                              ? "bg-amber-500 font-bold text-[#071A3D] shadow-md shadow-amber-500/20"
+                          onClick={() => handleCategoryChange(category)}
+                          aria-pressed={active}
+                          className={`min-h-9 rounded-full px-3.5 py-2 text-xs font-medium capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 ${
+                            active
+                              ? "bg-amber-500 font-bold text-[#071A3D]"
                               : "border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
                           }`}
                         >
-                          {category === "all"
-                            ? "All Services"
-                            : category}
+                          {category === "all" ? "All Services" : category}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div className="relative w-full md:w-80">
-                  <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                <div className="w-full lg:max-w-sm">
+                  <label
+                    htmlFor="services-search"
+                    className="mb-2 block text-sm font-semibold text-foreground"
+                  >
+                    Search services
+                  </label>
 
-                  <Input
-                    id="services-search"
-                    name="services-search"
-                    type="search"
-                    placeholder="Search services or technology..."
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    aria-label="Search services or technology"
-                    className="h-10 pl-9 pr-3 text-xs"
-                  />
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+
+                    <Input
+                      id="services-search"
+                      name="q"
+                      type="search"
+                      placeholder="Try React, Laravel, cloud..."
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                      maxLength={120}
+                      className="h-11 pl-9 pr-10"
+                    />
+
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateFilters({ q: null })
+                        }
+                        aria-label="Clear search"
+                        className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
                 <p
-                  className="text-xs text-muted-foreground"
+                  className="text-sm text-muted-foreground"
                   role="status"
                   aria-live="polite"
+                  aria-atomic="true"
                 >
-                  Showing{" "}
-                  <span className="font-semibold text-foreground">
+                  Found{" "}
+                  <span className="font-bold text-foreground">
                     {filteredServices.length}
                   </span>{" "}
-                  {filteredServices.length === 1
-                    ? "service"
-                    : "services"}
+                  {filteredServices.length === 1 ? "service" : "services"}
                   {selectedCategory !== "all" && (
                     <>
-                      {" "}
-                      in{" "}
+                      {" "}in{" "}
                       <span className="font-semibold text-foreground">
                         {selectedCategory}
                       </span>
@@ -290,13 +368,10 @@ export const ServicesIndexPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
+                    className="inline-flex min-h-9 items-center gap-2 rounded-md px-2 text-sm font-semibold text-amber-700 hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400"
                   >
-                    <X
-                      className="h-3.5 w-3.5"
-                      aria-hidden="true"
-                    />
-                    Clear Filters
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    Clear all filters
                   </button>
                 )}
               </div>
@@ -304,152 +379,145 @@ export const ServicesIndexPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Services Grid */}
+        {/* Service listing */}
         <section
           aria-labelledby="services-grid-heading"
-          className="bg-background py-14"
+          className="bg-background py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="mb-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <header className="mb-8 max-w-3xl">
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
                 Engineering Capabilities
               </p>
 
               <h2
                 id="services-grid-heading"
-                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+                className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
               >
-                Software Development & Digital Transformation Services
+                Software Engineering & Digital Solutions
               </h2>
 
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
-                Explore software engineering services designed for
-                enterprise applications, e-governance, automation,
-                cloud, cybersecurity, AI and scalable digital
-                platforms.
+              <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                Explore the service areas relevant to your business
+                requirements, technical environment and delivery goals.
+                Open an individual service page to learn more about its
+                scope and technologies.
               </p>
-            </div>
+            </header>
 
             {paginatedServices.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {paginatedServices.map((service) => (
-                  <article
-                    key={service.id}
-                    className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-3 text-xs">
-                        <span className="rounded bg-muted px-2.5 py-1 font-medium text-foreground/80">
-                          {service.category}
-                        </span>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {paginatedServices.map((service) => {
+                  const technologies = service.technologies ?? [];
+                  const description =
+                    service.shortDesc || service.overview;
 
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                          <ShieldCheck
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          Enterprise
-                        </span>
-                      </div>
+                  return (
+                    <article
+                      key={service.id}
+                      className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-lg sm:p-6"
+                    >
+                      <div className="flex flex-1 flex-col">
+                        <div className="flex items-start justify-between gap-3">
+                          <ServiceIcon />
 
-                      <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
-                          <Terminal
-                            className="h-4 w-4 text-amber-500"
-                            aria-hidden="true"
-                          />
+                          <span className="rounded-full border border-border bg-muted/50 px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                            {service.category}
+                          </span>
                         </div>
 
-                        <h3 className="font-display text-xl font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
+                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
                           <Link
                             to={`/services/${service.slug}`}
-                            className="focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                            className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                           >
                             {service.title}
                           </Link>
                         </h3>
+
+                        <p className="mt-3 line-clamp-4 text-sm leading-6 text-muted-foreground">
+                          {description ||
+                            "Explore this service to learn more about its scope and potential applications."}
+                        </p>
+
+                        {technologies.length > 0 && (
+                          <div className="mt-5">
+                            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-foreground/80">
+                              Technologies
+                            </h4>
+
+                            <div className="flex flex-wrap gap-1.5">
+                              {technologies.slice(0, 5).map((technology) => (
+                                <span
+                                  key={technology}
+                                  className="rounded-md border border-border/70 bg-muted/50 px-2 py-1 font-mono text-[11px] text-muted-foreground"
+                                >
+                                  {technology}
+                                </span>
+                              ))}
+
+                              {technologies.length > 5 && (
+                                <span className="rounded-md bg-muted px-2 py-1 text-[11px] text-muted-foreground">
+                                  +{technologies.length - 5} more
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
 
-                      <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                        {service.overview ||
-                          service.shortDesc}
-                      </p>
-
-                      <div className="space-y-2 pt-2">
-                        <span className="block text-[11px] font-semibold uppercase tracking-wider text-foreground/90">
-                          Core Technologies
-                        </span>
-
-                        <div className="flex flex-wrap gap-1.5">
-                          {service.technologies
-                            .slice(0, 5)
-                            .map((technology) => (
-                              <span
-                                key={technology}
-                                className="rounded bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
-                              >
-                                {technology}
-                              </span>
-                            ))}
-                        </div>
+                      <div className="mt-6 border-t border-border/70 pt-4">
+                        <Link
+                          to={`/services/${service.slug}`}
+                          className="inline-flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-amber-500 px-4 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                        >
+                          Explore Service
+                          <ArrowRight
+                            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Link>
                       </div>
-                    </div>
-
-                    <div className="mt-5 border-t border-border/50 pt-5">
-                      <Link
-                        to={`/services/${service.slug}`}
-                        className="inline-flex w-full items-center justify-between rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                      >
-                        <span>Full Specifications</span>
-
-                        <ArrowRight
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               <div
-                className="rounded-xl border border-dashed border-border bg-card p-10 text-center"
+                className="rounded-2xl border border-dashed border-border bg-card px-5 py-12 text-center sm:px-10"
                 role="status"
               >
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10">
                   <Search
-                    className="h-5 w-5 text-amber-500"
+                    className="h-5 w-5 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
                 </div>
 
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  No services found
+                <h3 className="mt-4 font-display text-xl font-bold text-foreground">
+                  No matching services
                 </h3>
 
-                <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-muted-foreground">
-                  No service matches the current search and category
-                  filters. Try another keyword or clear the filters.
+                <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                  Try a different keyword or select another category to
+                  discover available services.
                 </p>
 
-                <button
+                <Button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                  className="mt-5 bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
                 >
-                  <X
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                  Reset Filters
-                </button>
+                  <X className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Clear Filters
+                </Button>
               </div>
             )}
 
             {/* Pagination */}
             {filteredServices.length > ITEMS_PER_PAGE && (
               <nav
-                aria-label="Services pagination"
+                aria-label="Services pages"
                 className="mt-10 flex flex-wrap items-center justify-center gap-2"
               >
                 <Button
@@ -457,37 +525,33 @@ export const ServicesIndexPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => goToPage(currentPage - 1)}
-                  disabled={currentPage === 1}
-                  className="text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                  aria-label="Go to previous services page"
+                  disabled={currentPage <= 1}
+                  aria-label="Previous page"
                 >
-                  <ChevronLeft
-                    className="mr-1 h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
+                  <ChevronLeft className="mr-1 h-4 w-4" aria-hidden="true" />
                   Previous
                 </Button>
 
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-wrap justify-center gap-1.5">
                   {Array.from(
                     { length: totalPages },
                     (_, index) => index + 1,
                   ).map((page) => {
-                    const isActive = currentPage === page;
+                    const active = currentPage === page;
 
                     return (
                       <Button
                         key={page}
                         type="button"
-                        variant="outline"
+                        variant={active ? "default" : "outline"}
                         size="sm"
                         onClick={() => goToPage(page)}
-                        aria-current={isActive ? "page" : undefined}
-                        aria-label={`Go to services page ${page}`}
+                        aria-current={active ? "page" : undefined}
+                        aria-label={`Page ${page}`}
                         className={
-                          isActive
-                            ? "bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                            : "text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                          active
+                            ? "bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
+                            : ""
                         }
                       >
                         {page}
@@ -501,170 +565,140 @@ export const ServicesIndexPage: React.FC = () => {
                   variant="outline"
                   size="sm"
                   onClick={() => goToPage(currentPage + 1)}
-                  disabled={currentPage === totalPages}
-                  className="text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                  aria-label="Go to next services page"
+                  disabled={currentPage >= totalPages}
+                  aria-label="Next page"
                 >
                   Next
-                  <ChevronRight
-                    className="ml-1 h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
+                  <ChevronRight className="ml-1 h-4 w-4" aria-hidden="true" />
                 </Button>
               </nav>
+            )}
+
+            {filteredServices.length > 0 && (
+              <p className="mt-4 text-center text-xs text-muted-foreground">
+                Showing{" "}
+                {(currentPage - 1) * ITEMS_PER_PAGE + 1}–
+                {Math.min(
+                  currentPage * ITEMS_PER_PAGE,
+                  filteredServices.length,
+                )}{" "}
+                of {filteredServices.length} services
+              </p>
             )}
           </div>
         </section>
 
-        {/* SEO Supporting Content */}
+        {/* Supporting service content */}
         <section
-          aria-labelledby="services-seo-heading"
-          className="border-t border-border/60 bg-card py-14"
+          aria-labelledby="service-capabilities-heading"
+          className="border-t border-border/70 bg-card py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Enterprise Technology Partner
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div className="lg:col-span-8">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
+                Technology Partner
+              </p>
+
+              <h2
+                id="service-capabilities-heading"
+                className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+              >
+                Software Engineering Aligned With Business Requirements
+              </h2>
+
+              <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">
+                <p>
+                  ADYANTA Technologies offers software engineering and
+                  technology consulting capabilities for organizations
+                  seeking custom applications, workflow improvements,
+                  platform modernization and system integrations.
                 </p>
 
-                <h2
-                  id="services-seo-heading"
-                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
-                >
-                  Custom Software Engineering for Enterprise,
-                  Government & Growing Organizations
-                </h2>
+                <p>
+                  Depending on the service and project scope, engagements
+                  may include web applications, enterprise platforms,
+                  APIs, automation, mobile solutions, cloud infrastructure
+                  and ongoing technical support.
+                </p>
 
-                <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">
-                  <p>
-                    ADYANTA Technologies provides custom software
-                    engineering and digital transformation services
-                    for organizations that need secure, maintainable
-                    and scalable technology platforms. Our service
-                    capabilities cover modern web development,
-                    enterprise applications, workflow automation,
-                    AI-enabled systems, cloud engineering and
-                    cybersecurity.
-                  </p>
-
-                  <p>
-                    From Laravel and React applications to ERP, CRM,
-                    HRMS, e-governance portals, mobile platforms,
-                    API integrations and cloud infrastructure, service
-                    architecture is aligned with the operational
-                    requirements of each project.
-                  </p>
-
-                  <p>
-                    Explore individual service pages to review the
-                    engineering scope, technologies, business use
-                    cases and implementation approach available
-                    through ADYANTA Technologies.
-                  </p>
-                </div>
+                <p>
+                  Each project should begin with a clear understanding of
+                  its business objectives, functional requirements,
+                  technical constraints, delivery timeline and budget.
+                  This helps establish an appropriate scope before
+                  implementation begins.
+                </p>
               </div>
-
-              <aside className="lg:col-span-4">
-                <div className="rounded-xl border border-border bg-background p-6">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2
-                      className="h-5 w-5 text-amber-500"
-                      aria-hidden="true"
-                    />
-
-                    <h3 className="font-display text-lg font-bold text-foreground">
-                      Explore More Capabilities
-                    </h3>
-                  </div>
-
-                  <nav
-                    aria-label="Services related navigation"
-                    className="mt-5 space-y-2"
-                  >
-                    <Link
-                      to="/technology"
-                      className="inline-flex w-full items-center justify-between rounded-md border border-amber-500 px-4 py-2.5 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                    >
-                      Technology Ecosystem
-                      <ArrowRight
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    <Link
-                      to="/industries"
-                      className="inline-flex w-full items-center justify-between rounded-md border border-amber-500 px-4 py-2.5 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                    >
-                      Industries We Serve
-                      <ArrowRight
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    <Link
-                      to="/portfolio"
-                      className="inline-flex w-full items-center justify-between rounded-md border border-amber-500 px-4 py-2.5 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                    >
-                      Verified Portfolio
-                      <ArrowRight
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    <Link
-                      to="/get-a-quote"
-                      className="inline-flex w-full items-center justify-between rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                    >
-                      Get a Project Quote
-                      <ArrowRight
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </nav>
-                </div>
-              </aside>
             </div>
+
+            <aside className="lg:col-span-4">
+              <div className="rounded-xl border border-border bg-background p-5 sm:p-6">
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Explore ADYANTA
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Learn more about our technology areas, project
+                  experience and engagement options.
+                </p>
+
+                <nav
+                  aria-label="Related ADYANTA pages"
+                  className="mt-5 space-y-2"
+                >
+                  {[
+                    { label: "Technology Ecosystem", to: "/technology" },
+                    { label: "Industries We Serve", to: "/industries" },
+                    { label: "Portfolio & Projects", to: "/portfolio" },
+                    { label: "Request a Project Quote", to: "/get-a-quote" },
+                  ].map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border px-3.5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                    >
+                      {item.label}
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </aside>
           </div>
         </section>
 
         {/* Final CTA */}
-        <section className="border-t border-border/60 bg-background py-14">
+        <section className="border-t border-border/70 bg-background py-14 sm:py-16">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
               From Origin to Infinity
             </p>
 
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build Your Next Digital System
+              Have a Project to Discuss?
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Discuss your software requirements, enterprise workflow,
-              AI automation, mobile application, cloud infrastructure
-              or digital transformation project with ADYANTA
-              Technologies.
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Share your business objectives, technical requirements and
+              expected timeline. Start a conversation about the right
+              software engineering approach for your organization.
             </p>
 
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
-                Start Your Project
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                Request a Project Quote
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-card px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-border bg-card px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 Contact ADYANTA
               </Link>
@@ -675,3 +709,5 @@ export const ServicesIndexPage: React.FC = () => {
     </div>
   );
 };
+
+export default ServicesIndexPage;

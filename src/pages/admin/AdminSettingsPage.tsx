@@ -671,7 +671,7 @@ export const AdminSettingsPage: FC = () => {
 
 type FormFieldProps = {
   label: string;
-  icon: typeof ShieldCheck;
+  icon: React.ComponentType<{ className?: string }>;
   required?: boolean;
   fullWidth?: boolean;
   helper?: string;

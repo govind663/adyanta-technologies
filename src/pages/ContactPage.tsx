@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -8,10 +9,9 @@ import {
   MessageSquare,
   Send,
   ArrowRight,
-  Building2,
-  CheckCircle2,
   ShieldCheck,
   ExternalLink,
+  CheckCircle2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -27,61 +27,79 @@ import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 
-export const ContactPage: React.FC = () => {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    mobile: "",
-    subject: "",
-    requirement: "",
-  });
+const BUSINESS_ADDRESS =
+  "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
 
+const BUSINESS_LATITUDE = 19.018535;
+const BUSINESS_LONGITUDE = 73.086573;
+
+interface ContactFormData {
+  name: string;
+  email: string;
+  mobile: string;
+  subject: string;
+  requirement: string;
+}
+
+const INITIAL_FORM: ContactFormData = {
+  name: "",
+  email: "",
+  mobile: "",
+  subject: "",
+  requirement: "",
+};
+
+const GOOGLE_MAPS_URL =
+  `https://www.google.com/maps/search/?api=1&query=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
+
+const GOOGLE_DIRECTIONS_URL =
+  `https://www.google.com/maps/dir/?api=1&destination=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
+
+const GOOGLE_MAPS_EMBED_URL =
+  `https://www.google.com/maps?q=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}&z=16&output=embed`;
+
+const SERVICE_OPTIONS = [
+  "Custom Software Development",
+  "Website Development",
+  "Web Application Development",
+  "Mobile App Development",
+  "ERP / CRM / HRMS",
+  "AI Automation",
+  "Cloud / DevOps",
+  "Cybersecurity",
+  "API Integration",
+  "Digital Transformation",
+  "Technical Consultation",
+  "Other",
+];
+
+const RELATED_LINKS = [
+  { label: "Software Services", to: "/services" },
+  { label: "Technology Ecosystem", to: "/technology" },
+  { label: "Industries We Serve", to: "/industries" },
+  { label: "Verified Portfolio", to: "/portfolio" },
+];
+
+export const ContactPage: React.FC = () => {
+  const [form, setForm] = useState<ContactFormData>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
 
-  /**
-   * ============================================================
-   * BUSINESS LOCATION
-   * ============================================================
-   */
-
-  const businessAddress =
-    "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
-
-  const businessLatitude = 19.018535;
-  const businessLongitude = 73.086573;
-
-  const businessCoordinates =
-    `${businessLatitude},${businessLongitude}`;
-
-  /**
-   * ============================================================
-   * GOOGLE MAP URLs
-   * ============================================================
-   */
-
-  const googleMapsUrl =
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      businessAddress,
-    )}`;
-
-  const googleDirectionsUrl =
-    `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-      businessAddress,
-    )}`;
-
-  const googleMapsEmbedUrl =
-    `https://www.google.com/maps?q=${businessLatitude},${businessLongitude}&z=17&output=embed`;
-
-  /**
-   * ============================================================
-   * FORM SUBMISSION
-   * ============================================================
-   */
+  const updateField = (
+    field: keyof ContactFormData,
+    value: string,
+  ) => {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+  };
 
   const handleSubmit = (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+
+    if (submitting) return;
 
     const name = form.name.trim();
     const email = form.email.trim();
@@ -90,31 +108,51 @@ export const ContactPage: React.FC = () => {
     const requirement = form.requirement.trim();
 
     if (!name || !email || !mobile || !requirement) {
-      toast.error(
-        "Please fill in your name, email, mobile, and message.",
-      );
+      toast.error("Please complete all required fields.");
       return;
     }
 
     if (name.length < 2) {
-      toast.error("Please enter a valid name.");
+      toast.error("Please enter your full name.");
       return;
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    if (name.length > 100) {
+      toast.error("Your name must be 100 characters or fewer.");
+      return;
+    }
+
+    if (
+      email.length > 150 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (mobile.replace(/\D/g, "").length < 10) {
-      toast.error("Please enter a valid mobile number.");
+    const mobileDigits = mobile.replace(/\D/g, "");
+
+    if (mobileDigits.length < 10 || mobileDigits.length > 15) {
+      toast.error(
+        "Enter a valid phone number with 10–15 digits, including your country code if applicable.",
+      );
+      return;
+    }
+
+    if (subject.length > 150) {
+      toast.error("Subject must be 150 characters or fewer.");
       return;
     }
 
     if (requirement.length < 10) {
       toast.error(
-        "Please provide a little more detail about your requirement.",
+        "Please describe your requirement in at least 10 characters.",
       );
+      return;
+    }
+
+    if (requirement.length > 3000) {
+      toast.error("Your message must be 3,000 characters or fewer.");
       return;
     }
 
@@ -125,429 +163,357 @@ export const ContactPage: React.FC = () => {
         name,
         email,
         mobile,
-        requirement: `[${subject || "General Contact"}] ${requirement}`,
+        requirement: subject
+          ? `[${subject}] ${requirement}`
+          : requirement,
         source: "Contact Form",
         pageUrl: "/contact",
         status: "New",
         priority: "Medium",
       });
 
-      setTimeout(() => {
-        setSubmitting(false);
+      setForm({ ...INITIAL_FORM });
 
-        toast.success(
-          "Your inquiry has been submitted successfully.",
-        );
-
-        setForm({
-          name: "",
-          email: "",
-          mobile: "",
-          subject: "",
-          requirement: "",
-        });
-      }, 400);
+      toast.success(
+        "Your inquiry has been submitted successfully.",
+      );
     } catch (error) {
       console.error("Contact form submission error:", error);
 
-      setSubmitting(false);
-
       toast.error(
-        "Unable to submit your inquiry. Please try again.",
+        "We could not submit your inquiry. Please try again.",
       );
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const businessSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": `${SITE_URL}/contact#localbusiness`,
+    name: "ADYANTA Technologies Pvt. Ltd.",
+    alternateName: "ADYANTA Technologies",
+    url: SITE_URL,
+    description:
+      "ADYANTA Technologies provides custom software development, web and mobile applications, enterprise solutions, ERP, CRM, AI automation, cloud, DevOps, cybersecurity and digital transformation services.",
+    telephone: COMPANY_INFO.phone,
+    email: COMPANY_INFO.email,
+    image:
+      `${SITE_URL}/assets/images/logo-mark.png`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Mansarover Complex, Sector-34, Kamothe",
+      addressLocality: "Navi Mumbai",
+      addressRegion: "Maharashtra",
+      postalCode: "410209",
+      addressCountry: "IN",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: BUSINESS_LATITUDE,
+      longitude: BUSINESS_LONGITUDE,
+    },
+    areaServed: [
+      { "@type": "City", name: "Navi Mumbai" },
+      { "@type": "City", name: "Mumbai" },
+      { "@type": "State", name: "Maharashtra" },
+      { "@type": "Country", name: "India" },
+    ],
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "09:00",
+        closes: "19:00",
+      },
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: COMPANY_INFO.phone,
+      email: COMPANY_INFO.email,
+      contactType: "customer service",
+      areaServed: "IN",
+      availableLanguage: ["English", "Hindi", "Marathi"],
+    },
+    sameAs: [COMPANY_INFO.whatsappUrl].filter(Boolean),
   };
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* ======================================================
-          SEO
-      ======================================================= */}
-
       <SeoHead
-        title="Contact ADYANTA Technologies | Software Company in Kamothe, Navi Mumbai"
-        description="Contact ADYANTA Technologies Pvt. Ltd. at Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India. Discuss custom software development, Laravel, React, ERP, CRM, AI automation, cloud, cybersecurity, mobile apps and digital transformation."
+        title="Contact ADYANTA Technologies | Software Company in Navi Mumbai"
+        description="Contact ADYANTA Technologies Pvt. Ltd. in Kamothe, Navi Mumbai for custom software, websites, mobile apps, ERP, CRM, AI automation, cloud, cybersecurity and digital transformation."
         canonicalPath="/contact"
-        schemaData={{
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          "@id": `${SITE_URL}/contact#localbusiness`,
-          name: "ADYANTA Technologies Pvt. Ltd.",
-          alternateName: "ADYANTA Technologies",
-          url: `${SITE_URL}/contact`,
-          description:
-            "ADYANTA Technologies Pvt. Ltd. provides custom software development, web and mobile application development, Laravel, PHP, React, ERP, CRM, HRMS, AI automation, cloud, DevOps, cybersecurity, API integration and digital transformation services.",
-          telephone: COMPANY_INFO.phone,
-          email: COMPANY_INFO.email,
-          image:
-            "https://adyanta.shivshaktiequipments.com/assets/images/logo-mark.png",
-          address: {
-            "@type": "PostalAddress",
-            streetAddress:
-              "Mansarover Complex, Sector-34, Kamothe",
-            addressLocality: "Navi Mumbai",
-            addressRegion: "Maharashtra",
-            postalCode: "410209",
-            addressCountry: "IN",
-          },
-          geo: {
-            "@type": "GeoCoordinates",
-            latitude: businessLatitude,
-            longitude: businessLongitude,
-          },
-          areaServed: [
-            {
-              "@type": "City",
-              name: "Navi Mumbai",
-            },
-            {
-              "@type": "City",
-              name: "Mumbai",
-            },
-            {
-              "@type": "State",
-              name: "Maharashtra",
-            },
-            {
-              "@type": "Country",
-              name: "India",
-            },
-          ],
-          openingHoursSpecification: [
-            {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: [
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday",
-              ],
-              opens: "09:00",
-              closes: "19:00",
-            },
-          ],
-          contactPoint: {
-            "@type": "ContactPoint",
-            telephone: COMPANY_INFO.phone,
-            email: COMPANY_INFO.email,
-            contactType: "customer service",
-            areaServed: "IN",
-            availableLanguage: [
-              "English",
-              "Hindi",
-              "Marathi",
-            ],
-          },
-          sameAs: [
-            COMPANY_INFO.whatsappUrl,
-          ],
-        }}
+        schemaData={businessSchema}
       />
-
-      {/* ======================================================
-          BREADCRUMB HERO
-      ======================================================= */}
 
       <BreadcrumbHero
         title="Contact ADYANTA Technologies"
-        subtitle="Contact ADYANTA Technologies Pvt. Ltd. at Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra for custom software development, enterprise solutions, AI automation, ERP, CRM, cloud, cybersecurity and digital transformation."
-        badge="Connect With Our Technology Team"
-        breadcrumbs={[
-          {
-            label: "Contact Us",
-          },
-        ]}
+        subtitle="Tell us about your business goals, technology challenges or upcoming project. Our team is ready to discuss the right solution for your requirements."
+        badge="Let's Discuss Your Project"
+        breadcrumbs={[{ label: "Contact Us" }]}
         bgImage="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1920&auto=format&fit=crop"
       />
 
       <main>
-        {/* ======================================================
-            MAIN CONTACT SECTION
-        ======================================================= */}
-
+        {/* Contact overview */}
         <section
           aria-labelledby="contact-overview-heading"
-          className="bg-background py-16"
+          className="bg-background py-14 sm:py-20"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              {/* ==================================================
-                  COMPANY INFORMATION
-              ================================================== */}
-
-              <section
-                aria-labelledby="contact-overview-heading"
-                className="space-y-8 lg:col-span-5"
-              >
-                <header className="space-y-3">
-                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                    Office Location
-                  </span>
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+              {/* Company information */}
+              <section className="space-y-7 lg:col-span-5">
+                <header className="space-y-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                    Get in Touch
+                  </p>
 
                   <h1
                     id="contact-overview-heading"
                     className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
                   >
-                    ADYANTA Technologies Office
+                    Let's Talk About Your Next Project
                   </h1>
 
                   <p className="text-sm leading-7 text-muted-foreground">
-                    Connect with ADYANTA Technologies for software
-                    development, enterprise technology solutions,
-                    digital transformation, AI automation and
-                    technical partnerships in Kamothe, Navi Mumbai
-                    and across India.
+                    Whether you need a new digital product, business
+                    automation or an enterprise software solution,
+                    share your goals with us. We will help you identify
+                    the next steps.
                   </p>
                 </header>
 
-                <div className="space-y-4">
-                  {/* ADDRESS */}
-                  <article className="rounded-xl border border-border bg-card p-4 transition-all hover:border-amber-500/40 hover:shadow-sm">
-                    <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-                        <MapPin
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        />
+                <div className="grid gap-3">
+                  <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <MapPin className="h-5 w-5" aria-hidden="true" />
                       </div>
 
-                      <div>
-                        <h2 className="text-xs font-bold text-foreground">
-                          Business Address
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Visit Our Office
                         </h2>
 
-                        <address className="mt-1 not-italic text-xs leading-relaxed text-muted-foreground">
-                          {businessAddress}
+                        <address className="mt-1 text-sm not-italic leading-6 text-muted-foreground">
+                          {BUSINESS_ADDRESS}
                         </address>
 
                         <a
-                          href={googleDirectionsUrl}
+                          href={GOOGLE_DIRECTIONS_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
+                          className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-400"
                         >
                           Get Directions
-                          <ExternalLink
-                            className="h-3 w-3"
-                            aria-hidden="true"
-                          />
+                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                         </a>
                       </div>
                     </div>
                   </article>
 
-                  {/* PHONE */}
-                  <article className="rounded-xl border border-border bg-card p-4 transition-all hover:border-amber-500/40 hover:shadow-sm">
-                    <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-                        <Phone
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        />
+                  <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <Phone className="h-5 w-5" aria-hidden="true" />
                       </div>
 
-                      <div>
-                        <h2 className="text-xs font-bold text-foreground">
-                          Phone / WhatsApp
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Call Our Team
                         </h2>
 
                         <a
-                          href={`tel:${COMPANY_INFO.phone.replace(
-                            /\s+/g,
-                            "",
-                          )}`}
-                          className="mt-1 block text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
+                          href={`tel:${COMPANY_INFO.phone.replace(/[^\d+]/g, "")}`}
+                          className="mt-1 inline-block break-words text-sm text-muted-foreground hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         >
                           {COMPANY_INFO.phone}
                         </a>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Discuss your project or request a consultation.
+                        </p>
                       </div>
                     </div>
                   </article>
 
-                  {/* EMAIL */}
-                  <article className="rounded-xl border border-border bg-card p-4 transition-all hover:border-amber-500/40 hover:shadow-sm">
-                    <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-                        <Mail
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        />
+                  <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <Mail className="h-5 w-5" aria-hidden="true" />
                       </div>
 
-                      <div>
-                        <h2 className="text-xs font-bold text-foreground">
-                          Official Email
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Email Us
                         </h2>
 
                         <a
                           href={`mailto:${COMPANY_INFO.email}`}
-                          className="mt-1 block break-all text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
+                          className="mt-1 inline-block break-all text-sm text-muted-foreground hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         >
                           {COMPANY_INFO.email}
                         </a>
+
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Send us your requirements and project details.
+                        </p>
                       </div>
                     </div>
                   </article>
 
-                  {/* HOURS */}
-                  <article className="rounded-xl border border-border bg-card p-4 transition-all hover:border-amber-500/40 hover:shadow-sm">
-                    <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
-                        <Clock
-                          className="h-4 w-4"
-                          aria-hidden="true"
-                        />
+                  <article className="rounded-xl border border-border bg-card p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                        <Clock className="h-5 w-5" aria-hidden="true" />
                       </div>
 
-                      <div>
-                        <h2 className="text-xs font-bold text-foreground">
-                          Operating Hours
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-foreground">
+                          Business Hours
                         </h2>
 
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {COMPANY_INFO.hours} (Indian Standard
-                          Time)
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                          {COMPANY_INFO.hours}
+                        </p>
+
+                        <p className="text-xs text-muted-foreground">
+                          Indian Standard Time (IST)
                         </p>
                       </div>
                     </div>
                   </article>
                 </div>
 
-                {/* WHATSAPP */}
-                <article className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6">
-                  <div className="space-y-3">
-                    <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                      <MessageSquare
-                        className="h-4 w-4 text-emerald-700"
-                        aria-hidden="true"
-                      />
-                      Instant WhatsApp Consultation
-                    </h2>
+                {/* WhatsApp consultation */}
+                <article className="rounded-xl border border-emerald-600/20 bg-emerald-600/5 p-5 sm:p-6">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-700 dark:text-emerald-400">
+                      <MessageSquare className="h-5 w-5" aria-hidden="true" />
+                    </div>
 
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Need a project discussion, software consultation
-                      or technical clarification? Connect directly
-                      with our team through WhatsApp.
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base font-bold text-foreground">
+                        Prefer WhatsApp?
+                      </h2>
 
-                    <a
-                      href={COMPANY_INFO.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
-                    >
-                      <MessageSquare
-                        className="h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-                      Start WhatsApp Chat
-                      <ExternalLink
-                        className="h-3 w-3"
-                        aria-hidden="true"
-                      />
-                    </a>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        Start a conversation with our team about your
+                        project or technical requirements.
+                      </p>
+
+                      <a
+                        href={COMPANY_INFO.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                      >
+                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                        Chat on WhatsApp
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
                 </article>
               </section>
 
-              {/* ==================================================
-                  CONTACT FORM
-              ================================================== */}
-
+              {/* Inquiry form */}
               <section
                 aria-labelledby="contact-form-heading"
                 className="lg:col-span-7"
               >
-                <div className="space-y-6 rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
-                  <header className="space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                      Project Consultation
-                    </span>
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:p-9">
+                  <header className="mb-7 space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                      Project Enquiry
+                    </p>
 
                     <h2
                       id="contact-form-heading"
-                      className="font-display text-2xl font-bold text-foreground"
+                      className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                     >
-                      Submit Your Project Inquiry
+                      Tell Us What You Need
                     </h2>
 
-                    <p className="text-xs leading-6 text-muted-foreground">
-                      Tell us about your software, website, mobile
-                      app, ERP, CRM, AI automation, cloud,
-                      cybersecurity or digital transformation
-                      requirements. Our team will review your inquiry.
+                    <p className="text-sm leading-6 text-muted-foreground">
+                      Complete the form below so we can understand
+                      your requirements. Fields marked with{" "}
+                      <span className="font-semibold text-amber-600">*</span>{" "}
+                      are required.
                     </p>
                   </header>
 
                   <form
                     onSubmit={handleSubmit}
-                    className="space-y-4 text-xs"
+                    className="space-y-5"
                     noValidate
                   >
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div className="space-y-2">
                         <label
                           htmlFor="contact-name"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Full Name *
+                          Full Name <span className="text-amber-600">*</span>
                         </label>
 
                         <Input
                           id="contact-name"
                           name="name"
                           type="text"
-                          placeholder="e.g. Rajesh Sharma"
+                          placeholder="Your full name"
                           value={form.name}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              name: event.target.value,
-                            })
+                            updateField("name", event.target.value)
                           }
                           autoComplete="name"
                           minLength={2}
                           maxLength={100}
                           required
+                          disabled={submitting}
                         />
                       </div>
 
-                      <div>
+                      <div className="space-y-2">
                         <label
                           htmlFor="contact-email"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Email *
+                          Business Email <span className="text-amber-600">*</span>
                         </label>
 
                         <Input
                           id="contact-email"
                           name="email"
                           type="email"
-                          placeholder="name@organization.com"
+                          placeholder="you@company.com"
                           value={form.email}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              email: event.target.value,
-                            })
+                            updateField("email", event.target.value)
                           }
                           autoComplete="email"
                           maxLength={150}
                           required
+                          disabled={submitting}
                         />
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
+                      <div className="space-y-2">
                         <label
                           htmlFor="contact-mobile"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Mobile / WhatsApp Number *
+                          Phone / WhatsApp <span className="text-amber-600">*</span>
                         </label>
 
                         <Input
@@ -555,97 +521,125 @@ export const ContactPage: React.FC = () => {
                           name="mobile"
                           type="tel"
                           inputMode="tel"
-                          placeholder="+91 90047 00000"
+                          placeholder="+91 90000 00000"
                           value={form.mobile}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              mobile: event.target.value,
-                            })
+                            updateField("mobile", event.target.value)
                           }
                           autoComplete="tel"
-                          minLength={10}
                           maxLength={20}
                           required
+                          disabled={submitting}
                         />
+
+                        <p className="text-xs text-muted-foreground">
+                          Include your country code if outside India.
+                        </p>
                       </div>
 
-                      <div>
+                      <div className="space-y-2">
                         <label
                           htmlFor="contact-subject"
-                          className="mb-1 block font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
-                          Subject / Practice Area
+                          Service Required
                         </label>
 
-                        <Input
+                        <select
                           id="contact-subject"
                           name="subject"
-                          type="text"
-                          placeholder="e.g. Website / ERP / AI Automation"
                           value={form.subject}
                           onChange={(event) =>
-                            setForm({
-                              ...form,
-                              subject: event.target.value,
-                            })
+                            updateField("subject", event.target.value)
                           }
-                          maxLength={150}
-                        />
+                          disabled={submitting}
+                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <option value="">Select a service (optional)</option>
+
+                          {SERVICE_OPTIONS.map((service) => (
+                            <option key={service} value={service}>
+                              {service}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 
-                    <div>
+                    <div className="space-y-2">
                       <label
                         htmlFor="contact-requirement"
-                        className="mb-1 block font-semibold text-foreground"
+                        className="text-sm font-semibold text-foreground"
                       >
-                        Message / Project Requirements *
+                        Project Details / Message{" "}
+                        <span className="text-amber-600">*</span>
                       </label>
 
                       <Textarea
                         id="contact-requirement"
                         name="requirement"
                         rows={6}
-                        placeholder="Describe your business, requirements, technology needs, expected timeline and other project details..."
+                        placeholder="Tell us about your business challenge, required features, expected timeline or project goals..."
                         value={form.requirement}
                         onChange={(event) =>
-                          setForm({
-                            ...form,
-                            requirement: event.target.value,
-                          })
+                          updateField("requirement", event.target.value)
                         }
                         minLength={10}
                         maxLength={3000}
                         required
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-                      <Button
-                        type="submit"
                         disabled={submitting}
-                        className="h-10 w-full bg-amber-500 px-8 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 sm:w-auto"
-                      >
-                        <Send
-                          className="mr-2 h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
+                        className="resize-y"
+                      />
 
-                        {submitting
-                          ? "Submitting Inquiry..."
-                          : "Submit Inquiry"}
-                      </Button>
-
-                      <span className="inline-flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                        <ShieldCheck
-                          className="h-3.5 w-3.5 text-amber-500"
-                          aria-hidden="true"
-                        />
-                        Your requirements are reviewed by the
-                        technology team.
-                      </span>
+                      <div className="flex justify-between gap-3 text-xs text-muted-foreground">
+                        <span>Minimum 10 characters</span>
+                        <span>{form.requirement.length}/3000</span>
+                      </div>
                     </div>
+
+                    <div className="rounded-lg bg-muted/50 p-4">
+                      <div className="flex items-start gap-3">
+                        <ShieldCheck
+                          className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                          aria-hidden="true"
+                        />
+
+                        <p className="text-xs leading-5 text-muted-foreground">
+                          Please share only the information needed to
+                          discuss your project. Do not include passwords,
+                          payment details or other sensitive credentials.
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={submitting}
+                      className="h-12 w-full bg-amber-500 text-sm font-bold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-52"
+                    >
+                      {submitting ? (
+                        <>
+                          <span
+                            className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-[#071A3D]/30 border-t-[#071A3D]"
+                            aria-hidden="true"
+                          />
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="mr-2 h-4 w-4" aria-hidden="true" />
+                          Submit Project Enquiry
+                        </>
+                      )}
+                    </Button>
+
+                    <p
+                      className="text-xs leading-5 text-muted-foreground"
+                      aria-live="polite"
+                    >
+                      Your enquiry will be recorded for follow-up by
+                      the ADYANTA team.
+                    </p>
                   </form>
                 </div>
               </section>
@@ -653,279 +647,171 @@ export const ContactPage: React.FC = () => {
           </div>
         </section>
 
-        {/* ======================================================
-            GOOGLE MAP + LOCATION
-        ======================================================= */}
-
+        {/* Location and map */}
         <section
           aria-labelledby="location-map-heading"
-          className="border-t border-border bg-muted/20 py-14"
+          className="border-t border-border bg-muted/20 py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="space-y-5">
-              {/* MAP HEADER */}
-              <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <MapPin
-                      className="h-5 w-5 text-amber-500"
-                      aria-hidden="true"
-                    />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                  Find Us
+                </p>
 
-                    <h2
-                      id="location-map-heading"
-                      className="font-display text-xl font-bold text-foreground"
-                    >
-                      ADYANTA Technologies Location
-                    </h2>
-                  </div>
-
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {businessAddress}
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-muted-foreground">
-                    Coordinates: {businessCoordinates}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-4">
-                  <a
-                    href={googleDirectionsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
-                  >
-                    Get Directions
-                    <ExternalLink
-                      className="h-3 w-3"
-                      aria-hidden="true"
-                    />
-                  </a>
-
-                  <a
-                    href={googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
-                  >
-                    Open in Google Maps
-                    <ExternalLink
-                      className="h-3 w-3"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </div>
-              </header>
-
-              {/* MAP */}
-              <div className="relative h-80 w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm sm:h-96">
-                <iframe
-                  title="ADYANTA Technologies Pvt. Ltd. - Mansarover Complex, Sector 34, Kamothe, Navi Mumbai"
-                  width="100%"
-                  height="100%"
-                  style={{
-                    border: 0,
-                  }}
-                  src={googleMapsEmbedUrl}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="absolute inset-0 h-full w-full"
-                />
-
-                {/* RED LOCATION MARKER */}
-                <a
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="ADYANTA Technologies location on Google Maps"
-                  title="ADYANTA Technologies Pvt. Ltd."
-                  className="group absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-full"
+                <h2
+                  id="location-map-heading"
+                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  <div className="relative flex flex-col items-center">
-                    {/* PIN */}
-                    <div className="relative flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-white bg-red-600 shadow-[0_4px_12px_rgba(0,0,0,0.35)] transition-transform duration-200 group-hover:scale-110">
-                      <MapPin
-                        className="h-6 w-6 text-white"
-                        strokeWidth={2.5}
-                        aria-hidden="true"
-                      />
-                    </div>
+                  ADYANTA Technologies Office Location
+                </h2>
 
-                    {/* PIN TIP */}
-                    <div className="-mt-[7px] h-4 w-4 rotate-45 border-r-[3px] border-b-[3px] border-white bg-red-600" />
-
-                    {/* LOCATION LABEL */}
-                    <div className="pointer-events-none absolute left-1/2 top-[52px] -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-800 opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-                      ADYANTA Technologies
-                    </div>
-                  </div>
-                </a>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                  {BUSINESS_ADDRESS}
+                </p>
               </div>
 
-              {/* LOCATION INFO */}
-              <div className="flex flex-col gap-3 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-2">
-                  <MapPin
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
-                    aria-hidden="true"
-                  />
-
-                  <p>
-                    <strong className="text-foreground">
-                      ADYANTA Technologies Pvt. Ltd.
-                    </strong>{" "}
-                    — {businessAddress}
-                  </p>
-                </div>
-
+              <div className="flex flex-wrap gap-3">
                 <a
-                  href={googleDirectionsUrl}
+                  href={GOOGLE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-amber-600 transition-colors hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400 dark:hover:text-amber-300"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
-                  Navigate to Office
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                  Open Map
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={GOOGLE_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                >
+                  Get Directions
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <iframe
+                title="Map showing the ADYANTA Technologies office location in Kamothe, Navi Mumbai"
+                src={GOOGLE_MAPS_EMBED_URL}
+                width="100%"
+                height="420"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="block w-full"
+              />
+            </div>
+
+            <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+
+              <p>
+                <span className="font-semibold text-foreground">
+                  Office address:
+                </span>{" "}
+                {BUSINESS_ADDRESS}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            INTERNAL SEO NAVIGATION
-        ======================================================= */}
-
+        {/* Related services */}
         <section
           aria-labelledby="contact-navigation-heading"
-          className="bg-background py-14"
+          className="bg-background py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
-              <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-border bg-card p-6 sm:p-9">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                  Explore Our Capabilities
                 </p>
 
                 <h2
                   id="contact-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
+                  className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                 >
-                  Explore ADYANTA Technologies
+                  How Can We Help Your Business?
                 </h2>
 
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Explore our software services, technology
-                  capabilities, industries, verified portfolio and
-                  project consultation options.
+                  Explore our services, technology capabilities,
+                  industry solutions and project portfolio before
+                  starting a conversation with our team.
                 </p>
               </div>
 
               <nav
-                aria-label="Contact related navigation"
-                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                aria-label="Related ADYANTA pages"
+                className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Software Services
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {RELATED_LINKS.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-amber-500/60 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  >
+                    <span>{item.label}</span>
 
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/industries"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Industries We Serve
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-600 transition-transform group-hover:translate-x-1 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            FINAL CTA
-        ======================================================= */}
-
-        <section className="border-t border-border/60 bg-card py-14">
+        {/* Final CTA */}
+        <section className="border-t border-border bg-card py-14 sm:py-16">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
               From Origin to Infinity
             </p>
 
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Let's Build Your Next Digital System
+              Ready to Move Your Project Forward?
             </h2>
 
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Discuss your custom software, enterprise application,
-              AI automation, mobile app, cloud, cybersecurity or
-              digital transformation requirements with ADYANTA
-              Technologies.
+              Let's discuss your business goals and explore a practical
+              technology solution that fits your requirements.
             </p>
 
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
-                Start Your Project
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                Request a Quote
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 
               <a
                 href={COMPANY_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-amber-500 bg-background px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-emerald-600/50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               >
-                <MessageSquare
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
-                WhatsApp ADYANTA
-                <ExternalLink
-                  className="h-3.5 w-3.5"
-                  aria-hidden="true"
-                />
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                Chat on WhatsApp
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -934,3 +820,5 @@ export const ContactPage: React.FC = () => {
     </div>
   );
 };
+
+export default ContactPage;

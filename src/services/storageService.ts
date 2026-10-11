@@ -1,4 +1,4 @@
-import {
+import type {
   LeadItem,
   VisitorAnalytics,
   ServiceItem,
@@ -25,34 +25,40 @@ import {
 
 import { INITIAL_GALLERY_ITEMS } from "@/data/galleryData";
 
-/**
- * ============================================================
- * STORAGE KEYS
- * ============================================================
- */
+// ============================================================
+// ADYANTA TECHNOLOGIES — STORAGE SERVICE
+// ============================================================
 
-const LEADS_STORAGE_KEY = "adyanta_leads_store_v1";
-const ANALYTICS_STORAGE_KEY = "adyanta_analytics_store_v1";
-const SERVICES_STORAGE_KEY = "adyanta_services_store_v1";
-const PORTFOLIO_STORAGE_KEY = "adyanta_portfolio_store_v1";
-const KB_STORAGE_KEY = "adyanta_kb_store_v1";
-const ARTICLES_STORAGE_KEY = "adyanta_articles_store_v1";
-const GALLERY_STORAGE_KEY = "adyanta_gallery_store_v1";
-const TESTIMONIALS_STORAGE_KEY = "adyanta_testimonials_store_v1";
-const INDUSTRIES_STORAGE_KEY = "adyanta_industries_store_v1";
-const SOLUTIONS_STORAGE_KEY = "adyanta_solutions_store_v1";
-const FAQS_STORAGE_KEY = "adyanta_faqs_store_v1";
-const SETTINGS_STORAGE_KEY = "adyanta_settings_store_v1";
+const STORAGE_KEYS = {
+  leads: "adyanta_leads_store_v1",
+  analytics: "adyanta_analytics_store_v1",
+  services: "adyanta_services_store_v1",
+  portfolio: "adyanta_portfolio_store_v1",
+  knowledgeBase: "adyanta_kb_store_v1",
+  articles: "adyanta_articles_store_v1",
+  gallery: "adyanta_gallery_store_v1",
+  testimonials: "adyanta_testimonials_store_v1",
+  industries: "adyanta_industries_store_v1",
+  solutions: "adyanta_solutions_store_v1",
+  faqs: "adyanta_faqs_store_v1",
+  settings: "adyanta_settings_store_v1",
+  adminAuth: "adyanta_admin_auth",
+  visitorId: "adyanta_visitor_id_v1",
+  sessionId: "adyanta_session_id_v1",
+  chatTranscript: "adyanta_last_chat_transcript_v1",
+} as const;
 
-const VISITOR_ID_STORAGE_KEY = "adyanta_visitor_id_v1";
-const SESSION_ID_STORAGE_KEY = "adyanta_session_id_v1";
-const CHAT_TRANSCRIPT_STORAGE_KEY = "adyanta_last_chat_transcript_v1";
+type AdminAuth = {
+  name: string;
+  role: string;
+  email: string;
+};
 
-/**
- * ============================================================
- * INITIAL VERIFIED TESTIMONIALS
- * ============================================================
- */
+type UnknownRecord = Record<string, unknown>;
+
+type FlexibleLeadNotes = Omit<LeadItem, "notes"> & {
+  notes?: string | string[];
+};
 
 export const INITIAL_TESTIMONIALS: TestimonialItem[] = [
   {
@@ -81,15 +87,22 @@ export const INITIAL_TESTIMONIALS: TestimonialItem[] = [
   },
 ];
 
-/**
- * ============================================================
- * STORAGE HELPERS
- * ============================================================
- */
+// ============================================================
+// RUNTIME FALLBACKS
+// ============================================================
+
+let runtimeVisitorId: string | null = null;
+let runtimeSessionId: string | null = null;
+
+let runtimeVisitorCounted = false;
+let runtimeSessionCounted = false;
+
+// ============================================================
+// ENVIRONMENT HELPERS
+// ============================================================
 
 const isBrowser = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.localStorage !== "undefined";
+  typeof window !== "undefined";
 
 const getLocalStorage = (): Storage | null => {
   if (!isBrowser()) return null;
@@ -102,9 +115,7 @@ const getLocalStorage = (): Storage | null => {
 };
 
 const getSessionStorage = (): Storage | null => {
-  if (!isBrowser() || typeof window.sessionStorage === "undefined") {
-    return null;
-  }
+  if (!isBrowser()) return null;
 
   try {
     return window.sessionStorage;
@@ -113,8 +124,65 @@ const getSessionStorage = (): Storage | null => {
   }
 };
 
-const parseJson = <T>(value: string | null): T | null => {
-  if (!value) return null;
+const isRecord = (
+  value: unknown,
+): value is UnknownRecord =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value);
+
+const isNonEmptyString = (
+  value: unknown,
+): value is string =>
+  typeof value === "string" &&
+  value.trim().length > 0;
+
+const normalizeText = (value: string): string =>
+  value.trim();
+
+export const normalizeEmail = (email: string): string =>
+  email.trim().toLowerCase();
+
+export const getTodayDate = (): string =>
+  new Date().toISOString().slice(0, 10);
+
+export const normalizePath = (path: string): string => {
+  if (!isNonEmptyString(path)) return "/";
+
+  const cleaned = path.trim();
+  const pathname = cleaned.split("?")[0].split("#")[0];
+
+  return pathname || "/";
+};
+
+const createId = (prefix: string): string => {
+  let randomPart: string;
+
+  try {
+    randomPart =
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random()
+            .toString(36)
+            .slice(2, 11)}`;
+  } catch {
+    randomPart = `${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 11)}`;
+  }
+
+  return `${prefix}-${randomPart}`;
+};
+
+// ============================================================
+// JSON AND STORAGE HELPERS
+// ============================================================
+
+const parseJson = <T,>(
+  value: string | null,
+): T | null => {
+  if (value === null) return null;
 
   try {
     return JSON.parse(value) as T;
@@ -133,9 +201,12 @@ const readStorage = <T>(
 
   try {
     const raw = storage.getItem(key);
+
+    if (raw === null) return fallback;
+
     const parsed = parseJson<T>(raw);
 
-    return parsed ?? fallback;
+    return parsed === null ? fallback : parsed;
   } catch {
     return fallback;
   }
@@ -153,6 +224,7 @@ const writeStorage = <T>(
     storage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
+    // Storage may be blocked or full.
     return false;
   }
 };
@@ -165,223 +237,232 @@ const removeStorage = (key: string): void => {
   try {
     storage.removeItem(key);
   } catch {
-    // ignore storage failures
+    // Ignore unavailable storage.
   }
 };
 
-const createId = (prefix: string): string =>
-  `${prefix}-${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}`;
-
-const getOrCreateId = (
+const readArray = <T>(
   key: string,
-  useSessionStorage = false,
-): string => {
-  const storage = useSessionStorage
-    ? getSessionStorage()
-    : getLocalStorage();
+  fallback: T[],
+): T[] => {
+  const stored = readStorage<unknown>(key, fallback);
 
-  if (!storage) {
-    return createId("runtime");
-  }
-
-  try {
-    const existing = storage.getItem(key);
-
-    if (existing) {
-      return existing;
-    }
-
-    const id = createId(
-      useSessionStorage ? "session" : "visitor",
-    );
-
-    storage.setItem(key, id);
-
-    return id;
-  } catch {
-    return createId(
-      useSessionStorage ? "session" : "visitor",
-    );
-  }
+  return Array.isArray(stored)
+    ? (stored as T[])
+    : fallback;
 };
 
-const getTodayDate = (): string =>
-  new Date().toISOString().slice(0, 10);
+const toNonNegativeNumber = (
+  value: unknown,
+): number => {
+  const parsed =
+    typeof value === "number" || typeof value === "string"
+      ? Number(value)
+      : 0;
+
+  if (!Number.isFinite(parsed)) return 0;
+
+  return Math.max(0, parsed);
+};
+
+const normalizeNumberMap = (
+  value: unknown,
+): Record<string, number> => {
+  if (!isRecord(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key]) => key.trim().length > 0)
+      .map(([key, count]) => [
+        key,
+        toNonNegativeNumber(count),
+      ]),
+  );
+};
+
+// ============================================================
+// ANALYTICS
+// ============================================================
 
 const getLeadConversionRate = (
   leads: number,
   visitors: number,
 ): string => {
-  if (!visitors) return "0.0%";
+  if (visitors <= 0) return "0.0%";
 
-  return `${(
-    (leads / Math.max(1, visitors)) *
-    100
-  ).toFixed(1)}%`;
+  const rate =
+    (Math.max(0, leads) / visitors) * 100;
+
+  return `${rate.toFixed(1)}%`;
 };
 
-const normalizeEmail = (email: string): string =>
-  email.trim().toLowerCase();
-
-const normalizeText = (value: string): string =>
-  value.trim();
-
-/**
- * ============================================================
- * DEFAULT ANALYTICS
- * ============================================================
- *
- * Defaults intentionally start from zero rather than fabricated
- * production traffic numbers. Real values are written as the
- * website receives pageviews/events.
- * ============================================================
- */
-
-const createDefaultAnalytics = (): VisitorAnalytics => ({
-  totalPageviews: 0,
-  totalVisitors: 0,
-  totalSessions: 0,
-  leadsGenerated: 0,
-  conversionRate: "0.0%",
-
-  pageviewsByPath: {},
-
-  pageviews: [],
-
-  referrals: [],
-
-  deviceTypes: {
-    desktop: 0,
-    mobile: 0,
-    tablet: 0,
-  },
-
-  referrers: {},
-
-  deviceBreakdown: {
-    desktop: 0,
-    mobile: 0,
-    tablet: 0,
-  },
-
-  countryBreakdown: {},
-
-  ctaClicks: {},
-});
-
-/**
- * ============================================================
- * ANALYTICS NORMALIZATION
- * ============================================================
- */
+const createDefaultAnalytics =
+  (): VisitorAnalytics => ({
+    totalPageviews: 0,
+    totalVisitors: 0,
+    totalSessions: 0,
+    leadsGenerated: 0,
+    conversionRate: "0.0%",
+    pageviewsByPath: {},
+    pageviews: [],
+    referrals: [],
+    referrers: {},
+    deviceTypes: {
+      desktop: 0,
+      mobile: 0,
+      tablet: 0,
+    },
+    deviceBreakdown: {
+      desktop: 0,
+      mobile: 0,
+      tablet: 0,
+    },
+    countryBreakdown: {},
+    ctaClicks: {},
+  });
 
 const normalizeAnalytics = (
-  analytics: Partial<VisitorAnalytics>,
+  input: unknown,
 ): VisitorAnalytics => {
-  const defaults = createDefaultAnalytics();
+  const analytics: UnknownRecord =
+    isRecord(input) ? input : {};
 
-  const pageviewsByPath =
-    analytics.pageviewsByPath &&
-    typeof analytics.pageviewsByPath === "object"
-      ? analytics.pageviewsByPath
-      : {};
+  const pageviewsByPath = normalizeNumberMap(
+    analytics["pageviewsByPath"],
+  );
 
-  const referrers =
-    analytics.referrers &&
-    typeof analytics.referrers === "object"
-      ? analytics.referrers
-      : {};
+  const referrers = normalizeNumberMap(
+    analytics["referrers"],
+  );
 
-  const ctaClicks =
-    analytics.ctaClicks &&
-    typeof analytics.ctaClicks === "object"
-      ? analytics.ctaClicks
-      : {};
+  const ctaClicks = normalizeNumberMap(
+    analytics["ctaClicks"],
+  );
 
-  const deviceBreakdown =
-    analytics.deviceBreakdown &&
-    typeof analytics.deviceBreakdown === "object"
-      ? analytics.deviceBreakdown
-      : defaults.deviceBreakdown;
+  const countryBreakdown = normalizeNumberMap(
+    analytics["countryBreakdown"],
+  );
 
-  const countryBreakdown =
-    analytics.countryBreakdown &&
-    typeof analytics.countryBreakdown === "object"
-      ? analytics.countryBreakdown
-      : {};
+  // FIX: explicitly type the record to prevent {} property errors.
+  const rawDeviceBreakdown: UnknownRecord =
+    isRecord(analytics["deviceBreakdown"])
+      ? analytics["deviceBreakdown"]
+      : isRecord(analytics["deviceTypes"])
+        ? analytics["deviceTypes"]
+        : {};
+
+  const deviceBreakdown = {
+    desktop: toNonNegativeNumber(
+      rawDeviceBreakdown["desktop"],
+    ),
+    mobile: toNonNegativeNumber(
+      rawDeviceBreakdown["mobile"],
+    ),
+    tablet: toNonNegativeNumber(
+      rawDeviceBreakdown["tablet"],
+    ),
+  };
+
+  const pageviews = Object.entries(
+    pageviewsByPath,
+  ).map(([path, count]) => ({
+    path,
+    count,
+  }));
+
+  const referrals = Object.entries(referrers).map(
+    ([source, count]) => ({
+      source,
+      count,
+    }),
+  );
+
+  const conversionRate = isNonEmptyString(
+    analytics["conversionRate"],
+  )
+    ? analytics["conversionRate"]
+    : "0.0%";
 
   return {
-    totalPageviews:
-      Number(analytics.totalPageviews) || 0,
-
-    totalVisitors:
-      Number(analytics.totalVisitors) || 0,
-
-    totalSessions:
-      Number(analytics.totalSessions) || 0,
-
-    leadsGenerated:
-      Number(analytics.leadsGenerated) || 0,
-
-    conversionRate:
-      analytics.conversionRate || "0.0%",
-
+    totalPageviews: toNonNegativeNumber(
+      analytics["totalPageviews"],
+    ),
+    totalVisitors: toNonNegativeNumber(
+      analytics["totalVisitors"],
+    ),
+    totalSessions: toNonNegativeNumber(
+      analytics["totalSessions"],
+    ),
+    leadsGenerated: toNonNegativeNumber(
+      analytics["leadsGenerated"],
+    ),
+    conversionRate,
     pageviewsByPath,
-
-    pageviews: Object.entries(pageviewsByPath).map(
-      ([path, count]) => ({
-        path,
-        count: Number(count) || 0,
-      }),
-    ),
-
-    referrals: Object.entries(referrers).map(
-      ([source, count]) => ({
-        source,
-        count: Number(count) || 0,
-      }),
-    ),
-
-    deviceTypes: deviceBreakdown,
-
+    pageviews,
+    referrals,
     referrers,
-
+    deviceTypes: deviceBreakdown,
     deviceBreakdown,
-
     countryBreakdown,
-
     ctaClicks,
   };
 };
 
-/**
- * ============================================================
- * STORAGE SERVICE
- * ============================================================
- */
+// ============================================================
+// LEAD HELPERS
+// ============================================================
+
+const isValidLead = (
+  value: unknown,
+): value is LeadItem => {
+  if (!isRecord(value)) return false;
+
+  return (
+    isNonEmptyString(value["id"]) &&
+    isNonEmptyString(value["name"]) &&
+    isNonEmptyString(value["email"]) &&
+    isNonEmptyString(value["createdAt"])
+  );
+};
+
+const normalizeLead = (
+  lead: LeadItem,
+): LeadItem => ({
+  ...lead,
+  id: normalizeText(lead.id),
+  name: normalizeText(lead.name),
+  email: normalizeEmail(lead.email),
+  mobile: normalizeText(lead.mobile || ""),
+  requirement: normalizeText(
+    lead.requirement || "",
+  ),
+});
+
+// ============================================================
+// STORAGE SERVICE
+// ============================================================
 
 export const storageService = {
-  /**
-   * ==========================================================
-   * LEADS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // LEADS
+  // ----------------------------------------------------------
 
   getLeads(): LeadItem[] {
-    const stored = readStorage<LeadItem[]>(
-      LEADS_STORAGE_KEY,
+    return readArray<LeadItem>(
+      STORAGE_KEYS.leads,
       INITIAL_LEADS,
-    );
-
-    return Array.isArray(stored)
-      ? stored
-      : INITIAL_LEADS;
+    )
+      .filter(isValidLead)
+      .map(normalizeLead);
   },
 
   saveLeads(leads: LeadItem[]): void {
-    writeStorage(LEADS_STORAGE_KEY, leads);
+    if (!Array.isArray(leads)) return;
+
+    writeStorage(
+      STORAGE_KEYS.leads,
+      leads.filter(isValidLead).map(normalizeLead),
+    );
   },
 
   createLead(
@@ -390,65 +471,34 @@ export const storageService = {
       "id" | "createdAt" | "updatedAt"
     >,
   ): LeadItem {
-    const leads = this.getLeads();
+    const name = normalizeText(newLeadData.name || "");
+    const email = normalizeEmail(newLeadData.email || "");
 
-    const email = normalizeEmail(newLeadData.email);
-    const now = new Date();
-    const nowTime = now.getTime();
-
-    const existingIndex = leads.findIndex((lead) => {
-      const leadTime = new Date(lead.createdAt).getTime();
-
-      return (
-        Boolean(email) &&
-        normalizeEmail(lead.email) === email &&
-        Number.isFinite(leadTime) &&
-        nowTime - leadTime <
-          24 * 60 * 60 * 1000
-      );
-    });
-
-    if (existingIndex >= 0) {
-      const existing = leads[existingIndex];
-
-      const followUpTime =
-        now.toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        });
-
-      const updated: LeadItem = {
-        ...existing,
-        requirement:
-          `${existing.requirement || ""}\n\n` +
-          `[Follow-up ${followUpTime}]: ` +
-          `${newLeadData.requirement || ""}`.trim(),
-        updatedAt: now.toISOString(),
-      };
-
-      leads[existingIndex] = updated;
-
-      this.saveLeads(leads);
-      this.recordEvent("lead_appended");
-
-      return updated;
+    if (!name) {
+      throw new Error("Lead name is required.");
     }
 
-    const createdAt = now.toISOString();
+    if (!email) {
+      throw new Error("Lead email is required.");
+    }
+
+    const timestamp = new Date().toISOString();
 
     const lead: LeadItem = {
-      id: createId("lead"),
       ...newLeadData,
-      name: normalizeText(newLeadData.name),
+      id: createId("lead"),
+      name,
       email,
-      mobile: normalizeText(newLeadData.mobile),
+      mobile: normalizeText(newLeadData.mobile || ""),
       requirement: normalizeText(
         newLeadData.requirement || "",
       ),
-      createdAt,
-      updatedAt: createdAt,
+      createdAt: timestamp,
+      updatedAt: timestamp,
     };
 
+    // Preserve separate submissions; do not merge by email.
+    const leads = this.getLeads();
     leads.unshift(lead);
 
     this.saveLeads(leads);
@@ -462,73 +512,58 @@ export const storageService = {
     status: LeadItem["status"],
     notes?: string,
   ): LeadItem | null {
-    const leads = this.getLeads();
+    if (!isNonEmptyString(id)) return null;
 
+    const leads = this.getLeads();
     const index = leads.findIndex(
       (lead) => lead.id === id,
     );
 
     if (index === -1) return null;
 
-    leads[index] = {
+    const updated: LeadItem = {
       ...leads[index],
       status,
-      notes:
-        notes !== undefined
-          ? notes
-          : leads[index].notes,
+      ...(notes !== undefined ? { notes } : {}),
       updatedAt: new Date().toISOString(),
     };
 
+    leads[index] = updated;
     this.saveLeads(leads);
-
     this.recordEvent("lead_status_updated");
 
-    return leads[index];
+    return updated;
   },
 
   addLeadNote(
     id: string,
     note: string,
   ): LeadItem | null {
-    const leads = this.getLeads();
+    if (!isNonEmptyString(id)) return null;
 
+    const cleanNote = normalizeText(note);
+
+    if (!cleanNote) return null;
+
+    const leads = this.getLeads();
     const index = leads.findIndex(
       (lead) => lead.id === id,
     );
 
     if (index === -1) return null;
 
-    const lead = leads[index];
+    const lead = leads[index] as FlexibleLeadNotes;
+    const previousNotes = lead.notes;
 
-    const cleanNote = note.trim();
-
-    if (!cleanNote) return lead;
-
-    /**
-     * Support both legacy string notes and newer array notes
-     * without changing the public LeadItem API.
-     */
-    const leadWithFlexibleNotes = lead as LeadItem & {
-      notes?: string | string[];
-    };
-
-    if (Array.isArray(leadWithFlexibleNotes.notes)) {
-      leadWithFlexibleNotes.notes = [
-        cleanNote,
-        ...leadWithFlexibleNotes.notes,
-      ];
-    } else if (leadWithFlexibleNotes.notes) {
-      leadWithFlexibleNotes.notes = [
-        cleanNote,
-        leadWithFlexibleNotes.notes,
-      ];
+    if (Array.isArray(previousNotes)) {
+      lead.notes = [cleanNote, ...previousNotes];
+    } else if (isNonEmptyString(previousNotes)) {
+      lead.notes = [cleanNote, previousNotes];
     } else {
-      leadWithFlexibleNotes.notes = [cleanNote];
+      lead.notes = [cleanNote];
     }
 
     lead.updatedAt = new Date().toISOString();
-
     leads[index] = lead;
 
     this.saveLeads(leads);
@@ -537,101 +572,107 @@ export const storageService = {
     return lead;
   },
 
-  /**
-   * ==========================================================
-   * FIRST-PARTY VISITOR ANALYTICS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // VISITOR ANALYTICS
+  // ----------------------------------------------------------
 
   getAnalytics(): VisitorAnalytics {
-    const stored = readStorage<
-      Partial<VisitorAnalytics>
-    >(
-      ANALYTICS_STORAGE_KEY,
+    const stored = readStorage<unknown>(
+      STORAGE_KEYS.analytics,
       createDefaultAnalytics(),
     );
 
     const analytics = normalizeAnalytics(stored);
 
-    const leadsGenerated = this.getLeads().length;
-
-    analytics.leadsGenerated = leadsGenerated;
-
-    analytics.conversionRate =
-      getLeadConversionRate(
-        leadsGenerated,
-        analytics.totalVisitors,
-      );
+    analytics.leadsGenerated = this.getLeads().length;
+    analytics.conversionRate = getLeadConversionRate(
+      analytics.leadsGenerated,
+      analytics.totalVisitors,
+    );
 
     return analytics;
   },
 
-  saveAnalytics(
-    analytics: VisitorAnalytics,
-  ): void {
+  saveAnalytics(analytics: VisitorAnalytics): void {
+    if (!isRecord(analytics)) return;
+
     writeStorage(
-      ANALYTICS_STORAGE_KEY,
-      analytics,
+      STORAGE_KEYS.analytics,
+      normalizeAnalytics(analytics),
     );
   },
 
   recordPageview(path: string): void {
     const analytics = this.getAnalytics();
+    const normalizedPath = normalizePath(path);
 
-    const normalizedPath =
-      typeof path === "string" && path.trim()
-        ? path.split("?")[0].split("#")[0] || "/"
-        : "/";
-
-    const visitorStorage = getLocalStorage();
+    const localStorage = getLocalStorage();
     const sessionStorage = getSessionStorage();
 
     let isNewVisitor = false;
     let isNewSession = false;
 
-    if (visitorStorage) {
+    if (localStorage) {
       try {
-        if (
-          !visitorStorage.getItem(
-            VISITOR_ID_STORAGE_KEY,
-          )
-        ) {
-          visitorStorage.setItem(
-            VISITOR_ID_STORAGE_KEY,
-            createId("visitor"),
-          );
+        let visitorId = localStorage.getItem(
+          STORAGE_KEYS.visitorId,
+        );
 
+        if (!visitorId) {
+          visitorId = createId("visitor");
+          localStorage.setItem(
+            STORAGE_KEYS.visitorId,
+            visitorId,
+          );
           isNewVisitor = true;
         }
+
+        runtimeVisitorId = visitorId;
       } catch {
-        // ignore
+        runtimeVisitorId ??= createId("visitor");
+
+        if (!runtimeVisitorCounted) {
+          isNewVisitor = true;
+        }
       }
     } else {
-      isNewVisitor = true;
+      runtimeVisitorId ??= createId("visitor");
+
+      if (!runtimeVisitorCounted) {
+        isNewVisitor = true;
+      }
     }
 
     if (sessionStorage) {
       try {
-        if (
-          !sessionStorage.getItem(
-            SESSION_ID_STORAGE_KEY,
-          )
-        ) {
-          sessionStorage.setItem(
-            SESSION_ID_STORAGE_KEY,
-            createId("session"),
-          );
+        let sessionId = sessionStorage.getItem(
+          STORAGE_KEYS.sessionId,
+        );
 
+        if (!sessionId) {
+          sessionId = createId("session");
+          sessionStorage.setItem(
+            STORAGE_KEYS.sessionId,
+            sessionId,
+          );
           isNewSession = true;
         }
+
+        runtimeSessionId = sessionId;
       } catch {
-        // ignore
+        runtimeSessionId ??= createId("session");
+
+        if (!runtimeSessionCounted) {
+          isNewSession = true;
+        }
       }
     } else {
-      isNewSession = true;
-    }
+      runtimeSessionId ??= createId("session");
 
-    analytics.totalPageviews += 1;
+      if (!runtimeSessionCounted) {
+        isNewSession = true;
+      }
+    }
 
     if (isNewVisitor) {
       analytics.totalVisitors += 1;
@@ -641,12 +682,13 @@ export const storageService = {
       analytics.totalSessions += 1;
     }
 
-    analytics.pageviewsByPath[
-      normalizedPath
-    ] =
-      (analytics.pageviewsByPath[
-        normalizedPath
-      ] || 0) + 1;
+    runtimeVisitorCounted = true;
+    runtimeSessionCounted = true;
+
+    analytics.totalPageviews += 1;
+
+    analytics.pageviewsByPath[normalizedPath] =
+      (analytics.pageviewsByPath[normalizedPath] || 0) + 1;
 
     analytics.pageviews = Object.entries(
       analytics.pageviewsByPath,
@@ -655,20 +697,17 @@ export const storageService = {
       count,
     }));
 
-    analytics.leadsGenerated =
-      this.getLeads().length;
-
-    analytics.conversionRate =
-      getLeadConversionRate(
-        analytics.leadsGenerated,
-        analytics.totalVisitors,
-      );
+    analytics.leadsGenerated = this.getLeads().length;
+    analytics.conversionRate = getLeadConversionRate(
+      analytics.leadsGenerated,
+      analytics.totalVisitors,
+    );
 
     this.saveAnalytics(analytics);
   },
 
   recordEvent(eventName: string): void {
-    const cleanEventName = eventName.trim();
+    const cleanEventName = normalizeText(eventName);
 
     if (!cleanEventName) return;
 
@@ -677,426 +716,362 @@ export const storageService = {
     analytics.ctaClicks[cleanEventName] =
       (analytics.ctaClicks[cleanEventName] || 0) + 1;
 
-    analytics.leadsGenerated =
-      this.getLeads().length;
-
-    analytics.conversionRate =
-      getLeadConversionRate(
-        analytics.leadsGenerated,
-        analytics.totalVisitors,
-      );
+    analytics.leadsGenerated = this.getLeads().length;
+    analytics.conversionRate = getLeadConversionRate(
+      analytics.leadsGenerated,
+      analytics.totalVisitors,
+    );
 
     this.saveAnalytics(analytics);
   },
 
   resetAnalytics(): void {
-    writeStorage(
-      ANALYTICS_STORAGE_KEY,
-      createDefaultAnalytics(),
-    );
+    this.saveAnalytics(createDefaultAnalytics());
 
-    removeStorage(VISITOR_ID_STORAGE_KEY);
+    removeStorage(STORAGE_KEYS.visitorId);
 
     const sessionStorage = getSessionStorage();
 
     if (sessionStorage) {
       try {
-        sessionStorage.removeItem(
-          SESSION_ID_STORAGE_KEY,
-        );
+        sessionStorage.removeItem(STORAGE_KEYS.sessionId);
       } catch {
-        // ignore
+        // Ignore unavailable storage.
       }
     }
+
+    runtimeVisitorId = null;
+    runtimeSessionId = null;
+    runtimeVisitorCounted = false;
+    runtimeSessionCounted = false;
   },
 
-  /**
-   * ==========================================================
-   * SERVICES
-   * ==========================================================
-   */
+  getVisitorAnalytics(): VisitorAnalytics {
+    const analytics = this.getAnalytics();
+
+    return {
+      ...analytics,
+      pageviews: Object.entries(
+        analytics.pageviewsByPath,
+      ).map(([path, count]) => ({
+        path,
+        count,
+      })),
+      referrals: Object.entries(
+        analytics.referrers,
+      ).map(([source, count]) => ({
+        source,
+        count,
+      })),
+      deviceTypes: analytics.deviceBreakdown,
+    };
+  },
+
+  // ----------------------------------------------------------
+  // SERVICES
+  // ----------------------------------------------------------
 
   getServices(): ServiceItem[] {
-    const stored = readStorage<ServiceItem[]>(
-      SERVICES_STORAGE_KEY,
+    return readArray<ServiceItem>(
+      STORAGE_KEYS.services,
       CORE_SERVICES,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : CORE_SERVICES;
   },
 
-  saveServices(
-    services: ServiceItem[],
-  ): void {
-    writeStorage(
-      SERVICES_STORAGE_KEY,
-      services,
-    );
+  saveServices(services: ServiceItem[]): void {
+    if (!Array.isArray(services)) return;
+
+    writeStorage(STORAGE_KEYS.services, services);
   },
 
-  /**
-   * ==========================================================
-   * PORTFOLIO
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // PORTFOLIO
+  // ----------------------------------------------------------
 
   getPortfolio(): PortfolioItem[] {
-    const stored = readStorage<PortfolioItem[]>(
-      PORTFOLIO_STORAGE_KEY,
+    return readArray<PortfolioItem>(
+      STORAGE_KEYS.portfolio,
       VERIFIED_PORTFOLIO,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : VERIFIED_PORTFOLIO;
   },
 
-  savePortfolio(
-    items: PortfolioItem[],
-  ): void {
-    writeStorage(
-      PORTFOLIO_STORAGE_KEY,
-      items,
-    );
+  savePortfolio(items: PortfolioItem[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.portfolio, items);
   },
 
-  /**
-   * ==========================================================
-   * KNOWLEDGE BASE
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // CHATBOT KNOWLEDGE BASE
+  // ----------------------------------------------------------
 
   getKnowledgeBase(): ChatbotKnowledgeItem[] {
-    const stored =
-      readStorage<ChatbotKnowledgeItem[]>(
-        KB_STORAGE_KEY,
-        CHATBOT_KNOWLEDGE_BASE,
-      );
-
-    return Array.isArray(stored)
-      ? stored
-      : CHATBOT_KNOWLEDGE_BASE;
-  },
-
-  saveKnowledgeBase(
-    items: ChatbotKnowledgeItem[],
-  ): void {
-    writeStorage(
-      KB_STORAGE_KEY,
-      items,
+    return readArray<ChatbotKnowledgeItem>(
+      STORAGE_KEYS.knowledgeBase,
+      CHATBOT_KNOWLEDGE_BASE,
     );
-  },
-
-  addChatbotKnowledgeItem(
-    item: ChatbotKnowledgeItem,
-  ): void {
-    const list = this.getKnowledgeBase();
-
-    list.unshift(item);
-
-    this.saveKnowledgeBase(list);
-  },
-
-  deleteChatbotKnowledgeItem(
-    id: string,
-  ): void {
-    const list = this.getKnowledgeBase().filter(
-      (item) => item.id !== id,
-    );
-
-    this.saveKnowledgeBase(list);
   },
 
   getChatbotKnowledge(): ChatbotKnowledgeItem[] {
     return this.getKnowledgeBase();
   },
 
-  /**
-   * ==========================================================
-   * CHAT TRANSCRIPT
-   * ==========================================================
-   */
-
-  saveChatTranscript(
-    messages: unknown[],
+  saveKnowledgeBase(
+    items: ChatbotKnowledgeItem[],
   ): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.knowledgeBase, items);
+  },
+
+  addChatbotKnowledgeItem(
+    item: ChatbotKnowledgeItem,
+  ): void {
+    if (!isRecord(item) || !isNonEmptyString(item.id)) {
+      return;
+    }
+
+    const items = this.getKnowledgeBase();
+    const index = items.findIndex(
+      (existing) => existing.id === item.id,
+    );
+
+    if (index >= 0) {
+      items[index] = item;
+    } else {
+      items.unshift(item);
+    }
+
+    this.saveKnowledgeBase(items);
+  },
+
+  deleteChatbotKnowledgeItem(id: string): void {
+    if (!isNonEmptyString(id)) return;
+
+    this.saveKnowledgeBase(
+      this.getKnowledgeBase().filter(
+        (item) => item.id !== id,
+      ),
+    );
+  },
+
+  // ----------------------------------------------------------
+  // CHAT TRANSCRIPT
+  // ----------------------------------------------------------
+
+  saveChatTranscript(messages: unknown[]): void {
+    if (!Array.isArray(messages)) return;
+
     writeStorage(
-      CHAT_TRANSCRIPT_STORAGE_KEY,
+      STORAGE_KEYS.chatTranscript,
       messages,
     );
   },
 
-  getChatTranscript<T = unknown[]>():
-    T {
-    return readStorage<T>(
-      CHAT_TRANSCRIPT_STORAGE_KEY,
-      [] as T,
+  getChatTranscript<T = unknown[]>(): T {
+    const stored = readStorage<unknown>(
+      STORAGE_KEYS.chatTranscript,
+      [],
     );
+
+    return (
+      Array.isArray(stored) ? stored : []
+    ) as T;
   },
 
   clearChatTranscript(): void {
-    removeStorage(
-      CHAT_TRANSCRIPT_STORAGE_KEY,
-    );
+    removeStorage(STORAGE_KEYS.chatTranscript);
   },
 
-  /**
-   * ==========================================================
-   * ARTICLES
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // ARTICLES / INSIGHTS
+  // ----------------------------------------------------------
 
   getArticles(): InsightArticle[] {
-    const stored = readStorage<InsightArticle[]>(
-      ARTICLES_STORAGE_KEY,
+    return readArray<InsightArticle>(
+      STORAGE_KEYS.articles,
       INSIGHTS_ARTICLES,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : INSIGHTS_ARTICLES;
   },
 
-  saveArticles(
-    items: InsightArticle[],
-  ): void {
-    writeStorage(
-      ARTICLES_STORAGE_KEY,
-      items,
-    );
+  saveArticles(items: InsightArticle[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.articles, items);
   },
 
-  /**
-   * ==========================================================
-   * GALLERY
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // GALLERY
+  // ----------------------------------------------------------
 
   getGallery(): GalleryItem[] {
-    const stored = readStorage<GalleryItem[]>(
-      GALLERY_STORAGE_KEY,
+    return readArray<GalleryItem>(
+      STORAGE_KEYS.gallery,
       INITIAL_GALLERY_ITEMS,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : INITIAL_GALLERY_ITEMS;
   },
 
-  saveGallery(
-    items: GalleryItem[],
-  ): void {
-    writeStorage(
-      GALLERY_STORAGE_KEY,
-      items,
-    );
+  saveGallery(items: GalleryItem[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.gallery, items);
   },
 
-  /**
-   * ==========================================================
-   * TESTIMONIALS / VERIFIED REVIEWS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // TESTIMONIALS
+  // ----------------------------------------------------------
 
   getTestimonials(): TestimonialItem[] {
-    const stored =
-      readStorage<TestimonialItem[]>(
-        TESTIMONIALS_STORAGE_KEY,
-        INITIAL_TESTIMONIALS,
-      );
-
-    return Array.isArray(stored)
-      ? stored
-      : INITIAL_TESTIMONIALS;
-  },
-
-  saveTestimonials(
-    items: TestimonialItem[],
-  ): void {
-    writeStorage(
-      TESTIMONIALS_STORAGE_KEY,
-      items,
+    return readArray<TestimonialItem>(
+      STORAGE_KEYS.testimonials,
+      INITIAL_TESTIMONIALS,
     );
   },
 
-  /**
-   * ==========================================================
-   * INDUSTRIES
-   * ==========================================================
-   */
+  saveTestimonials(items: TestimonialItem[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.testimonials, items);
+  },
+
+  // ----------------------------------------------------------
+  // INDUSTRIES
+  // ----------------------------------------------------------
 
   getIndustries(): IndustryItem[] {
-    const stored = readStorage<IndustryItem[]>(
-      INDUSTRIES_STORAGE_KEY,
+    return readArray<IndustryItem>(
+      STORAGE_KEYS.industries,
       CORE_INDUSTRIES,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : CORE_INDUSTRIES;
   },
 
-  saveIndustries(
-    items: IndustryItem[],
-  ): void {
-    writeStorage(
-      INDUSTRIES_STORAGE_KEY,
-      items,
-    );
+  saveIndustries(items: IndustryItem[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.industries, items);
   },
 
-  /**
-   * ==========================================================
-   * SOLUTIONS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // SOLUTIONS
+  // ----------------------------------------------------------
 
   getSolutions(): SolutionItem[] {
-    const stored = readStorage<SolutionItem[]>(
-      SOLUTIONS_STORAGE_KEY,
+    return readArray<SolutionItem>(
+      STORAGE_KEYS.solutions,
       CORE_SOLUTIONS,
     );
-
-    return Array.isArray(stored)
-      ? stored
-      : CORE_SOLUTIONS;
   },
 
-  saveSolutions(
-    items: SolutionItem[],
-  ): void {
-    writeStorage(
-      SOLUTIONS_STORAGE_KEY,
-      items,
-    );
+  saveSolutions(items: SolutionItem[]): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.solutions, items);
   },
 
-  /**
-   * ==========================================================
-   * FAQS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // FAQS
+  // ----------------------------------------------------------
 
   getFaqs(): typeof FAQ_ITEMS {
-    const stored = readStorage<
-      typeof FAQ_ITEMS
-    >(
-      FAQS_STORAGE_KEY,
+    const stored = readStorage<unknown>(
+      STORAGE_KEYS.faqs,
       FAQ_ITEMS,
     );
 
     return Array.isArray(stored)
-      ? stored
+      ? (stored as typeof FAQ_ITEMS)
       : FAQ_ITEMS;
   },
 
-  saveFaqs(
-    items: typeof FAQ_ITEMS,
-  ): void {
-    writeStorage(
-      FAQS_STORAGE_KEY,
-      items,
-    );
+  saveFaqs(items: typeof FAQ_ITEMS): void {
+    if (!Array.isArray(items)) return;
+
+    writeStorage(STORAGE_KEYS.faqs, items);
   },
 
-  /**
-   * ==========================================================
-   * COMPANY SETTINGS
-   * ==========================================================
-   */
+  // ----------------------------------------------------------
+  // COMPANY SETTINGS
+  // ----------------------------------------------------------
 
-  getCompanySettings():
-    typeof COMPANY_INFO {
-    return readStorage<typeof COMPANY_INFO>(
-      SETTINGS_STORAGE_KEY,
+  getCompanySettings(): typeof COMPANY_INFO {
+    const stored = readStorage<unknown>(
+      STORAGE_KEYS.settings,
       COMPANY_INFO,
     );
+
+    return isRecord(stored)
+      ? (stored as typeof COMPANY_INFO)
+      : COMPANY_INFO;
   },
 
   saveCompanySettings(
     settings: typeof COMPANY_INFO,
   ): void {
-    writeStorage(
-      SETTINGS_STORAGE_KEY,
-      settings,
-    );
+    if (!isRecord(settings)) return;
+
+    writeStorage(STORAGE_KEYS.settings, settings);
   },
 
-  /**
-   * ==========================================================
-   * ADMIN AUTH SESSION
-   * ==========================================================
-   *
-   * This remains compatible with the existing UI.
-   * Client-side localStorage auth must not be treated as a
-   * security boundary; real authorization should be enforced
-   * server-side when the backend is connected.
-   * ==========================================================
-   */
+  // Compatibility alias used by existing admin pages.
+  setCompanySettings(
+    settings: typeof COMPANY_INFO,
+  ): void {
+    this.saveCompanySettings(settings);
+  },
 
-  getAdminAuth(): {
-    name: string;
-    role: string;
-    email: string;
-  } {
-    const fallback = {
+  // ----------------------------------------------------------
+  // ADMIN AUTH COMPATIBILITY
+  // ----------------------------------------------------------
+  // This is client-side compatibility only, NOT secure auth.
+  // Use server-side authentication in production.
+  // ----------------------------------------------------------
+
+  getAdminAuth(): AdminAuth {
+    const fallback: AdminAuth = {
       name: "Senior Administrator",
       role: "Super Admin",
       email: "admin@adyanta.com",
     };
 
-    return readStorage(
-      "adyanta_admin_auth",
+    const stored = readStorage<unknown>(
+      STORAGE_KEYS.adminAuth,
       fallback,
     );
+
+    if (!isRecord(stored)) return fallback;
+
+    return {
+      name: isNonEmptyString(stored["name"])
+        ? stored["name"]
+        : fallback.name,
+      role: isNonEmptyString(stored["role"])
+        ? stored["role"]
+        : fallback.role,
+      email: isNonEmptyString(stored["email"])
+        ? normalizeEmail(stored["email"])
+        : fallback.email,
+    };
   },
 
-  setAdminAuth(auth: {
-    name: string;
-    role: string;
-    email: string;
-  }): void {
-    writeStorage(
-      "adyanta_admin_auth",
-      auth,
-    );
+  setAdminAuth(auth: AdminAuth): void {
+    if (!isRecord(auth)) return;
+
+    if (
+      !isNonEmptyString(auth.name) ||
+      !isNonEmptyString(auth.role) ||
+      !isNonEmptyString(auth.email)
+    ) {
+      return;
+    }
+
+    writeStorage(STORAGE_KEYS.adminAuth, {
+      name: normalizeText(auth.name),
+      role: normalizeText(auth.role),
+      email: normalizeEmail(auth.email),
+    });
   },
 
   clearAdminAuth(): void {
-    removeStorage(
-      "adyanta_admin_auth",
-    );
-  },
-
-  /**
-   * ==========================================================
-   * VISITOR ANALYTICS ALIAS
-   * ==========================================================
-   */
-
-  getVisitorAnalytics(): VisitorAnalytics {
-    const raw = this.getAnalytics();
-
-    return {
-      ...raw,
-
-      pageviews: Object.entries(
-        raw.pageviewsByPath,
-      ).map(([path, count]) => ({
-        path,
-        count,
-      })),
-
-      referrals: Object.entries(
-        raw.referrers,
-      ).map(([source, count]) => ({
-        source,
-        count,
-      })),
-
-      deviceTypes: raw.deviceBreakdown,
-    };
+    removeStorage(STORAGE_KEYS.adminAuth);
   },
 };

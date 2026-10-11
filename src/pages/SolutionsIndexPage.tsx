@@ -1,58 +1,128 @@
-import React, { useEffect, useMemo, useState } from "react";
+
+import React, { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+
 import {
   ArrowRight,
   Search,
-  Filter,
+  // Filter,
   X,
   ChevronLeft,
   ChevronRight,
-  Layers,
+  Layers3,
   ShieldCheck,
+  Building2,
+  Workflow,
+  Landmark,
+  Factory,
+  BriefcaseBusiness,
+  CheckCircle2,
+  SlidersHorizontal,
+  Sparkles,
+  Target,
+  RotateCcw,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
+
 import { CORE_SOLUTIONS } from "@/data/mockData";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 const ITEMS_PER_PAGE = 6;
 
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&auto=format&fit=crop";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2";
+
+const eyebrowClass =
+  "text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400";
+
+// const sectionHeadingClass =
+//   "font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl";
+
+type SearchUpdates = {
+  q?: string;
+  category?: string;
+  page?: number;
+};
+
+const normalize = (value: string) =>
+  value.trim().toLowerCase();
+
+const getCategoryIcon = (category: string) => {
+  const value = normalize(category);
+
+  if (
+    value.includes("governance") ||
+    value.includes("government") ||
+    value.includes("public")
+  ) {
+    return Landmark;
+  }
+
+  if (
+    value.includes("industrial") ||
+    value.includes("manufacturing") ||
+    value.includes("b2b")
+  ) {
+    return Factory;
+  }
+
+  if (
+    value.includes("workflow") ||
+    value.includes("automation") ||
+    value.includes("process")
+  ) {
+    return Workflow;
+  }
+
+  if (
+    value.includes("business") ||
+    value.includes("enterprise") ||
+    value.includes("erp")
+  ) {
+    return BriefcaseBusiness;
+  }
+
+  return Layers3;
+};
+
 export const SolutionsIndexPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const pageParam = Number(searchParams.get("page") || "1");
-
-  const initialPage =
-    Number.isFinite(pageParam) && pageParam > 0
-      ? Math.floor(pageParam)
-      : 1;
-
-  const [currentPage, setCurrentPage] =
-    useState(initialPage);
-
-  const [searchQuery, setSearchQuery] =
-    useState("");
-
-  const [activeCategory, setActiveCategory] =
-    useState("All");
-
-  const categories = useMemo(() => {
-    const uniqueCategories = Array.from(
-      new Set(
-        CORE_SOLUTIONS.map(
-          (solution) => solution.category,
+  const categories = useMemo(
+    () => [
+      "All",
+      ...Array.from(
+        new Set(
+          CORE_SOLUTIONS.map((solution) => solution.category).filter(
+            (category): category is string =>
+              Boolean(category?.trim()),
+          ),
         ),
-      ),
-    );
+      ).sort((a, b) => a.localeCompare(b)),
+    ],
+    [],
+  );
 
-    return ["All", ...uniqueCategories];
-  }, []);
+  // URL is the source of truth, so filters survive refresh and navigation.
+  const searchQuery = searchParams.get("q") ?? "";
+  const requestedCategory = searchParams.get("category") ?? "All";
 
-  const normalizedSearch = searchQuery
-    .trim()
-    .toLowerCase();
+  const activeCategory = categories.includes(requestedCategory)
+    ? requestedCategory
+    : "All";
+
+  const rawPage = Number(searchParams.get("page") ?? "1");
+  const requestedPage =
+    Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+
+  const normalizedSearch = normalize(searchQuery);
 
   const filteredSolutions = useMemo(() => {
     return CORE_SOLUTIONS.filter((solution) => {
@@ -60,12 +130,12 @@ export const SolutionsIndexPage: React.FC = () => {
         activeCategory === "All" ||
         solution.category === activeCategory;
 
-      if (!normalizedSearch) {
-        return matchesCategory;
-      }
+      if (!matchesCategory) return false;
+      if (!normalizedSearch) return true;
 
       const searchableContent = [
         solution.title,
+        solution.slug,
         solution.category,
         solution.overview,
         solution.targetAudience,
@@ -74,311 +144,449 @@ export const SolutionsIndexPage: React.FC = () => {
         .join(" ")
         .toLowerCase();
 
-      return (
-        matchesCategory &&
-        searchableContent.includes(normalizedSearch)
-      );
+      return searchableContent.includes(normalizedSearch);
     });
   }, [activeCategory, normalizedSearch]);
 
   const totalPages = Math.max(
     1,
-    Math.ceil(
-      filteredSolutions.length / ITEMS_PER_PAGE,
-    ),
+    Math.ceil(filteredSolutions.length / ITEMS_PER_PAGE),
   );
 
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  // Clean up invalid query parameters and keep pagination in range.
   useEffect(() => {
-    const safePage = Math.min(
-      currentPage,
-      totalPages,
-    );
+    const next = new URLSearchParams(searchParams);
+    let changed = false;
 
-    if (safePage !== currentPage) {
-      setCurrentPage(safePage);
+    const query = next.get("q");
+    if (query !== null && !query.trim()) {
+      next.delete("q");
+      changed = true;
+    }
 
-      setSearchParams(
-        safePage === 1
-          ? {}
-          : { page: String(safePage) },
-        {
-          replace: true,
-        },
-      );
+    const category = next.get("category");
+    if (category !== null && !categories.includes(category)) {
+      next.delete("category");
+      changed = true;
+    }
+
+    const page = next.get("page");
+    if (page !== null) {
+      const numericPage = Number(page);
+
+      if (
+        !Number.isInteger(numericPage) ||
+        numericPage < 2 ||
+        numericPage > totalPages
+      ) {
+        if (currentPage <= 1) {
+          next.delete("page");
+        } else {
+          next.set("page", String(currentPage));
+        }
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      setSearchParams(next, { replace: true });
     }
   }, [
-    currentPage,
-    totalPages,
+    searchParams,
     setSearchParams,
+    categories,
+    totalPages,
+    currentPage,
   ]);
 
   const paginatedSolutions = useMemo(() => {
-    const startIndex =
-      (currentPage - 1) * ITEMS_PER_PAGE;
-
-    return filteredSolutions.slice(
-      startIndex,
-      startIndex + ITEMS_PER_PAGE,
-    );
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    return filteredSolutions.slice(start, start + ITEMS_PER_PAGE);
   }, [currentPage, filteredSolutions]);
 
-  const goToPage = (page: number) => {
-    const safePage = Math.max(
-      1,
-      Math.min(page, totalPages),
-    );
+  const updateParams = (
+    updates: SearchUpdates,
+    options: { replace?: boolean } = { replace: true },
+  ) => {
+    const next = new URLSearchParams(searchParams);
 
-    setCurrentPage(safePage);
+    if (updates.q !== undefined) {
+      const value = updates.q.trim();
+      if (value) next.set("q", value);
+      else next.delete("q");
+    }
 
-    setSearchParams(
-      safePage === 1
-        ? {}
-        : { page: String(safePage) },
-    );
+    if (updates.category !== undefined) {
+      if (updates.category === "All") {
+        next.delete("category");
+      } else {
+        next.set("category", updates.category);
+      }
+    }
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    if (updates.page !== undefined) {
+      if (updates.page <= 1) {
+        next.delete("page");
+      } else {
+        next.set("page", String(updates.page));
+      }
+    }
+
+    setSearchParams(next, options);
   };
 
   const handleSearchChange = (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    setSearchQuery(event.target.value);
-    setCurrentPage(1);
-
-    if (searchParams.get("page")) {
-      setSearchParams({}, { replace: true });
-    }
+    updateParams(
+      {
+        q: event.target.value,
+        page: 1,
+      },
+      { replace: true },
+    );
   };
 
-  const handleCategoryChange = (
-    category: string,
-  ) => {
-    setActiveCategory(category);
-    setCurrentPage(1);
+  const handleCategoryChange = (category: string) => {
+    updateParams(
+      {
+        category,
+        page: 1,
+      },
+      { replace: true },
+    );
+  };
 
-    if (searchParams.get("page")) {
-      setSearchParams({}, { replace: true });
+  const goToPage = (page: number) => {
+    const safePage = Math.max(1, Math.min(page, totalPages));
+
+    updateParams({ page: safePage }, { replace: false });
+
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const clearSearch = () => {
-    setSearchQuery("");
-    setCurrentPage(1);
+    updateParams({ q: "", page: 1 }, { replace: true });
   };
 
   const clearFilters = () => {
-    setSearchQuery("");
-    setActiveCategory("All");
-    setCurrentPage(1);
-    setSearchParams({}, { replace: true });
+    setSearchParams(new URLSearchParams(), { replace: true });
   };
 
   const getPageUrl = (page: number) => {
-    if (page <= 1) {
-      return "/solutions";
-    }
+    const next = new URLSearchParams(searchParams);
 
-    return `/solutions?page=${page}`;
+    if (page <= 1) next.delete("page");
+    else next.set("page", String(page));
+
+    const query = next.toString();
+    return query ? `/solutions?${query}` : "/solutions";
   };
 
-  const solutionsSchema = {
-    "@type": "CollectionPage",
-    "@id": `${SITE_URL}/solutions#collection`,
-    url: `${SITE_URL}/solutions`,
-    name: "Enterprise Solutions & Architectural Frameworks | ADYANTA Technologies",
-    description:
-      "Explore ADYANTA Technologies enterprise solution frameworks for e-governance, workflow automation, industrial B2B commerce, business applications and digital transformation.",
-    isPartOf: {
-      "@id": `${SITE_URL}/#website`,
-    },
-    about: {
-      "@id": `${SITE_URL}/#organization`,
-    },
-    mainEntity: {
-      "@type": "ItemList",
-      "@id": `${SITE_URL}/solutions#solution-list`,
-      name: "ADYANTA Technologies Enterprise Solutions",
-      numberOfItems: CORE_SOLUTIONS.length,
-      itemListElement: CORE_SOLUTIONS.map(
-        (solution, index) => ({
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) || activeCategory !== "All";
+
+  const solutionsSchema = useMemo(
+    () => ({
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `${SITE_URL}/solutions#collection`,
+      url: `${SITE_URL}/solutions`,
+      name: "Business & Enterprise Solutions | ADYANTA Technologies",
+      description:
+        "Explore ADYANTA Technologies solution frameworks for business systems, workflow automation, e-governance, industrial platforms and digital transformation.",
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: "ADYANTA Technologies",
+      },
+      about: {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "ADYANTA Technologies Pvt. Ltd.",
+        url: SITE_URL,
+      },
+      mainEntity: {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/solutions#solution-list`,
+        name: "ADYANTA Technologies Solution Frameworks",
+        numberOfItems: CORE_SOLUTIONS.length,
+        itemListElement: CORE_SOLUTIONS.map((solution, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: solution.title,
           url: `${SITE_URL}/solutions/${solution.slug}`,
-        }),
-      ),
-    },
-  };
+        })),
+      },
+    }),
+    [],
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SeoHead
-        title="Enterprise Solutions & Architecture Frameworks"
-        description="Explore ADYANTA Technologies enterprise software solutions for e-governance, workflow automation, industrial B2B commerce, business systems and digital transformation."
+        title="Business & Enterprise Solutions | ADYANTA Technologies"
+        description="Explore business-focused software solution frameworks from ADYANTA Technologies for workflow automation, e-governance, industrial platforms, business applications and digital transformation."
         canonicalPath="/solutions"
         schemaData={solutionsSchema}
       />
 
-      <main>
-        {/* HERO */}
+      <main id="main-content" className="flex-1">
+        {/* Hero */}
         <BreadcrumbHero
-          title="Enterprise Solution Frameworks"
-          subtitle="Integrated architectures that eliminate operational bottlenecks, enforce compliance, and digitize mission-critical enterprise and government workflows."
-          badge="Enterprise Architectural Blueprints"
+          title="Business & Enterprise Solutions"
+          subtitle="Explore solution frameworks designed around real business needs—from streamlining operations and connecting systems to digitizing workflows and supporting business growth."
+          badge="Solutions for Business"
           breadcrumbs={[{ label: "Solutions" }]}
-          bgImage="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&auto=format&fit=crop"
+          bgImage={HERO_IMAGE}
         />
 
-        {/* INTRO + SEARCH + FILTER */}
-        <section
-          aria-labelledby="solutions-heading"
-          className="bg-background py-12 md:py-16"
-        >
-          <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6">
-            <div className="max-w-3xl space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                <ShieldCheck
-                  className="h-3.5 w-3.5"
-                  aria-hidden="true"
-                />
+        {/* Intro and business value */}
+        <section className="bg-background py-12 sm:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-7">
+                <p className={eyebrowClass}>Find the Right Approach</p>
 
-                <span>
-                  Enterprise Solution Engineering
-                </span>
-              </div>
+                <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                  Solutions Built Around Your Business Requirements
+                </h1>
 
-              <h1
-                id="solutions-heading"
-                className="font-display text-3xl font-bold text-foreground sm:text-4xl"
-              >
-                Enterprise Software Solutions &amp;
-                Architectural Frameworks
-              </h1>
+                <p className="mt-5 max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+                  Every organization has different workflows, users,
+                  constraints and goals. Explore our solution frameworks
+                  to identify a relevant starting point, understand the
+                  intended audience and discuss an implementation approach
+                  aligned with your requirements.
+                </p>
 
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                ADYANTA Technologies designs structured digital
-                solution architectures for government, enterprise
-                and industrial organizations. Explore solution
-                frameworks covering e-governance, workflow
-                automation, business systems, industrial B2B
-                platforms and digital transformation.
-              </p>
-            </div>
-
-            {/* SEARCH & FILTER */}
-            <section
-              aria-labelledby="solutions-filter-heading"
-              className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm"
-            >
-              <h2
-                id="solutions-filter-heading"
-                className="sr-only"
-              >
-                Search and filter enterprise solutions
-              </h2>
-
-              {/* Search */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="solution-search"
-                  className="text-xs font-semibold text-foreground"
-                >
-                  Search Solutions
-                </label>
-
-                <div
-                  className="relative"
-                  role="search"
-                  aria-label="Search enterprise solutions"
-                >
-                  <Search
-                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-
-                  <Input
-                    id="solution-search"
-                    name="solution-search"
-                    type="search"
-                    inputMode="search"
-                    autoComplete="off"
-                    value={searchQuery}
-                    onChange={handleSearchChange}
-                    placeholder="Search e-governance, automation, B2B, ERP..."
-                    className="h-11 pl-9 pr-10 text-sm"
-                    aria-label="Search enterprise solutions"
-                  />
-
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={clearSearch}
-                      className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500"
-                      aria-label="Clear solution search"
-                      title="Clear search"
-                    >
-                      <X
-                        className="h-3.5 w-3.5"
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    asChild
+                    className="min-h-11 bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
+                  >
+                    <Link to="/get-a-quote">
+                      Discuss Your Requirements
+                      <ArrowRight
+                        className="ml-2 h-4 w-4"
                         aria-hidden="true"
                       />
-                    </button>
-                  )}
+                    </Link>
+                  </Button>
+
+                  <Button asChild variant="outline" className="min-h-11">
+                    <Link to="/services">Explore Services</Link>
+                  </Button>
                 </div>
               </div>
 
-              {/* Category Filter */}
-              <div>
-                <div className="mb-2 flex items-center gap-2">
-                  <Filter
-                    className="h-4 w-4 text-amber-500"
-                    aria-hidden="true"
-                  />
-
-                  <span className="text-xs font-semibold text-foreground">
-                    Filter by Solution Category
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-1">
+                <article className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Target className="h-5 w-5" aria-hidden="true" />
                   </span>
+
+                  <div>
+                    <h2 className="text-sm font-bold text-foreground">
+                      Start with the Business Need
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Find a framework that matches your use case and
+                      target audience.
+                    </p>
+                  </div>
+                </article>
+
+                <article className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Layers3 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+
+                  <div>
+                    <h2 className="text-sm font-bold text-foreground">
+                      Plan the Right Solution
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Align functionality, integrations and technical
+                      choices with project requirements.
+                    </p>
+                  </div>
+                </article>
+
+                <article className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <CheckCircle2
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    />
+                  </span>
+
+                  <div>
+                    <h2 className="text-sm font-bold text-foreground">
+                      Define Scope and Next Steps
+                    </h2>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Discuss deliverables, priorities, timelines and
+                      implementation options.
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Catalog and filters */}
+        <section
+          aria-labelledby="solutions-heading"
+          className="border-y border-border/70 bg-muted/20 py-12 sm:py-16"
+        >
+          <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-3xl">
+                <p className={eyebrowClass}>Solution Catalog</p>
+                <h2
+                  id="solutions-heading"
+                  className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+                >
+                  Explore Solution Frameworks
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                  Search by business need, solution name or audience, or
+                  narrow the catalog by category.
+                </p>
+              </div>
+
+              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground">
+                <Layers3
+                  className="h-4 w-4 text-amber-500"
+                  aria-hidden="true"
+                />
+                {CORE_SOLUTIONS.length}{" "}
+                {CORE_SOLUTIONS.length === 1
+                  ? "solution framework"
+                  : "solution frameworks"}
+              </span>
+            </div>
+
+            <section
+              aria-label="Search and filter solutions"
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6"
+            >
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <label
+                    htmlFor="solution-search"
+                    className="mb-2 block text-sm font-semibold text-foreground"
+                  >
+                    What are you looking for?
+                  </label>
+
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+
+                    <Input
+                      id="solution-search"
+                      name="q"
+                      type="search"
+                      inputMode="search"
+                      autoComplete="off"
+                      value={searchQuery}
+                      onChange={handleSearchChange}
+                      placeholder="Try workflow automation, government, B2B..."
+                      className="h-12 pl-10 pr-10"
+                    />
+
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={clearSearch}
+                        className={`absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${focusRing}`}
+                        aria-label="Clear search"
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Search across solution names, descriptions,
+                    categories and target audiences.
+                  </p>
                 </div>
 
-                <div
-                  className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
-                  aria-label="Solution categories"
-                >
-                  {categories.map((category) => {
-                    const isActive =
-                      activeCategory === category;
+                <div className="lg:col-span-5">
+                  <div className="mb-2 flex items-center gap-2">
+                    <SlidersHorizontal
+                      className="h-4 w-4 text-amber-500"
+                      aria-hidden="true"
+                    />
+                    <span className="text-sm font-semibold text-foreground">
+                      Solution Category
+                    </span>
+                  </div>
 
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        onClick={() =>
-                          handleCategoryChange(category)
-                        }
-                        aria-pressed={isActive}
-                        className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
-                          isActive
-                            ? "bg-amber-500 font-bold text-[#071A3D] shadow-md shadow-amber-500/20"
-                            : "border border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-                        }`}
-                      >
-                        {category}
-                      </button>
-                    );
-                  })}
+                  <div
+                    className="flex flex-wrap gap-2"
+                    aria-label="Filter by solution category"
+                  >
+                    {categories.map((category) => {
+                      const active = category === activeCategory;
+
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          onClick={() => handleCategoryChange(category)}
+                          aria-pressed={active}
+                          className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${focusRing} ${
+                            active
+                              ? "bg-amber-500 text-[#071A3D]"
+                              : "border border-border bg-background text-muted-foreground hover:border-amber-500/50 hover:text-foreground"
+                          }`}
+                        >
+                          {category}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
+
+              {hasActiveFilters && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                  <p className="text-xs text-muted-foreground">
+                    Filters are active. Refine your search or reset them
+                    to see all solutions.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 ${focusRing}`}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset all filters
+                  </button>
+                </div>
+              )}
             </section>
 
-            {/* RESULTS STATUS */}
+            {/* Results summary */}
             <div
               className="flex flex-wrap items-center justify-between gap-3"
               role="status"
               aria-live="polite"
             >
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Showing{" "}
                 <strong className="text-foreground">
                   {paginatedSolutions.length}
@@ -387,217 +595,214 @@ export const SolutionsIndexPage: React.FC = () => {
                 <strong className="text-foreground">
                   {filteredSolutions.length}
                 </strong>{" "}
-                solution{" "}
+                matching{" "}
                 {filteredSolutions.length === 1
-                  ? "framework"
-                  : "frameworks"}
-                {activeCategory !== "All"
-                  ? ` in ${activeCategory}`
-                  : ""}
-                {searchQuery.trim()
-                  ? ` matching "${searchQuery.trim()}"`
-                  : ""}
+                  ? "solution"
+                  : "solutions"}
+                {activeCategory !== "All" && (
+                  <>
+                    {" "}in{" "}
+                    <strong className="text-foreground">
+                      {activeCategory}
+                    </strong>
+                  </>
+                )}
+                {searchQuery.trim() && (
+                  <>
+                    {" "}for{" "}
+                    <strong className="break-words text-foreground">
+                      “{searchQuery.trim()}”
+                    </strong>
+                  </>
+                )}
                 .
               </p>
 
-              {(searchQuery ||
-                activeCategory !== "All") && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="text-xs font-semibold text-amber-600 hover:underline dark:text-amber-400"
-                >
-                  Clear All Filters
-                </button>
+              {filteredSolutions.length > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Page {currentPage} of {totalPages}
+                </p>
               )}
             </div>
 
-            {/* SOLUTION GRID */}
+            {/* Solution cards */}
             {paginatedSolutions.length > 0 ? (
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {paginatedSolutions.map(
-                  (solution) => (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                {paginatedSolutions.map((solution) => {
+                  const CategoryIcon = getCategoryIcon(
+                    solution.category,
+                  );
+
+                  return (
                     <article
                       key={solution.id}
-                      className="group flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-lg"
                     >
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between gap-3 text-xs">
-                          <span className="rounded bg-muted px-2.5 py-1 font-medium text-foreground/80">
-                            {solution.category}
-                          </span>
-
-                          <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <ShieldCheck
-                              className="h-3.5 w-3.5"
+                      <div className="flex flex-1 flex-col p-5 sm:p-6">
+                        <div className="flex items-start justify-between gap-3">
+                          <span className="inline-flex max-w-[75%] items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-[11px] font-semibold text-foreground">
+                            <CategoryIcon
+                              className="h-3.5 w-3.5 shrink-0 text-amber-500"
                               aria-hidden="true"
                             />
+                            <span className="truncate">
+                              {solution.category}
+                            </span>
+                          </span>
 
-                            Solution Framework
+                          <span
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition-colors group-hover:bg-amber-500 group-hover:text-[#071A3D] dark:text-amber-400"
+                            aria-hidden="true"
+                          >
+                            <Layers3 className="h-5 w-5" />
                           </span>
                         </div>
 
-                        <div
-                          className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                          aria-hidden="true"
-                        >
-                          <Layers className="h-6 w-6" />
-                        </div>
-
-                        <div className="space-y-2">
-                          <h2 className="font-display text-xl font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
-                            <Link
-                              to={`/solutions/${solution.slug}`}
-                              aria-label={`Explore ${solution.title} solution architecture`}
-                            >
-                              {solution.title}
-                            </Link>
-                          </h2>
-
-                          <p className="line-clamp-4 text-xs leading-relaxed text-muted-foreground">
-                            {solution.overview}
-                          </p>
-                        </div>
-
-                        <div className="border-t border-border/50 pt-3">
-                          <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-foreground">
-                            Target Audience
-                          </span>
-
-                          <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                            {solution.targetAudience}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-6 border-t border-border/50 pt-6">
-                        <Button
-                          asChild
-                          variant="outline"
-                          className="w-full justify-between"
-                        >
+                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
                           <Link
                             to={`/solutions/${solution.slug}`}
-                            aria-label={`View ${solution.title} details`}
+                            className={`rounded-sm ${focusRing}`}
                           >
-                            <span>
-                              Explore Architecture
-                            </span>
+                            {solution.title}
+                          </Link>
+                        </h3>
 
-                            <ArrowRight
-                              className="h-4 w-4"
+                        <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+                          {solution.overview}
+                        </p>
+
+                        <div className="mt-5 rounded-lg border border-border bg-muted/30 p-4">
+                          <div className="flex items-center gap-2">
+                            <Building2
+                              className="h-4 w-4 shrink-0 text-amber-500"
                               aria-hidden="true"
                             />
-                          </Link>
-                        </Button>
+                            <h4 className="text-xs font-bold text-foreground">
+                              Designed For
+                            </h4>
+                          </div>
+
+                          <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                            {solution.targetAudience ||
+                              "Organizations evaluating a solution for their business requirements."}
+                          </p>
+                        </div>
+
+                        <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
+                          <ShieldCheck
+                            className="h-4 w-4 shrink-0 text-emerald-600"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Scope and capabilities can be tailored to
+                            project requirements.
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-border bg-muted/20 p-4 sm:px-6">
+                        <Link
+                          to={`/solutions/${solution.slug}`}
+                          className={`inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-[#071A3D] ${focusRing}`}
+                        >
+                          <span>Explore Solution</span>
+                          <ArrowRight
+                            className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </Link>
                       </div>
                     </article>
-                  ),
-                )}
+                  );
+                })}
               </div>
             ) : (
-              /* EMPTY STATE */
+              /* Empty state */
               <div
-                className="rounded-2xl border border-border bg-card py-20 text-center shadow-sm"
+                className="rounded-2xl border border-dashed border-border bg-card px-5 py-14 text-center sm:py-20"
                 role="status"
                 aria-live="polite"
               >
-                <Search
-                  className="mx-auto mb-4 h-10 w-10 text-muted-foreground/60"
-                  aria-hidden="true"
-                />
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                  <Search className="h-6 w-6" aria-hidden="true" />
+                </span>
 
-                <h3 className="font-display text-xl font-bold text-foreground">
-                  No Solution Frameworks Found
+                <h3 className="mt-5 font-display text-xl font-bold text-foreground">
+                  No matching solutions found
                 </h3>
 
-                <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground">
-                  No solution framework matches your current
-                  search or category filter.
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-muted-foreground">
+                  Try a broader search term or choose a different
+                  category. You can also contact our team to discuss a
+                  requirement that does not fit the listed frameworks.
                 </p>
 
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mt-5"
-                  onClick={clearFilters}
-                >
-                  Reset Solution Filters
-                </Button>
+                <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={clearFilters}
+                  >
+                    <RotateCcw
+                      className="mr-2 h-4 w-4"
+                      aria-hidden="true"
+                    />
+                    Clear Search and Filters
+                  </Button>
+
+                  <Button
+                    asChild
+                    className="bg-amber-500 text-[#071A3D] hover:bg-amber-600"
+                  >
+                    <Link to="/contact">
+                      Discuss Your Requirement
+                      <ArrowRight
+                        className="ml-2 h-4 w-4"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </Button>
+                </div>
               </div>
             )}
 
-            {/* PAGINATION */}
+            {/* Pagination */}
             {totalPages > 1 && (
               <nav
-                aria-label="Solution framework pagination"
-                className="border-t border-border pt-8"
+                aria-label="Solution results pages"
+                className="border-t border-border pt-7"
               >
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  {currentPage > 1 ? (
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                    >
-                      <Link
-                        to={getPageUrl(
-                          currentPage - 1,
-                        )}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goToPage(currentPage - 1);
-                        }}
-                        aria-label={`Go to solution page ${
-                          currentPage - 1
-                        }`}
-                      >
-                        <ChevronLeft
-                          className="mr-1 h-4 w-4"
-                          aria-hidden="true"
-                        />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage <= 1}
+                    onClick={() => goToPage(currentPage - 1)}
+                    aria-label="Previous page"
+                  >
+                    <ChevronLeft
+                      className="mr-1 h-4 w-4"
+                      aria-hidden="true"
+                    />
+                    Previous
+                  </Button>
 
-                        Previous
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled
-                    >
-                      <ChevronLeft
-                        className="mr-1 h-4 w-4"
-                        aria-hidden="true"
-                      />
-
-                      Previous
-                    </Button>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-center gap-1">
+                  <div className="flex flex-wrap justify-center gap-1.5">
                     {Array.from(
-                      {
-                        length: totalPages,
-                      },
+                      { length: totalPages },
                       (_, index) => index + 1,
                     ).map((page) => {
-                      const isCurrent =
-                        page === currentPage;
+                      const active = page === currentPage;
 
                       return (
                         <Button
                           key={page}
                           asChild
                           size="sm"
-                          variant={
-                            isCurrent
-                              ? "default"
-                              : "outline"
-                          }
+                          variant={active ? "default" : "outline"}
                           className={
-                            isCurrent
+                            active
                               ? "bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
                               : ""
                           }
@@ -608,12 +813,8 @@ export const SolutionsIndexPage: React.FC = () => {
                               event.preventDefault();
                               goToPage(page);
                             }}
-                            aria-label={`Go to solution page ${page}`}
-                            aria-current={
-                              isCurrent
-                                ? "page"
-                                : undefined
-                            }
+                            aria-label={`Go to page ${page}`}
+                            aria-current={active ? "page" : undefined}
                           >
                             {page}
                           </Link>
@@ -622,254 +823,237 @@ export const SolutionsIndexPage: React.FC = () => {
                     })}
                   </div>
 
-                  {currentPage < totalPages ? (
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                    >
-                      <Link
-                        to={getPageUrl(
-                          currentPage + 1,
-                        )}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goToPage(currentPage + 1);
-                        }}
-                        aria-label={`Go to solution page ${
-                          currentPage + 1
-                        }`}
-                      >
-                        Next
-
-                        <ChevronRight
-                          className="ml-1 h-4 w-4"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled
-                    >
-                      Next
-
-                      <ChevronRight
-                        className="ml-1 h-4 w-4"
-                        aria-hidden="true"
-                      />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => goToPage(currentPage + 1)}
+                    aria-label="Next page"
+                  >
+                    Next
+                    <ChevronRight
+                      className="ml-1 h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Button>
                 </div>
 
-                <p className="mt-4 text-center text-[11px] text-muted-foreground">
-                  Page {currentPage} of {totalPages}
+                <p className="mt-3 text-center text-xs text-muted-foreground">
+                  Showing page {currentPage} of {totalPages}
                 </p>
               </nav>
             )}
+          </div>
+        </section>
 
-            {/* SEO INTERNAL LINKS */}
-            <section
-              aria-labelledby="solution-resources-heading"
-              className="border-t border-border pt-10"
-            >
-              <div className="space-y-3">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                  Explore ADYANTA
-                </span>
+        {/* Business requirement section */}
+        <section
+          aria-labelledby="business-requirements-heading"
+          className="bg-background py-14 sm:py-16"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-5">
+                <p className={eyebrowClass}>From Requirement to Solution</p>
 
                 <h2
-                  id="solution-resources-heading"
-                  className="font-display text-2xl font-bold text-foreground"
+                  id="business-requirements-heading"
+                  className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
                 >
-                  Enterprise Software &amp; Technology Resources
+                  Not Sure Which Solution Fits Your Business?
                 </h2>
 
-                <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                  Explore related ADYANTA Technologies capabilities
-                  across software development, technology architecture,
-                  industry-specific solutions, digital transformation,
-                  AI, cloud infrastructure and application security.
+                <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                  Start with the problem you need to solve. We can discuss
+                  your current processes, user needs, system integrations,
+                  constraints and expected outcomes before defining a
+                  suitable technical approach.
                 </p>
-              </div>
 
-              <nav
-                aria-label="Related ADYANTA solution resources"
-                className="mt-5 flex flex-wrap gap-x-6 gap-y-3"
-              >
-                <Link
-                  to="/services"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Software Development Services
-                </Link>
-
-                <Link
-                  to="/technology"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Technology Stack
-                </Link>
-
-                <Link
-                  to="/industries"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Industry Solutions
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Verified Portfolio
-                </Link>
-
-                <Link
-                  to="/ai"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  AI &amp; Automation
-                </Link>
-
-                <Link
-                  to="/cloud"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Cloud &amp; DevOps
-                </Link>
-
-                <Link
-                  to="/cybersecurity"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Cybersecurity
-                </Link>
-
-                <Link
-                  to="/get-a-quote"
-                  className="text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
-                >
-                  Get a Quote
-                </Link>
-              </nav>
-            </section>
-
-            {/* COMPANY FOCUS */}
-            <section
-              aria-labelledby="solution-company-focus-heading"
-              className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6"
-            >
-              <h2
-                id="solution-company-focus-heading"
-                className="sr-only"
-              >
-                ADYANTA Technologies solution focus
-              </h2>
-
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                <article>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                    Enterprise
-                  </span>
-
-                  <h3 className="mt-1 font-display text-lg font-bold text-foreground">
-                    Business Systems
-                  </h3>
-
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Structured enterprise software architectures for
-                    workflows, operations, approvals and business
-                    applications.
-                  </p>
-                </article>
-
-                <article>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                    Government
-                  </span>
-
-                  <h3 className="mt-1 font-display text-lg font-bold text-foreground">
-                    E-Governance Platforms
-                  </h3>
-
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Digital platforms designed around citizen services,
-                    administrative workflows and public-sector
-                    processes.
-                  </p>
-                </article>
-
-                <article>
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
-                    Engineering
-                  </span>
-
-                  <h3 className="mt-1 font-display text-lg font-bold text-foreground">
-                    Scalable Architecture
-                  </h3>
-
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    Solution frameworks that can integrate with existing
-                    systems, APIs, infrastructure and operational
-                    environments.
-                  </p>
-                </article>
-              </div>
-            </section>
-
-            {/* FINAL CTA */}
-            <section
-              aria-labelledby="solutions-cta-heading"
-              className="rounded-2xl border border-border bg-card p-6 text-center sm:p-8"
-            >
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                From Origin to Infinity
-              </p>
-
-              <h2
-                id="solutions-cta-heading"
-                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
-              >
-                Architect Your Next Digital Solution
-              </h2>
-
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
-                Discuss your requirements for enterprise software,
-                e-governance, workflow automation, industrial platforms,
-                integrations or digital transformation with ADYANTA
-                Technologies.
-              </p>
-
-              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button
                   asChild
-                  className="bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                  className="mt-6 bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
                 >
                   <Link to="/get-a-quote">
-                    Get a Quote
-
+                    Share Your Business Requirement
                     <ArrowRight
                       className="ml-2 h-4 w-4"
                       aria-hidden="true"
                     />
                   </Link>
                 </Button>
-
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] dark:text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  <Link to="/contact">
-                    Contact ADYANTA
-                  </Link>
-                </Button>
               </div>
-            </section>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                <article className="rounded-xl border border-border bg-card p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Target className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-foreground">
+                    Business Objectives
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    Define the operational challenge, desired outcome and
+                    how success will be evaluated.
+                  </p>
+                </article>
+
+                <article className="rounded-xl border border-border bg-card p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Workflow className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-foreground">
+                    Existing Workflows
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    Identify manual steps, bottlenecks, approval paths
+                    and opportunities for automation.
+                  </p>
+                </article>
+
+                <article className="rounded-xl border border-border bg-card p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Layers3 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-foreground">
+                    Systems and Integrations
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    Review current software, data flows, APIs and
+                    integration dependencies.
+                  </p>
+                </article>
+
+                <article className="rounded-xl border border-border bg-card p-5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-foreground">
+                    Scope and Priorities
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    Prioritize essential features, constraints,
+                    implementation stages and future needs.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Related navigation */}
+        <section className="border-t border-border/70 bg-muted/20 py-12 sm:py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <p className={eyebrowClass}>Explore More</p>
+
+              <h2 className="mt-2 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                Services, Technology and Industry Expertise
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-muted-foreground">
+                Explore related areas to understand how a business
+                solution can connect with engineering services,
+                technology choices and industry requirements.
+              </p>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  title: "Software Services",
+                  description: "Development and implementation",
+                  path: "/services",
+                },
+                {
+                  title: "Technology",
+                  description: "Platforms and engineering tools",
+                  path: "/technology",
+                },
+                {
+                  title: "Industries",
+                  description: "Industry-specific requirements",
+                  path: "/industries",
+                },
+                {
+                  title: "Portfolio",
+                  description: "Explore project examples",
+                  path: "/portfolio",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50 ${focusRing}`}
+                >
+                  <span>
+                    <span className="block text-sm font-bold text-foreground">
+                      {item.title}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                      {item.description}
+                    </span>
+                  </span>
+
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 text-amber-500 transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section
+          aria-labelledby="solutions-cta-heading"
+          className="border-t border-border/70 bg-card py-16 sm:py-20"
+        >
+          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Let’s Plan Your Next Step
+            </span>
+
+            <h2
+              id="solutions-cta-heading"
+              className="mt-5 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+            >
+              Turn Your Business Requirement Into a Clear Plan
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+              Tell ADYANTA Technologies what you need to improve,
+              automate, integrate or build. We can discuss a suitable
+              solution direction and the next steps for defining scope.
+            </p>
+
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button
+                asChild
+                size="lg"
+                className="min-h-12 bg-amber-500 px-6 font-semibold text-[#071A3D] hover:bg-amber-600"
+              >
+                <Link to="/get-a-quote">
+                  Request a Project Quote
+                  <ArrowRight
+                    className="ml-2 h-4 w-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Button>
+
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="min-h-12 px-6"
+              >
+                <Link to="/contact">Talk to Our Team</Link>
+              </Button>
+            </div>
           </div>
         </section>
       </main>

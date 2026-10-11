@@ -1,7 +1,8 @@
+
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Briefcase,
+  BriefcaseBusiness,
   CheckCircle2,
   ArrowRight,
   Send,
@@ -9,67 +10,138 @@ import {
   ShieldCheck,
   Users,
   Code2,
-  Building2,
   ExternalLink,
+  Clock3,
+  Sparkles,
+  Laptop,
+  Server,
+  Bot,
+  Check,
+  AlertCircle,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-
 import { SeoHead } from "@/components/common/SeoHead";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
-
 import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 
-export const CareersPage: React.FC = () => {
-  const openings = useMemo(
-    () => [
-      {
-        title: "Senior Laravel & PHP Systems Architect",
-        type: "Full-time",
-        location: "Kamothe, Navi Mumbai",
-        dept: "E-Governance & Enterprise Backend",
-        desc: "Architect secure statutory workflow systems, database schemas, and REST APIs for municipal corporations.",
-      },
-      {
-        title: "Frontend React & TypeScript Specialist",
-        type: "Full-time",
-        location: "Kamothe, Navi Mumbai / Hybrid",
-        dept: "Web & Client Applications",
-        desc: "Build high-performance citizen interfaces, administrative dashboards, and responsive accessibility-compliant portals.",
-      },
-      {
-        title: "DevOps & Linux Infrastructure Engineer",
-        type: "Full-time",
-        location: "Navi Mumbai",
-        dept: "Cloud & Infrastructure",
-        desc: "Maintain high-availability Ubuntu clusters, automated backup scripts, Nginx configurations, and CI/CD pipelines.",
-      },
-      {
-        title: "AI & Automation Solutions Lead",
-        type: "Full-time",
-        location: "Navi Mumbai",
-        dept: "Intelligent Systems",
-        desc: "Implement grounded retrieval-augmented generation pipelines, CRM connectors, and conversational agents.",
-      },
-    ],
-    [],
+const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
+
+const OPENINGS = [
+  {
+    id: "laravel-architect",
+    title: "Senior Laravel & PHP Systems Architect",
+    type: "Full-time",
+    location: "Kamothe, Navi Mumbai",
+    department: "Enterprise Backend",
+    description:
+      "Design secure enterprise applications, statutory workflows, database architectures and scalable REST APIs.",
+    skills: ["Laravel", "PHP", "MySQL", "REST APIs"],
+    icon: Code2,
+  },
+  {
+    id: "react-specialist",
+    title: "Frontend React & TypeScript Specialist",
+    type: "Full-time",
+    location: "Navi Mumbai / Hybrid",
+    department: "Web Applications",
+    description:
+      "Build responsive customer portals, accessible interfaces and high-performance administrative dashboards.",
+    skills: ["React", "TypeScript", "Tailwind CSS", "Accessibility"],
+    icon: Laptop,
+  },
+  {
+    id: "devops-engineer",
+    title: "DevOps & Linux Infrastructure Engineer",
+    type: "Full-time",
+    location: "Navi Mumbai",
+    department: "Cloud & Infrastructure",
+    description:
+      "Maintain Linux servers, Nginx deployments, monitoring, automated backups and reliable CI/CD pipelines.",
+    skills: ["Linux", "Nginx", "CI/CD", "Cloud"],
+    icon: Server,
+  },
+  {
+    id: "ai-automation",
+    title: "AI & Automation Solutions Lead",
+    type: "Full-time",
+    location: "Navi Mumbai",
+    department: "Intelligent Systems",
+    description:
+      "Develop practical AI workflows, retrieval-augmented generation systems, business integrations and conversational agents.",
+    skills: ["AI", "RAG", "API Integration", "Automation"],
+    icon: Bot,
+  },
+] as const;
+
+type Opening = (typeof OPENINGS)[number];
+
+interface ApplicationForm {
+  name: string;
+  email: string;
+  mobile: string;
+  position: string;
+  linkedin: string;
+  experience: string;
+}
+
+const createEmptyForm = (position = OPENINGS[0].title): ApplicationForm => ({
+  name: "",
+  email: "",
+  mobile: "",
+  position,
+  linkedin: "",
+  experience: "",
+});
+
+const isValidEmail = (value: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+const isValidPhone = (value: string) => {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+};
+
+const isValidProfileUrl = (value: string) => {
+  if (!value) return true;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
+const CareersPage: React.FC = () => {
+  const [form, setForm] = useState<ApplicationForm>(() =>
+    createEmptyForm(),
   );
-
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    mobile: "",
-    position: openings[0].title,
-    linkedin: "",
-    experience: "",
-  });
-
   const [submitting, setSubmitting] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<string>(OPENINGS[0].id);
+  const [formError, setFormError] = useState("");
+
+  const updateField = <K extends keyof ApplicationForm>(
+    field: K,
+    value: ApplicationForm[K],
+  ) => {
+    setForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    if (formError) setFormError("");
+  };
+
+  const selectRole = (job: Opening) => {
+    setSelectedRole(job.id);
+    updateField("position", job.title);
+  };
 
   const careersSchema = useMemo(
     () => ({
@@ -77,51 +149,33 @@ export const CareersPage: React.FC = () => {
       "@type": "WebPage",
       "@id": `${SITE_URL}/careers#webpage`,
       url: `${SITE_URL}/careers`,
-      name: "Careers & Engineering Opportunities | ADYANTA Technologies",
+      name: "Careers at ADYANTA Technologies",
       description:
-        "Explore engineering career opportunities at ADYANTA Technologies in Navi Mumbai across Laravel, PHP, React, TypeScript, DevOps, Linux, AI and automation.",
+        "Explore software engineering and technology career opportunities at ADYANTA Technologies.",
       about: {
         "@type": "Organization",
-        name: "ADYANTA Technologies Pvt. Ltd.",
+        name: COMPANY_NAME,
         url: SITE_URL,
       },
       mainEntity: {
         "@type": "ItemList",
-        numberOfItems: openings.length,
-        itemListElement: openings.map((job, index) => ({
+        name: "Engineering role categories",
+        numberOfItems: OPENINGS.length,
+        itemListElement: OPENINGS.map((job, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          item: {
-            "@type": "JobPosting",
-            title: job.title,
-            description: job.desc,
-            employmentType: job.type === "Full-time" ? "FULL_TIME" : job.type,
-            hiringOrganization: {
-              "@type": "Organization",
-              name: "ADYANTA Technologies Pvt. Ltd.",
-              sameAs: SITE_URL,
-            },
-            jobLocation: {
-              "@type": "Place",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Navi Mumbai",
-                addressRegion: "Maharashtra",
-                addressCountry: "IN",
-              },
-            },
-            industry: job.dept,
-          },
+          name: job.title,
+          description: job.description,
         })),
       },
     }),
-    [openings],
+    [],
   );
 
-  const handleSubmit = (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (submitting) return;
 
     const name = form.name.trim();
     const email = form.email.trim();
@@ -130,29 +184,32 @@ export const CareersPage: React.FC = () => {
     const linkedin = form.linkedin.trim();
     const experience = form.experience.trim();
 
+    let error = "";
+
     if (!name || !email || !mobile || !position) {
-      toast.error(
-        "Please enter your name, email, mobile number, and target position.",
-      );
-      return;
+      error = "Please complete all required fields.";
+    } else if (name.length < 2 || name.length > 100) {
+      error = "Name must contain between 2 and 100 characters.";
+    } else if (!isValidEmail(email) || email.length > 150) {
+      error = "Please enter a valid email address.";
+    } else if (!isValidPhone(mobile)) {
+      error = "Enter a valid mobile number with 10–15 digits.";
+    } else if (position.length > 150) {
+      error = "Position must not exceed 150 characters.";
+    } else if (linkedin.length > 300 || !isValidProfileUrl(linkedin)) {
+      error = "Please enter a valid HTTP or HTTPS profile URL.";
+    } else if (experience.length > 2000) {
+      error = "Experience summary must not exceed 2,000 characters.";
     }
 
-    if (name.length < 2) {
-      toast.error("Please enter a valid name.");
-      return;
-    }
-
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      toast.error("Please enter a valid email address.");
-      return;
-    }
-
-    if (mobile.replace(/\D/g, "").length < 10) {
-      toast.error("Please enter a valid mobile number.");
+    if (error) {
+      setFormError(error);
+      toast.error(error);
       return;
     }
 
     setSubmitting(true);
+    setFormError("");
 
     try {
       storageService.createLead({
@@ -160,327 +217,336 @@ export const CareersPage: React.FC = () => {
         email,
         mobile,
         service: `Job Application: ${position}`,
-        requirement:
-          `[Career Application] Position: ${position} | ` +
-          `Experience: ${experience || "Not provided"} | ` +
-          `LinkedIn/Portfolio: ${linkedin || "Not provided"}`,
+        requirement: [
+          "[Career Application]",
+          `Position: ${position}`,
+          `Experience: ${experience || "Not provided"}`,
+          `LinkedIn/GitHub/Portfolio: ${linkedin || "Not provided"}`,
+        ].join(" | "),
         source: "Career Form",
         pageUrl: "/careers",
         status: "New",
         priority: "Medium",
       });
 
-      setTimeout(() => {
-        setSubmitting(false);
-
-        toast.success(
-          "Your job application has been submitted to ADYANTA HR.",
-        );
-
-        setForm({
-          name: "",
-          email: "",
-          mobile: "",
-          position: openings[0].title,
-          linkedin: "",
-          experience: "",
-        });
-      }, 400);
+      toast.success("Your application has been recorded successfully.");
+      setForm(createEmptyForm());
+      setSelectedRole(OPENINGS[0].id);
     } catch (error) {
-      console.error("Career form submission error:", error);
-
-      setSubmitting(false);
-
-      toast.error(
-        "Unable to submit your application right now. Please try again.",
+      console.error("Career application submission failed:", error);
+      setFormError(
+        "We could not record your application. Please try again.",
       );
+      toast.error("Unable to submit your application. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="min-h-screen bg-background text-foreground">
       <SeoHead
-        title="Careers & Engineering Opportunities | Join ADYANTA Technologies"
-        description="Explore engineering opportunities at ADYANTA Technologies in Navi Mumbai across Laravel, PHP, React, TypeScript, DevOps, Linux, AI and automation. Submit your profile directly to the team."
+        title="Careers | Join ADYANTA Technologies"
+        description="Explore software engineering opportunities in Laravel, PHP, React, TypeScript, DevOps, Linux, AI and automation at ADYANTA Technologies."
         canonicalPath="/careers"
         schemaData={careersSchema}
       />
 
       <BreadcrumbHero
         title="Build Systems That Matter"
-        subtitle="Join the ADYANTA Technologies engineering team in Kamothe, Navi Mumbai and work across enterprise software, e-governance, cloud, AI and modern web technologies."
-        badge="Engineering Careers"
-        breadcrumbs={[
-          {
-            label: "Careers",
-          },
-        ]}
+        subtitle="Bring your engineering skills to practical software, enterprise platforms, cloud infrastructure and intelligent automation."
+        badge="Careers at ADYANTA"
+        breadcrumbs={[{ label: "Careers" }]}
         bgImage="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1920&auto=format&fit=crop"
       />
 
       <main>
-        {/* ======================================================
-            CAREER INTRO
-        ======================================================= */}
-
+        {/* Intro */}
         <section
-          aria-labelledby="careers-overview-heading"
-          className="bg-background py-14"
+          aria-label="Working at ADYANTA"
+          className="relative overflow-hidden border-b border-border bg-background py-12 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              <article className="rounded-xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg">
-                <Code2
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
+          <div className="pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-amber-500/5 blur-3xl" />
 
-                <h2 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Engineering Focus
-                </h2>
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="mb-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Engineering with purpose
+            </div>
 
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Work across Laravel, PHP, React, TypeScript, APIs,
-                  enterprise applications, cloud infrastructure and
-                  intelligent automation.
+            <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+              <div>
+                <h1 className="max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+                  Your next chapter starts with{" "}
+                  <span className="text-amber-500">meaningful work.</span>
+                </h1>
+
+                <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
+                  Explore opportunities to solve real engineering
+                  challenges, improve digital experiences and build
+                  dependable technology with a collaborative team.
                 </p>
-              </article>
 
-              <article className="rounded-xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg">
-                <Users
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
+                <a
+                  href="#open-positions"
+                  className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                >
+                  Explore open roles
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
 
-                <h2 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Collaborative Delivery
-                </h2>
+              <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                {[
+                  {
+                    icon: Code2,
+                    title: "Engineering first",
+                    description:
+                      "Thoughtful architecture and maintainable code.",
+                  },
+                  {
+                    icon: Users,
+                    title: "Team collaboration",
+                    description:
+                      "Work across disciplines and project teams.",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: "Quality matters",
+                    description:
+                      "Secure, reliable and accessible solutions.",
+                  },
+                ].map((item) => (
+                  <article
+                    key={item.title}
+                    className="flex items-start gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/40"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+                      <item.icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
 
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Collaborate with engineering, delivery and technology
-                  teams on real-world software and digital transformation
-                  projects.
-                </p>
-              </article>
-
-              <article className="rounded-xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg">
-                <ShieldCheck
-                  className="h-6 w-6 text-amber-500"
-                  aria-hidden="true"
-                />
-
-                <h2 className="mt-4 font-display text-lg font-bold text-foreground">
-                  Quality & Reliability
-                </h2>
-
-                <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                  Build maintainable, secure and performance-conscious
-                  systems with practical engineering standards.
-                </p>
-              </article>
+                    <div>
+                      <h2 className="text-sm font-bold">{item.title}</h2>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                        {item.description}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            OPENINGS + APPLICATION FORM
-        ======================================================= */}
-
+        {/* Open positions */}
         <section
-          aria-labelledby="careers-overview-heading"
-          className="bg-card py-16"
+          id="open-positions"
+          aria-labelledby="open-positions-heading"
+          className="bg-card py-14 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              {/* ==================================================
-                  OPENINGS
-              ================================================== */}
+            <div className="mb-10 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                  Opportunities
+                </p>
 
-              <section
-                aria-labelledby="current-openings-heading"
-                className="space-y-6 lg:col-span-7"
-              >
-                <header className="space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                    Open Positions
-                  </p>
-
-                  <h1
-                    id="current-openings-heading"
-                    className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-                  >
-                    Current Engineering Openings
-                  </h1>
-
-                  <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
-                    Explore current roles across backend engineering,
-                    frontend development, infrastructure and AI
-                    automation.
-                  </p>
-                </header>
-
-                <div className="space-y-4">
-                  {openings.map((job) => {
-                    const isSelected = form.position === job.title;
-
-                    return (
-                      <article
-                        key={job.title}
-                        className={`rounded-xl border bg-background p-6 transition-all ${
-                          isSelected
-                            ? "border-amber-500/60 shadow-md"
-                            : "border-border hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg"
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="rounded bg-muted px-2.5 py-1 text-[10px] font-semibold text-foreground/80">
-                            {job.dept}
-                          </span>
-
-                          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <MapPin
-                              className="h-3.5 w-3.5 text-amber-500"
-                              aria-hidden="true"
-                            />
-                            {job.location}
-                          </span>
-                        </div>
-
-                        <div className="mt-4 flex items-start gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10">
-                            <Briefcase
-                              className="h-4 w-4 text-amber-500"
-                              aria-hidden="true"
-                            />
-                          </div>
-
-                          <div>
-                            <h2 className="font-display text-lg font-bold text-foreground">
-                              {job.title}
-                            </h2>
-
-                            <p className="mt-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                              {job.type}
-                            </p>
-                          </div>
-                        </div>
-
-                        <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                          {job.desc}
-                        </p>
-
-                        <div className="mt-5 border-t border-border/60 pt-4">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setForm({
-                                ...form,
-                                position: job.title,
-                              });
-
-                              toast.info(
-                                `${job.title} selected for application.`,
-                              );
-                            }}
-                            aria-pressed={isSelected}
-                            className={
-                              isSelected
-                                ? "inline-flex items-center gap-2 rounded-md bg-amber-500 px-4 py-2.5 text-xs font-bold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                                : "inline-flex items-center gap-2 rounded-md border border-amber-500 px-4 py-2.5 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                            }
-                          >
-                            {isSelected
-                              ? "Selected Role"
-                              : "Apply for this Role"}
-
-                            <ArrowRight
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* ==================================================
-                  APPLICATION FORM
-              ================================================== */}
-
-              <aside className="lg:col-span-5">
-                <section
-                  aria-labelledby="application-form-heading"
-                  className="sticky top-28 rounded-xl border border-border bg-background p-6 shadow-md sm:p-8"
+                <h2
+                  id="open-positions-heading"
+                  className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl"
                 >
-                  <div className="space-y-2 border-b border-border/60 pb-4">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                      Candidate Submission
-                    </span>
+                  Find your role
+                </h2>
 
-                    <h2
-                      id="application-form-heading"
-                      className="font-display text-xl font-bold text-foreground"
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
+                  Select a role to prefill your application. You can also
+                  enter another position in the form.
+                </p>
+              </div>
+
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-medium text-muted-foreground">
+                <BriefcaseBusiness
+                  className="h-4 w-4 text-amber-500"
+                  aria-hidden="true"
+                />
+                {OPENINGS.length} listed role categories
+              </div>
+            </div>
+
+            <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+              {/* Job cards */}
+              <div className="space-y-4">
+                {OPENINGS.map((job) => {
+                  const selected = selectedRole === job.id;
+                  const JobIcon = job.icon;
+
+                  return (
+                    <article
+                      key={job.id}
+                      className={`relative overflow-hidden rounded-2xl border bg-background p-5 transition-all duration-200 sm:p-6 ${
+                        selected
+                          ? "border-amber-500/70 shadow-lg shadow-amber-500/5"
+                          : "border-border hover:border-amber-500/40 hover:shadow-md"
+                      }`}
                     >
-                      Apply to ADYANTA Technologies
-                    </h2>
+                      {selected && (
+                        <div className="absolute inset-y-0 left-0 w-1 bg-amber-500" />
+                      )}
 
-                    <p className="text-xs leading-5 text-muted-foreground">
-                      Submit your profile directly to our engineering and
-                      HR team for the selected role.
-                    </p>
+                      <div className="flex items-start gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
+                          <JobIcon className="h-6 w-6" aria-hidden="true" />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-muted px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">
+                              {job.department}
+                            </span>
+
+                            {selected && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                                Selected
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-3 text-base font-bold leading-6 sm:text-lg">
+                            {job.title}
+                          </h3>
+
+                          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5">
+                              <Clock3
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              {job.type}
+                            </span>
+
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              {job.location}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                        {job.description}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {job.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-md border border-border px-2.5 py-1 text-[11px] text-muted-foreground"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-5 border-t border-border pt-4">
+                        <Button
+                          type="button"
+                          variant={selected ? "default" : "outline"}
+                          onClick={() => selectRole(job)}
+                          aria-pressed={selected}
+                          className={
+                            selected
+                              ? "w-full border-amber-500 bg-amber-500 text-slate-950 hover:bg-amber-400 sm:w-auto"
+                              : "w-full border-amber-500/60 hover:border-amber-500 hover:bg-amber-500/10 sm:w-auto"
+                          }
+                        >
+                          {selected ? "Role selected" : "Apply for this role"}
+                          <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </article>
+                  );
+                })}
+
+                <p className="px-1 text-xs leading-5 text-muted-foreground">
+                  Role descriptions reflect the positions listed on this
+                  page. Confirm availability with the recruitment team.
+                </p>
+              </div>
+
+              {/* Application form */}
+              <aside
+                id="application-form"
+                className="lg:sticky lg:top-24"
+              >
+                <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-xl shadow-black/5">
+                  <div className="relative overflow-hidden bg-slate-950 p-6 text-white sm:p-8">
+                    <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-amber-500/15 blur-2xl" />
+
+                    <div className="relative">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-300">
+                        <Send className="h-3 w-3" aria-hidden="true" />
+                        Candidate application
+                      </span>
+
+                      <h2 className="mt-4 font-display text-2xl font-bold">
+                        Let's get to know you.
+                      </h2>
+
+                      <p className="mt-2 text-sm leading-6 text-slate-300">
+                        Share your details and professional background
+                        with our team.
+                      </p>
+                    </div>
                   </div>
 
                   <form
                     onSubmit={handleSubmit}
-                    className="mt-5 space-y-3 text-xs"
+                    className="space-y-5 p-5 sm:p-7"
                     noValidate
                   >
                     <div>
                       <label
                         htmlFor="career-position"
-                        className="mb-1 block font-semibold text-foreground"
+                        className="mb-2 block text-xs font-semibold"
                       >
-                        Target Position *
+                        Target position <span className="text-amber-500">*</span>
                       </label>
 
                       <Input
                         id="career-position"
                         name="position"
-                        type="text"
                         value={form.position}
                         onChange={(event) =>
-                          setForm({
-                            ...form,
-                            position: event.target.value,
-                          })
+                          updateField("position", event.target.value)
                         }
+                        placeholder="Enter your target position"
                         maxLength={150}
+                        autoComplete="organization-title"
                         required
+                        aria-invalid={Boolean(formError)}
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="career-name"
-                        className="mb-1 block font-semibold text-foreground"
+                        className="mb-2 block text-xs font-semibold"
                       >
-                        Full Name *
+                        Full name <span className="text-amber-500">*</span>
                       </label>
 
                       <Input
                         id="career-name"
                         name="name"
-                        type="text"
-                        placeholder="Candidate Name"
                         value={form.name}
                         onChange={(event) =>
-                          setForm({
-                            ...form,
-                            name: event.target.value,
-                          })
+                          updateField("name", event.target.value)
                         }
+                        placeholder="Your full name"
                         autoComplete="name"
                         minLength={2}
                         maxLength={100}
@@ -488,309 +554,294 @@ export const CareersPage: React.FC = () => {
                       />
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="career-email"
-                        className="mb-1 block font-semibold text-foreground"
-                      >
-                        Email *
-                      </label>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label
+                          htmlFor="career-email"
+                          className="mb-2 block text-xs font-semibold"
+                        >
+                          Email address <span className="text-amber-500">*</span>
+                        </label>
 
-                      <Input
-                        id="career-email"
-                        name="email"
-                        type="email"
-                        placeholder="name@example.com"
-                        value={form.email}
-                        onChange={(event) =>
-                          setForm({
-                            ...form,
-                            email: event.target.value,
-                          })
-                        }
-                        autoComplete="email"
-                        maxLength={150}
-                        required
-                      />
+                        <Input
+                          id="career-email"
+                          name="email"
+                          type="email"
+                          inputMode="email"
+                          value={form.email}
+                          onChange={(event) =>
+                            updateField("email", event.target.value)
+                          }
+                          placeholder="you@example.com"
+                          autoComplete="email"
+                          maxLength={150}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="career-mobile"
+                          className="mb-2 block text-xs font-semibold"
+                        >
+                          Mobile number <span className="text-amber-500">*</span>
+                        </label>
+
+                        <Input
+                          id="career-mobile"
+                          name="mobile"
+                          type="tel"
+                          inputMode="tel"
+                          value={form.mobile}
+                          onChange={(event) =>
+                            updateField("mobile", event.target.value)
+                          }
+                          placeholder="+91 90000 00000"
+                          autoComplete="tel"
+                          maxLength={20}
+                          required
+                        />
+                      </div>
                     </div>
 
                     <div>
                       <label
-                        htmlFor="career-mobile"
-                        className="mb-1 block font-semibold text-foreground"
+                        htmlFor="career-profile"
+                        className="mb-2 block text-xs font-semibold"
                       >
-                        Mobile Number *
+                        LinkedIn, GitHub or portfolio
                       </label>
 
                       <Input
-                        id="career-mobile"
-                        name="mobile"
-                        type="tel"
-                        inputMode="tel"
-                        placeholder="+91 90000 00000"
-                        value={form.mobile}
-                        onChange={(event) =>
-                          setForm({
-                            ...form,
-                            mobile: event.target.value,
-                          })
-                        }
-                        autoComplete="tel"
-                        minLength={10}
-                        maxLength={20}
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="career-linkedin"
-                        className="mb-1 block font-semibold text-foreground"
-                      >
-                        LinkedIn / GitHub / Portfolio URL
-                      </label>
-
-                      <Input
-                        id="career-linkedin"
+                        id="career-profile"
                         name="linkedin"
                         type="url"
-                        placeholder="https://linkedin.com/in/..."
+                        inputMode="url"
                         value={form.linkedin}
                         onChange={(event) =>
-                          setForm({
-                            ...form,
-                            linkedin: event.target.value,
-                          })
+                          updateField("linkedin", event.target.value)
                         }
+                        placeholder="https://..."
                         autoComplete="url"
                         maxLength={300}
                       />
+
+                      <p className="mt-1.5 text-[11px] text-muted-foreground">
+                        Use a complete URL starting with https:// or http://.
+                      </p>
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="career-experience"
-                        className="mb-1 block font-semibold text-foreground"
-                      >
-                        Summary of Experience
-                      </label>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <label
+                          htmlFor="career-experience"
+                          className="text-xs font-semibold"
+                        >
+                          Experience summary
+                        </label>
+
+                        <span className="text-[10px] tabular-nums text-muted-foreground">
+                          {form.experience.length}/2000
+                        </span>
+                      </div>
 
                       <Textarea
                         id="career-experience"
                         name="experience"
-                        rows={4}
-                        placeholder="Briefly describe your core stack, projects built, and years of experience..."
                         value={form.experience}
                         onChange={(event) =>
-                          setForm({
-                            ...form,
-                            experience: event.target.value,
-                          })
+                          updateField("experience", event.target.value)
                         }
+                        placeholder="Describe your skills, projects, experience and preferred technologies..."
+                        rows={5}
                         maxLength={2000}
+                        className="resize-y"
                       />
                     </div>
+
+                    {formError && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs leading-5 text-destructive"
+                      >
+                        <AlertCircle
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{formError}</span>
+                      </div>
+                    )}
 
                     <Button
                       type="submit"
                       disabled={submitting}
-                      className="h-10 w-full rounded-md bg-amber-500 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                      className="h-12 w-full bg-amber-500 font-bold text-slate-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      <Send
-                        className="mr-2 h-3.5 w-3.5"
-                        aria-hidden="true"
-                      />
-
-                      {submitting
-                        ? "Submitting..."
-                        : "Submit Job Application"}
+                      {submitting ? (
+                        <>
+                          <span
+                            className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-slate-950/30 border-t-slate-950"
+                            aria-hidden="true"
+                          />
+                          Submitting application...
+                        </>
+                      ) : (
+                        <>
+                          Submit application
+                          <ArrowRight
+                            className="ml-2 h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </>
+                      )}
                     </Button>
 
-                    <p className="pt-1 text-[10px] leading-5 text-muted-foreground">
-                      Please submit accurate professional information.
-                      Candidate screening and selection depend on role
-                      requirements and the application review process.
+                    <p className="text-center text-[11px] leading-5 text-muted-foreground">
+                      Please provide accurate contact and professional
+                      information. Your submission will be recorded through
+                      the site's configured lead-storage service.
                     </p>
                   </form>
-                </section>
+                </div>
               </aside>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            CAREER VALUE / ENGINEERING ENVIRONMENT
-        ======================================================= */}
-
+        {/* Engineering environment */}
         <section
-          aria-labelledby="career-environment-heading"
-          className="border-t border-border/60 bg-background py-14"
+          aria-labelledby="engineering-environment-heading"
+          className="border-y border-border bg-background py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="max-w-3xl">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                Engineering Environment
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                Our technology landscape
               </p>
 
               <h2
-                id="career-environment-heading"
-                className="font-display text-2xl font-bold text-foreground sm:text-3xl"
+                id="engineering-environment-heading"
+                className="mt-3 font-display text-2xl font-bold sm:text-3xl"
               >
-                Technology, Ownership & Practical Engineering
+                Practical engineering. Reliable outcomes.
               </h2>
 
               <p className="mt-4 text-sm leading-7 text-muted-foreground">
-                ADYANTA Technologies works across custom software
-                development, enterprise systems, e-governance, AI
-                automation, cloud engineering and cybersecurity. Engineers
-                contribute to practical software delivery, system
-                architecture, integrations and ongoing product
-                improvements.
+                Explore work across custom software, enterprise systems,
+                e-governance, infrastructure and intelligent automation.
+                We value clear communication, maintainable code, secure
+                implementation and continuous improvement.
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                "Laravel & PHP Engineering",
-                "React & TypeScript Applications",
-                "Cloud, Linux & DevOps",
-                "AI & Workflow Automation",
-              ].map((capability) => (
+                "Laravel & PHP",
+                "React & TypeScript",
+                "Linux & DevOps",
+                "AI & Automation",
+              ].map((technology) => (
                 <div
-                  key={capability}
-                  className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-4"
+                  key={technology}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/40"
                 >
                   <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-amber-500"
+                    className="h-5 w-5 shrink-0 text-amber-500"
                     aria-hidden="true"
                   />
-
-                  <span className="text-xs font-medium text-foreground">
-                    {capability}
-                  </span>
+                  <span className="text-sm font-semibold">{technology}</span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            INTERNAL SEO NAVIGATION
-        ======================================================= */}
-
+        {/* Related navigation */}
         <section
-          aria-labelledby="careers-navigation-heading"
-          className="bg-card py-14"
+          aria-labelledby="careers-explore-heading"
+          className="bg-card py-14 sm:py-16"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="rounded-xl border border-border bg-background p-6 sm:p-8">
-              <div className="max-w-3xl">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400">
-                  Explore More
+            <div className="rounded-2xl border border-border bg-background p-6 sm:p-9">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+                  Explore more
                 </p>
 
                 <h2
-                  id="careers-navigation-heading"
-                  className="font-display text-2xl font-bold text-foreground"
+                  id="careers-explore-heading"
+                  className="mt-3 font-display text-2xl font-bold sm:text-3xl"
                 >
-                  Explore ADYANTA Technologies
+                  Discover ADYANTA Technologies
                 </h2>
 
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  Learn more about our engineering services, technology
-                  capabilities, industries and verified project work.
+                  Learn about our services, technology capabilities and
+                  project work.
                 </p>
               </div>
 
               <nav
-                aria-label="Career related navigation"
-                className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                aria-label="Related pages"
+                className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
               >
-                <Link
-                  to="/services"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Software Services
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/technology"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Technology Ecosystem
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/portfolio"
-                  className="inline-flex items-center justify-between rounded-lg border border-amber-500 bg-card px-4 py-3 text-xs font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
-                >
-                  Verified Portfolio
-                  <ExternalLink
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center justify-between rounded-lg bg-amber-500 px-4 py-3 text-xs font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
-                >
-                  Contact ADYANTA
-                  <ArrowRight
-                    className="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                </Link>
+                {[
+                  { label: "Software Services", href: "/services" },
+                  { label: "Technology Ecosystem", href: "/technology" },
+                  { label: "Project Portfolio", href: "/portfolio" },
+                  { label: "Contact Our Team", href: "/contact" },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="group flex min-h-12 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold transition-all hover:border-amber-500/60 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight
+                      className="h-4 w-4 shrink-0 text-amber-500 transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
         </section>
 
-        {/* ======================================================
-            FINAL CTA
-        ======================================================= */}
+        {/* Final CTA */}
+        <section className="relative overflow-hidden bg-slate-950 py-16 text-white sm:py-20">
+          <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-amber-500/10 blur-3xl" />
 
-        <section className="border-t border-border/60 bg-background py-14">
-          <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
+          <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
               From Origin to Infinity
-            </p>
+            </span>
 
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Build Your Career With ADYANTA
+            <h2 className="mt-5 font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+              Ready to build what's next?
             </h2>
 
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
-              Explore current engineering opportunities and submit your
-              profile for software development, enterprise technology,
-              infrastructure, AI and automation roles.
+            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-300 sm:text-base">
+              Explore the listed opportunities and share your experience
+              with the ADYANTA Technologies team.
             </p>
 
-            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <a
-                href="#current-openings-heading"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-amber-500 px-5 py-3 text-sm font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                href="#open-positions"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
               >
-                View Open Positions
-                <ArrowRight
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                />
+                Explore opportunities
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
 
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center rounded-md border border-amber-500 bg-card px-5 py-3 text-sm font-semibold text-amber-600 transition-all hover:bg-amber-500 hover:text-[#071A3D] focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:text-amber-400"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-amber-400/60 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               >
                 Contact ADYANTA
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -799,3 +850,5 @@ export const CareersPage: React.FC = () => {
     </div>
   );
 };
+
+export default CareersPage;

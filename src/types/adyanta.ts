@@ -2,6 +2,10 @@
 // ADYANTA Technologies — Global Application Types
 // ============================================================
 
+// ============================================================
+// Common
+// ============================================================
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -186,6 +190,7 @@ export type LeadSource =
   | "Get Quote"
   | "Quote Form"
   | "Service Enquiry"
+  | "Solution Enquiry"
   | "Portfolio Enquiry"
   | "Industry Enquiry"
   | "Newsletter"
@@ -269,19 +274,15 @@ export interface VisitorAnalytics {
   conversionRate: string;
 
   pageviewsByPath: Record<string, number>;
-
   pageviews: PageviewItem[];
 
   referrals: ReferralItem[];
-
   referrers: Record<string, number>;
 
   deviceTypes: DeviceBreakdown;
-
   deviceBreakdown: DeviceBreakdown;
 
   countryBreakdown: Record<string, number>;
-
   ctaClicks: Record<string, number>;
 }
 

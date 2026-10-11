@@ -1,5 +1,6 @@
+
 import React, { useMemo, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
   AlertTriangle,
@@ -30,8 +31,11 @@ import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
+
 const COMPANY_ADDRESS =
   "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+
+const PHONE_LINK = "tel:+919004763926";
 
 interface IndustryForm {
   name: string;
@@ -40,41 +44,57 @@ interface IndustryForm {
   requirement: string;
 }
 
+const INITIAL_FORM: IndustryForm = {
+  name: "",
+  email: "",
+  mobile: "",
+  requirement: "",
+};
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const normalizeText = (value: string) => value.trim();
+
+const getIndustryUrl = (slug: string) =>
+  `${SITE_URL}/industries/${slug}`;
+
 export const IndustryDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
 
-  const industry = CORE_INDUSTRIES.find(
-    (item) => item.slug === slug,
+  const industry = useMemo(
+    () => CORE_INDUSTRIES.find((item) => item.slug === slug),
+    [slug],
   );
 
-  const [form, setForm] = useState<IndustryForm>({
-    name: "",
-    email: "",
-    mobile: "",
-    requirement: "",
-  });
-
+  const [form, setForm] = useState<IndustryForm>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
 
-  if (!industry) {
-    return <Navigate to="/industries" replace />;
-  }
+  /*
+   * Keep hooks above the conditional return so that hook ordering
+   * remains consistent when the route slug changes.
+   */
+  const linkedProjects = useMemo(() => {
+    if (!industry) return [];
 
-  const linkedProjects = useMemo(
-    () =>
-      VERIFIED_PORTFOLIO.filter((project) =>
-        industry.verifiedCaseStudies.includes(project.slug),
-      ),
-    [industry],
-  );
+    const caseStudySlugs = industry.verifiedCaseStudies ?? [];
+
+    return VERIFIED_PORTFOLIO.filter((project) =>
+      caseStudySlugs.includes(project.slug),
+    );
+  }, [industry]);
 
   const relatedIndustries = useMemo(() => {
+    if (!industry) return [];
+
     return CORE_INDUSTRIES.filter(
       (item) =>
         item.slug !== industry.slug &&
         item.category === industry.category,
     ).slice(0, 3);
   }, [industry]);
+
+  const challenges = industry?.challenges ?? [];
+  const opportunities = industry?.opportunities ?? [];
 
   const handleFormChange = <K extends keyof IndustryForm>(
     field: K,
@@ -86,20 +106,20 @@ export const IndustryDetailPage: React.FC = () => {
     }));
   };
 
-  const handleInquirySubmit = (
+  const handleInquirySubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
 
-    const name = form.name.trim();
-    const email = form.email.trim();
-    const mobile = form.mobile.trim();
-    const requirement = form.requirement.trim();
+    if (!industry || submitting) return;
+
+    const name = normalizeText(form.name);
+    const email = normalizeText(form.email).toLowerCase();
+    const mobile = normalizeText(form.mobile);
+    const requirement = normalizeText(form.requirement);
 
     if (!name || !email || !mobile) {
-      toast.error(
-        "Please enter your name, email, and mobile number.",
-      );
+      toast.error("Please enter your name, email, and mobile number.");
       return;
     }
 
@@ -108,49 +128,71 @@ export const IndustryDetailPage: React.FC = () => {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (name.length > 100) {
+      toast.error("Name must be 100 characters or fewer.");
+      return;
+    }
+
+    if (email.length > 150 || !EMAIL_REGEX.test(email)) {
       toast.error("Please enter a valid email address.");
       return;
     }
 
-    if (mobile.replace(/\D/g, "").length < 7) {
+    if (mobile.length > 20 || mobile.replace(/\D/g, "").length < 7) {
       toast.error("Please enter a valid mobile number.");
+      return;
+    }
+
+    if (requirement.length > 3000) {
+      toast.error("Requirements must be 3000 characters or fewer.");
       return;
     }
 
     setSubmitting(true);
 
-    storageService.createLead({
-      name,
-      email,
-      mobile,
-      industry: industry.name,
-      requirement:
-        requirement ||
-        `Inquiry for ${industry.name} industry practice.`,
-      source: "Industry Enquiry",
-      pageUrl: `/industries/${industry.slug}`,
-      status: "New",
-      priority: "High",
-    });
-
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      await storageService.createLead({
+        name,
+        email,
+        mobile,
+        industry: industry.name,
+        requirement:
+          requirement ||
+          `Inquiry for ${industry.name} industry practice.`,
+        source: "Industry Enquiry",
+        pageUrl: `/industries/${industry.slug}`,
+        status: "New",
+        priority: "High",
+      });
 
       toast.success(
-        `Inquiry for ${industry.name} has been submitted successfully.`,
+        `Your ${industry.name} inquiry has been submitted successfully.`,
       );
 
-      setForm({
-        name: "",
-        email: "",
-        mobile: "",
-        requirement: "",
-      });
-    }, 400);
+      setForm({ ...INITIAL_FORM });
+    } catch (error) {
+      console.error("Industry inquiry submission failed:", error);
+
+      toast.error(
+        "We couldn't submit your inquiry. Please try again or contact our team directly.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const industryUrl = `${SITE_URL}/industries/${industry.slug}`;
+  if (!industry) {
+    return <Navigate to="/industries" replace />;
+  }
+
+  const industryUrl = getIndustryUrl(industry.slug);
+
+  const pageTitle = `${industry.name} Software Solutions | ADYANTA Technologies`;
+
+  const pageDescription =
+    `${industry.overview} ADYANTA Technologies delivers custom software, ` +
+    `enterprise applications, automation and digital transformation solutions ` +
+    `for the ${industry.name} sector.`;
 
   const industrySchema = {
     "@type": "Service",
@@ -159,6 +201,7 @@ export const IndustryDetailPage: React.FC = () => {
     url: industryUrl,
     description: industry.overview,
     serviceType: `${industry.name} Industry Software Solutions`,
+    category: industry.category,
     provider: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -171,32 +214,27 @@ export const IndustryDetailPage: React.FC = () => {
         name: "India",
       },
       {
-        "@type": "State",
+        "@type": "AdministrativeArea",
         name: "Maharashtra",
       },
       {
         "@type": "City",
         name: "Navi Mumbai",
       },
-      {
-        "@type": "Place",
-        name: "Worldwide",
-      },
     ],
-    category: industry.category,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `${industry.name} Technology Capabilities`,
-      itemListElement: industry.opportunities
-        .slice(0, 6)
-        .map((opportunity, index) => ({
+      itemListElement: opportunities.slice(0, 6).map(
+        (opportunity, index) => ({
           "@type": "Offer",
           position: index + 1,
           itemOffered: {
             "@type": "Service",
             name: opportunity,
           },
-        })),
+        }),
+      ),
     },
   };
 
@@ -204,8 +242,8 @@ export const IndustryDetailPage: React.FC = () => {
     "@type": "WebPage",
     "@id": `${industryUrl}#webpage`,
     url: industryUrl,
-    name: `${industry.name} Software Solutions | ADYANTA Technologies`,
-    description: industry.overview,
+    name: pageTitle,
+    description: pageDescription,
     inLanguage: "en-IN",
     isPartOf: {
       "@id": `${SITE_URL}/#website`,
@@ -215,6 +253,29 @@ export const IndustryDetailPage: React.FC = () => {
     },
     mainEntity: {
       "@id": `${industryUrl}#service`,
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Industries",
+          item: `${SITE_URL}/industries`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: industry.name,
+          item: industryUrl,
+        },
+      ],
     },
   };
 
@@ -226,17 +287,17 @@ export const IndustryDetailPage: React.FC = () => {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <SeoHead
-        title={`${industry.name} Software Solutions | Industry Practice`}
-        description={`${industry.overview} ADYANTA Technologies provides custom software, automation, enterprise applications and digital transformation solutions for the ${industry.name} sector.`}
+        title={pageTitle}
+        description={pageDescription}
         canonicalPath={`/industries/${industry.slug}`}
         schemaData={combinedSchema}
       />
 
-      <main>
+      <main id="main-content">
         {/* HERO */}
         <BreadcrumbHero
           title={industry.name}
-          subtitle={`${industry.overview} Explore ADYANTA Technologies industry-specific software architecture, digital transformation opportunities and related project capabilities.`}
+          subtitle={`${industry.overview} Explore industry-specific software, operational improvements, integration opportunities and digital transformation capabilities from ADYANTA Technologies.`}
           badge={industry.category}
           breadcrumbs={[
             {
@@ -250,7 +311,7 @@ export const IndustryDetailPage: React.FC = () => {
           bgImage="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1920&auto=format&fit=crop"
         />
 
-        {/* INTRO */}
+        {/* INDUSTRY OVERVIEW */}
         <section
           aria-labelledby="industry-overview-heading"
           className="bg-background py-14 md:py-16"
@@ -278,7 +339,14 @@ export const IndustryDetailPage: React.FC = () => {
                   {industry.overview}
                 </p>
 
-                <div className="flex flex-wrap gap-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  From process digitization and enterprise integrations to
+                  automation and data visibility, technology initiatives
+                  should be aligned with your operational priorities,
+                  existing systems and business goals.
+                </p>
+
+                <div className="flex flex-wrap gap-3 pt-1">
                   <Button
                     asChild
                     className="bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
@@ -306,7 +374,10 @@ export const IndustryDetailPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="lg:col-span-4">
+              <aside
+                aria-label={`${industry.name} industry summary`}
+                className="lg:col-span-4"
+              >
                 <div className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
                   <div className="flex items-center gap-3">
                     <div
@@ -316,7 +387,7 @@ export const IndustryDetailPage: React.FC = () => {
                       <Layers className="h-5 w-5" />
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
                         Industry Focus
                       </span>
@@ -327,19 +398,17 @@ export const IndustryDetailPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-2 border-t border-border/60 pt-4 text-xs">
+                  <div className="space-y-3 border-t border-border/60 pt-4 text-xs">
                     <div className="flex items-start justify-between gap-4">
-                      <span className="text-muted-foreground">
-                        Sector
-                      </span>
-                      <strong className="text-right text-foreground">
+                      <span className="text-muted-foreground">Sector</span>
+                      <strong className="max-w-[65%] text-right text-foreground">
                         {industry.category}
                       </strong>
                     </div>
 
                     <div className="flex items-start justify-between gap-4">
                       <span className="text-muted-foreground">
-                        Case Studies
+                        Published Case Studies
                       </span>
                       <strong className="text-right text-foreground">
                         {linkedProjects.length}
@@ -348,20 +417,35 @@ export const IndustryDetailPage: React.FC = () => {
 
                     <div className="flex items-start justify-between gap-4">
                       <span className="text-muted-foreground">
-                        Delivery
+                        Opportunities
                       </span>
+                      <strong className="text-right text-foreground">
+                        {opportunities.length}
+                      </strong>
+                    </div>
+
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="text-muted-foreground">Delivery</span>
                       <strong className="text-right text-foreground">
                         India &amp; International
                       </strong>
                     </div>
                   </div>
+
+                  <Link
+                    to="/get-a-quote"
+                    className="inline-flex items-center gap-2 border-t border-border/60 pt-4 text-sm font-semibold text-amber-600 transition-colors hover:text-amber-700 dark:text-amber-400 dark:hover:text-amber-300"
+                  >
+                    Discuss your requirements
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
-              </div>
+              </aside>
             </div>
           </div>
         </section>
 
-        {/* CHALLENGES + OPPORTUNITIES */}
+        {/* CHALLENGES AND OPPORTUNITIES */}
         <section
           aria-labelledby="industry-challenges-heading"
           className="border-y border-border bg-muted/30 py-16"
@@ -379,16 +463,16 @@ export const IndustryDetailPage: React.FC = () => {
                 Industry Challenges &amp; Digital Opportunities
               </h2>
 
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Understanding operational bottlenecks helps determine where
-                software, automation, integration and data visibility can add
-                value within the {industry.name} sector.
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Understanding operational bottlenecks helps identify where
+                software, automation, integration and better data visibility
+                may improve outcomes in the {industry.name} sector.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* CHALLENGES */}
-              <div className="space-y-4 rounded-xl border border-destructive/20 bg-destructive/5 p-6">
+              <article className="space-y-4 rounded-xl border border-destructive/20 bg-destructive/5 p-6">
                 <div className="flex items-center gap-2 text-sm font-bold text-destructive">
                   <AlertTriangle
                     className="h-4 w-4"
@@ -397,27 +481,34 @@ export const IndustryDetailPage: React.FC = () => {
                   <h3>Sector Bottlenecks</h3>
                 </div>
 
-                <ul className="space-y-3">
-                  {industry.challenges.map((challenge, index) => (
-                    <li
-                      key={`${industry.slug}-challenge-${index}`}
-                      className="flex items-start gap-2 text-xs text-muted-foreground"
-                    >
-                      <span
-                        className="mt-0.5 font-bold text-destructive"
-                        aria-hidden="true"
+                {challenges.length > 0 ? (
+                  <ul className="space-y-3">
+                    {challenges.map((challenge, index) => (
+                      <li
+                        key={`${industry.slug}-challenge-${index}`}
+                        className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"
                       >
-                        •
-                      </span>
-
-                      <span>{challenge}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                        <span
+                          className="mt-0.5 font-bold text-destructive"
+                          aria-hidden="true"
+                        >
+                          •
+                        </span>
+                        <span>{challenge}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Industry challenges depend on your current workflows,
+                    technology landscape and business objectives. Contact our
+                    team to discuss your specific requirements.
+                  </p>
+                )}
+              </article>
 
               {/* OPPORTUNITIES */}
-              <div className="space-y-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6">
+              <article className="space-y-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-6">
                 <div className="flex items-center gap-2 text-sm font-bold text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2
                     className="h-4 w-4"
@@ -426,12 +517,12 @@ export const IndustryDetailPage: React.FC = () => {
                   <h3>Digital Transformation Pathways</h3>
                 </div>
 
-                <ul className="space-y-3">
-                  {industry.opportunities.map(
-                    (opportunity, index) => (
+                {opportunities.length > 0 ? (
+                  <ul className="space-y-3">
+                    {opportunities.map((opportunity, index) => (
                       <li
                         key={`${industry.slug}-opportunity-${index}`}
-                        className="flex items-start gap-2 text-xs text-muted-foreground"
+                        className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground"
                       >
                         <span
                           className="mt-0.5 font-bold text-emerald-600"
@@ -439,13 +530,40 @@ export const IndustryDetailPage: React.FC = () => {
                         >
                           •
                         </span>
-
                         <span>{opportunity}</span>
                       </li>
-                    ),
-                  )}
-                </ul>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Potential initiatives can be identified through a review
+                    of existing processes, integrations, reporting needs and
+                    automation opportunities.
+                  </p>
+                )}
+              </article>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
+              <div className="max-w-2xl space-y-1">
+                <h3 className="font-semibold text-foreground">
+                  Have a specific industry challenge?
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Share your process, integration or software requirements
+                  with our team.
+                </p>
               </div>
+
+              <Button
+                asChild
+                className="bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
+              >
+                <Link to="/get-a-quote">
+                  Discuss a Solution
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
           </div>
         </section>
@@ -465,20 +583,21 @@ export const IndustryDetailPage: React.FC = () => {
                   <Layers className="h-5 w-5" />
                 </div>
 
-                <div className="space-y-3">
+                <div className="min-w-0 space-y-3">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
                     Process Architecture
                   </span>
 
                   <h2
                     id="workflow-heading"
-                    className="font-display text-2xl font-bold text-foreground"
+                    className="font-display text-2xl font-bold text-foreground sm:text-3xl"
                   >
                     Typical {industry.name} Operational Workflow
                   </h2>
 
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {industry.workflowExample}
+                  <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {industry.workflowExample ||
+                      `A suitable workflow for ${industry.name} begins with understanding business requirements, mapping existing processes, identifying integration needs and defining measurable delivery goals. The final workflow should reflect your organization's actual operating model.`}
                   </p>
                 </div>
               </div>
@@ -486,7 +605,7 @@ export const IndustryDetailPage: React.FC = () => {
           </div>
         </section>
 
-        {/* VERIFIED CASE STUDIES */}
+        {/* PUBLISHED CASE STUDIES */}
         {linkedProjects.length > 0 && (
           <section
             aria-labelledby="case-studies-heading"
@@ -510,8 +629,8 @@ export const IndustryDetailPage: React.FC = () => {
                 </h2>
 
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Explore projects from the published ADYANTA portfolio that
-                  are associated with this industry practice.
+                  Explore published ADYANTA portfolio projects associated
+                  with this industry practice.
                 </p>
               </div>
 
@@ -519,15 +638,15 @@ export const IndustryDetailPage: React.FC = () => {
                 {linkedProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="group rounded-xl border border-border bg-card p-6 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-md"
+                    className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-md"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-3">
+                    <div className="flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                           {project.client}
                         </span>
 
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                           <CheckCircle2
                             className="h-3.5 w-3.5"
                             aria-hidden="true"
@@ -545,18 +664,21 @@ export const IndustryDetailPage: React.FC = () => {
                         </Link>
                       </h3>
 
-                      <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                      <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
                         {project.shortSummary}
                       </p>
 
-                      {project.technologies?.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
+                      {(project.technologies?.length ?? 0) > 0 && (
+                        <div
+                          className="flex flex-wrap gap-1.5 pt-1"
+                          aria-label="Technologies used"
+                        >
                           {project.technologies
                             .slice(0, 4)
                             .map((technology) => (
                               <span
                                 key={technology}
-                                className="rounded bg-muted px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                                className="rounded bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground"
                               >
                                 {technology}
                               </span>
@@ -565,7 +687,7 @@ export const IndustryDetailPage: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-5">
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
                       <Link
                         to={`/portfolio/${project.slug}`}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400"
@@ -584,7 +706,7 @@ export const IndustryDetailPage: React.FC = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:underline dark:text-amber-400"
-                          aria-label={`Visit ${project.name} live website`}
+                          aria-label={`Visit ${project.name} live website in a new tab`}
                         >
                           Live Website
                           <ExternalLink
@@ -601,14 +723,14 @@ export const IndustryDetailPage: React.FC = () => {
           </section>
         )}
 
-        {/* INQUIRY + COMPANY */}
+        {/* INDUSTRY INQUIRY AND COMPANY INFORMATION */}
         <section
           aria-labelledby="industry-inquiry-heading"
           className="bg-background py-16 md:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-              {/* FORM */}
+              {/* INQUIRY FORM */}
               <div className="lg:col-span-7">
                 <div className="rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8">
                   <div className="mb-6 space-y-2">
@@ -623,7 +745,7 @@ export const IndustryDetailPage: React.FC = () => {
                       Discuss Your {industry.name} Software Requirement
                     </h2>
 
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
                       Share your business requirement, RFP, workflow or
                       technology challenge with the ADYANTA Technologies team.
                     </p>
@@ -631,14 +753,14 @@ export const IndustryDetailPage: React.FC = () => {
 
                   <form
                     onSubmit={handleInquirySubmit}
-                    className="space-y-4"
+                    className="space-y-5"
                     aria-label={`Inquiry form for ${industry.name} software solutions`}
                   >
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <label
                           htmlFor="industry-name"
-                          className="text-xs font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
                           Your Name *
                         </label>
@@ -651,22 +773,19 @@ export const IndustryDetailPage: React.FC = () => {
                           placeholder="Full name"
                           value={form.name}
                           onChange={(event) =>
-                            handleFormChange(
-                              "name",
-                              event.target.value,
-                            )
+                            handleFormChange("name", event.target.value)
                           }
                           minLength={2}
                           maxLength={100}
                           required
-                          aria-required="true"
+                          disabled={submitting}
                         />
                       </div>
 
                       <div className="space-y-1.5">
                         <label
                           htmlFor="industry-email"
-                          className="text-xs font-semibold text-foreground"
+                          className="text-sm font-semibold text-foreground"
                         >
                           Corporate Email *
                         </label>
@@ -680,14 +799,11 @@ export const IndustryDetailPage: React.FC = () => {
                           placeholder="name@company.com"
                           value={form.email}
                           onChange={(event) =>
-                            handleFormChange(
-                              "email",
-                              event.target.value,
-                            )
+                            handleFormChange("email", event.target.value)
                           }
                           maxLength={150}
                           required
-                          aria-required="true"
+                          disabled={submitting}
                         />
                       </div>
                     </div>
@@ -695,7 +811,7 @@ export const IndustryDetailPage: React.FC = () => {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="industry-mobile"
-                        className="text-xs font-semibold text-foreground"
+                        className="text-sm font-semibold text-foreground"
                       >
                         Mobile / WhatsApp *
                       </label>
@@ -709,22 +825,24 @@ export const IndustryDetailPage: React.FC = () => {
                         placeholder="+91 90000 00000"
                         value={form.mobile}
                         onChange={(event) =>
-                          handleFormChange(
-                            "mobile",
-                            event.target.value,
-                          )
+                          handleFormChange("mobile", event.target.value)
                         }
                         minLength={7}
                         maxLength={20}
                         required
-                        aria-required="true"
+                        disabled={submitting}
                       />
+
+                      <p className="text-xs text-muted-foreground">
+                        Include your country code if you are contacting us
+                        from outside India.
+                      </p>
                     </div>
 
                     <div className="space-y-1.5">
                       <label
                         htmlFor="industry-requirement"
-                        className="text-xs font-semibold text-foreground"
+                        className="text-sm font-semibold text-foreground"
                       >
                         Scope / RFP / Requirements
                       </label>
@@ -742,9 +860,15 @@ export const IndustryDetailPage: React.FC = () => {
                             event.target.value,
                           )
                         }
+                        disabled={submitting}
+                        aria-describedby="industry-requirement-count"
                       />
 
-                      <p className="text-[11px] text-muted-foreground">
+                      <p
+                        id="industry-requirement-count"
+                        className="text-xs text-muted-foreground"
+                        aria-live="polite"
+                      >
                         {form.requirement.length}/3000 characters
                       </p>
                     </div>
@@ -754,17 +878,30 @@ export const IndustryDetailPage: React.FC = () => {
                       disabled={submitting}
                       className="h-11 w-full bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
                     >
-                      {submitting
-                        ? "Submitting Inquiry..."
-                        : "Submit Industry Inquiry"}
-
-                      {!submitting && (
-                        <ArrowRight
-                          className="ml-2 h-4 w-4"
-                          aria-hidden="true"
-                        />
+                      {submitting ? (
+                        <>
+                          <span
+                            className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-[#071A3D]/30 border-t-[#071A3D]"
+                            aria-hidden="true"
+                          />
+                          Submitting Inquiry...
+                        </>
+                      ) : (
+                        <>
+                          Submit Industry Inquiry
+                          <ArrowRight
+                            className="ml-2 h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </>
                       )}
                     </Button>
+
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      By submitting this form, you are requesting that our
+                      team contact you regarding your inquiry. Please do not
+                      include passwords or other sensitive credentials.
+                    </p>
                   </form>
                 </div>
               </div>
@@ -774,13 +911,13 @@ export const IndustryDetailPage: React.FC = () => {
                 aria-label="ADYANTA Technologies company information"
                 className="space-y-5 lg:col-span-5"
               >
-                <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+                <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
                   <div className="space-y-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
-                      <Building2
-                        className="h-5 w-5"
-                        aria-hidden="true"
-                      />
+                    <div
+                      className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500"
+                      aria-hidden="true"
+                    >
+                      <Building2 className="h-5 w-5" />
                     </div>
 
                     <span className="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
@@ -791,14 +928,14 @@ export const IndustryDetailPage: React.FC = () => {
                       Enterprise Software Engineering
                     </h3>
 
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
                       Custom software, enterprise platforms, e-governance,
                       AI automation, cloud engineering, cybersecurity, mobile
                       applications and digital transformation.
                     </p>
                   </div>
 
-                  <div className="mt-6 space-y-4 border-t border-border pt-5 text-xs">
+                  <div className="mt-6 space-y-4 border-t border-border pt-5 text-sm">
                     <div className="flex items-start gap-3">
                       <MapPin
                         className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
@@ -810,44 +947,56 @@ export const IndustryDetailPage: React.FC = () => {
                       </address>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-start gap-3">
                       <Phone
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
                       <a
-                        href="tel:+919004763926"
-                        className="text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
+                        href={PHONE_LINK}
+                        className="break-words text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400"
                       >
                         {COMPANY_INFO.phone}
                       </a>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-start gap-3">
                       <Mail
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
                       <a
                         href={`mailto:${COMPANY_INFO.email}`}
-                        className="break-all text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400"
+                        className="break-all text-muted-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400"
                       >
                         {COMPANY_INFO.email}
                       </a>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-start gap-3">
                       <Clock
-                        className="h-4 w-4 shrink-0 text-amber-500"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
                         aria-hidden="true"
                       />
 
-                      <span className="text-muted-foreground">
+                      <span className="leading-relaxed text-muted-foreground">
                         {COMPANY_INFO.hours}
                       </span>
                     </div>
+                  </div>
+
+                  <div className="mt-6 border-t border-border pt-5">
+                    <Button asChild variant="outline" className="w-full">
+                      <Link to="/contact">
+                        Contact Our Team
+                        <ArrowRight
+                          className="ml-2 h-4 w-4"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </Button>
                   </div>
                 </div>
 
@@ -855,14 +1004,15 @@ export const IndustryDetailPage: React.FC = () => {
                   href={COMPANY_INFO.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-600"
-                  aria-label={`Contact ADYANTA Technologies about ${industry.name} via WhatsApp`}
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                  aria-label={`Contact ADYANTA Technologies about ${industry.name} via WhatsApp in a new tab`}
                 >
                   <MessageSquare
                     className="h-4 w-4"
                     aria-hidden="true"
                   />
                   Discuss on WhatsApp
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </aside>
             </div>
@@ -894,32 +1044,29 @@ export const IndustryDetailPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {relatedIndustries.map((relatedIndustry) => (
                   <article
                     key={relatedIndustry.id}
-                    className="group rounded-xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-md"
+                    className="group flex h-full flex-col rounded-xl border border-border bg-card p-5 shadow-sm transition-all hover:border-amber-500/40 hover:shadow-md"
                   >
                     <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                       {relatedIndustry.category}
                     </span>
 
                     <h3 className="mt-2 font-display text-lg font-bold text-foreground transition-colors group-hover:text-amber-600 dark:group-hover:text-amber-400">
-                      <Link
-                        to={`/industries/${relatedIndustry.slug}`}
-                        aria-label={`Explore ${relatedIndustry.name} industry solutions`}
-                      >
+                      <Link to={`/industries/${relatedIndustry.slug}`}>
                         {relatedIndustry.name}
                       </Link>
                     </h3>
 
-                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
                       {relatedIndustry.overview}
                     </p>
 
                     <Link
                       to={`/industries/${relatedIndustry.slug}`}
-                      className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-amber-600 dark:hover:text-amber-400"
+                      className="mt-4 inline-flex items-center gap-1 self-start text-xs font-semibold text-foreground transition-colors hover:text-amber-600 dark:hover:text-amber-400"
                       aria-label={`View ${relatedIndustry.name} industry practice`}
                     >
                       View Industry Practice
@@ -931,6 +1078,18 @@ export const IndustryDetailPage: React.FC = () => {
                   </article>
                 ))}
               </div>
+
+              <div className="mt-7 text-center">
+                <Button asChild variant="outline">
+                  <Link to="/industries">
+                    View All Industries
+                    <ArrowRight
+                      className="ml-2 h-4 w-4"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </Button>
+              </div>
             </div>
           </section>
         )}
@@ -938,13 +1097,17 @@ export const IndustryDetailPage: React.FC = () => {
         {/* FINAL CTA */}
         <section
           aria-labelledby="industry-final-cta-heading"
-          className="border-t border-amber-500/20 bg-[#071A3D] py-16 text-white"
+          className="border-t border-amber-500/20 bg-[#071A3D] py-16 text-white md:py-20"
         >
           <div className="mx-auto max-w-5xl space-y-6 px-4 text-center sm:px-6">
             <ShieldCheck
               className="mx-auto h-8 w-8 text-amber-400"
               aria-hidden="true"
             />
+
+            <span className="text-xs font-bold uppercase tracking-widest text-amber-400">
+              Let's Build Together
+            </span>
 
             <h2
               id="industry-final-cta-heading"
@@ -953,9 +1116,11 @@ export const IndustryDetailPage: React.FC = () => {
               Build the Right {industry.name} Technology Platform
             </h2>
 
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-300">
+            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
               Discuss your workflows, integrations, automation goals and
               digital transformation requirements with ADYANTA Technologies.
+              Let's identify a practical approach aligned with your business
+              objectives.
             </p>
 
             <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -978,21 +1143,16 @@ export const IndustryDetailPage: React.FC = () => {
               <Button
                 asChild
                 variant="outline"
-                className="border-white/20 bg-white/5 text-white hover:bg-white/10"
+                className="border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
               >
-                <Link
-                  to="/contact"
-                  aria-label="Contact ADYANTA Technologies"
-                >
-                  Contact ADYANTA
-                </Link>
+                <Link to="/contact">Contact ADYANTA</Link>
               </Button>
 
               <a
                 href={COMPANY_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-md bg-emerald-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-600"
+                className="inline-flex min-h-10 items-center gap-2 rounded-md bg-emerald-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A3D]"
                 aria-label={`Chat with ADYANTA Technologies about ${industry.name} on WhatsApp`}
               >
                 <MessageSquare
@@ -1000,6 +1160,7 @@ export const IndustryDetailPage: React.FC = () => {
                   aria-hidden="true"
                 />
                 WhatsApp
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             </div>
           </div>

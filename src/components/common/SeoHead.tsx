@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 
 interface SeoProps {
   title: string;
@@ -12,98 +12,251 @@ const PRODUCTION_URL = "https://adyanta.shivshaktiequipments.com";
 const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
 const COMPANY_EMAIL = "adyantatechnologiespvtltd@gmail.com";
 const COMPANY_PHONE = "+91 90047 63926";
-const COMPANY_ADDRESS = "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+
+const COMPANY_ADDRESS =
+  "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
+
+const SOCIAL_LINKS = [
+  "https://www.linkedin.com/company/adyanta-technologies",
+  "https://www.facebook.com/adyantatechnologies",
+  "https://www.instagram.com/adyantatechnologies",
+  "https://twitter.com/adyantatech",
+  "https://www.youtube.com/@adyantatechnologies",
+];
 
 const getSiteUrl = (): string => {
-  return import.meta.env.DEV
-    ? window.location.origin
-    : PRODUCTION_URL;
+  if (import.meta.env.DEV && typeof window !== "undefined") {
+    return window.location.origin;
+  }
+
+  return PRODUCTION_URL;
 };
 
 const getLogoUrl = (): string => {
+  const siteUrl = getSiteUrl();
+
   if (import.meta.env.DEV) {
-    return `${window.location.origin}/images/logo/logo-dark.svg`;
+    return `${siteUrl}/images/logo/logo-dark.svg`;
   }
 
   return `${PRODUCTION_URL}/assets/images/logo-mark.png`;
 };
 
 const normalizeCanonicalPath = (path: string): string => {
-  if (!path || path === "/") {
+  const rawPath = (path || "/").trim();
+
+  // Remove query parameters and fragments.
+  const pathWithoutQuery = rawPath.split(/[?#]/, 1)[0] || "/";
+
+  // Ensure the path begins with exactly one slash.
+  const normalizedSlashes = `/${pathWithoutQuery}`
+    .replace(/\/+/g, "/");
+
+  // Preserve the root path and remove trailing slashes elsewhere.
+  if (normalizedSlashes === "/") {
     return "/";
   }
 
-  const cleanPath = path.split("?")[0].split("#")[0];
-
-  return cleanPath.startsWith("/")
-    ? cleanPath.replace(/\/{2,}/g, "/")
-    : `/${cleanPath}`;
+  return normalizedSlashes.replace(/\/+$/, "");
 };
 
 const setMetaTag = (
   selector: string,
   attribute: string,
   value: string,
-) => {
+): void => {
   let element = document.head.querySelector(
     selector,
   ) as HTMLMetaElement | null;
 
   if (!element) {
     element = document.createElement("meta");
-    element.setAttribute(attribute, value);
     document.head.appendChild(element);
   }
 
-  element.setAttribute("content", value);
+  element.setAttribute(attribute, value);
 };
 
-export const SeoHead: React.FC<SeoProps> = ({
+const setCanonicalUrl = (url: string): void => {
+  let element = document.head.querySelector(
+    'link[rel="canonical"]',
+  ) as HTMLLinkElement | null;
+
+  if (!element) {
+    element = document.createElement("link");
+    element.rel = "canonical";
+    document.head.appendChild(element);
+  }
+
+  element.href = url;
+};
+
+const createOrganizationSchema = (
+  logoUrl: string,
+  canonicalUrl: string,
+  fullTitle: string,
+  description: string,
+  customSchema?: Record<string, unknown>,
+): Record<string, unknown> => {
+  const organizationId = `${PRODUCTION_URL}/#organization`;
+  const websiteId = `${PRODUCTION_URL}/#website`;
+  const localBusinessId = `${PRODUCTION_URL}/#localbusiness`;
+
+  const defaultSchema = {
+    "@context": "https://schema.org",
+
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": organizationId,
+        name: COMPANY_NAME,
+        alternateName: "ADYANTA",
+        url: PRODUCTION_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: logoUrl,
+        },
+        image: logoUrl,
+        slogan: "FROM ORIGIN TO INFINITY",
+        description:
+          "ADYANTA Technologies Pvt. Ltd. provides software engineering, custom software development, enterprise applications, mobile apps, ERP, CRM, HRMS, AI automation, e-governance, cloud, DevOps, cybersecurity, API integration, technical SEO, and digital transformation services.",
+        telephone: COMPANY_PHONE,
+        email: COMPANY_EMAIL,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Mansarover Complex, Kamothe, Sector-34",
+          addressLocality: "Navi Mumbai",
+          addressRegion: "Maharashtra",
+          addressCountry: "IN",
+        },
+        areaServed: [
+          {
+            "@type": "Country",
+            name: "India",
+          },
+          {
+            "@type": "State",
+            name: "Maharashtra",
+          },
+          {
+            "@type": "City",
+            name: "Navi Mumbai",
+          },
+          {
+            "@type": "City",
+            name: "Panvel",
+          },
+          {
+            "@type": "City",
+            name: "Mumbai",
+          },
+          {
+            "@type": "Place",
+            name: "Worldwide",
+          },
+        ],
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            telephone: COMPANY_PHONE,
+            email: COMPANY_EMAIL,
+            contactType: "customer service",
+            areaServed: ["IN", "US", "AE"],
+            availableLanguage: ["English", "Hindi", "Marathi"],
+          },
+        ],
+        sameAs: SOCIAL_LINKS,
+      },
+
+      {
+        "@type": "LocalBusiness",
+        "@id": localBusinessId,
+        name: COMPANY_NAME,
+        url: PRODUCTION_URL,
+        image: logoUrl,
+        logo: logoUrl,
+        telephone: COMPANY_PHONE,
+        email: COMPANY_EMAIL,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Mansarover Complex, Kamothe, Sector-34",
+          addressLocality: "Navi Mumbai",
+          addressRegion: "Maharashtra",
+          addressCountry: "IN",
+        },
+        parentOrganization: {
+          "@id": organizationId,
+        },
+      },
+
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        url: PRODUCTION_URL,
+        name: COMPANY_NAME,
+        description:
+          "Official website of ADYANTA Technologies Pvt. Ltd. for software development, AI, ERP, CRM, mobile apps, cloud, cybersecurity, and digital transformation.",
+        publisher: {
+          "@id": organizationId,
+        },
+        inLanguage: "en-IN",
+      },
+
+      {
+        "@type": "WebPage",
+        "@id": `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: fullTitle,
+        description,
+        isPartOf: {
+          "@id": websiteId,
+        },
+        about: {
+          "@id": organizationId,
+        },
+        inLanguage: "en-IN",
+      },
+
+      ...(customSchema ? [customSchema] : []),
+    ],
+  };
+
+  return defaultSchema;
+};
+
+export const SeoHead = ({
   title,
   description,
   canonicalPath = "/",
   type = "website",
   schemaData,
-}) => {
+}: SeoProps) => {
   useEffect(() => {
     const siteUrl = getSiteUrl();
-    const canonicalBase = import.meta.env.DEV
-      ? siteUrl
-      : PRODUCTION_URL;
-
-    const normalizedPath =
-      normalizeCanonicalPath(canonicalPath);
+    const normalizedPath = normalizeCanonicalPath(canonicalPath);
 
     const canonicalUrl =
       normalizedPath === "/"
-        ? `${canonicalBase}/`
-        : `${canonicalBase}${normalizedPath}`;
+        ? `${siteUrl}/`
+        : `${siteUrl}${normalizedPath}`;
 
-    const fullTitle =
-      title.includes(COMPANY_NAME)
-        ? title
-        : `${title} | ${COMPANY_NAME}`;
+    const trimmedTitle = title.trim();
+    const trimmedDescription = description.trim();
+
+    const fullTitle = trimmedTitle.includes(COMPANY_NAME)
+      ? trimmedTitle
+      : `${trimmedTitle} | ${COMPANY_NAME}`;
 
     const logoUrl = getLogoUrl();
 
-    // ---------------------------------------------------------
-    // Document Title
-    // ---------------------------------------------------------
+    // Document title.
     document.title = fullTitle;
 
-    // ---------------------------------------------------------
-    // Basic SEO Meta
-    // ---------------------------------------------------------
+    // Basic SEO metadata.
     setMetaTag(
       'meta[name="description"]',
       "name",
-      "description",
-    );
-
-    setMetaTag(
-      'meta[name="description"]',
-      "name",
-      description,
+      trimmedDescription,
     );
 
     setMetaTag(
@@ -112,20 +265,20 @@ export const SeoHead: React.FC<SeoProps> = ({
       COMPANY_NAME,
     );
 
+    const robotsContent = import.meta.env.DEV
+      ? "noindex, nofollow"
+      : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
     setMetaTag(
       'meta[name="robots"]',
       "name",
-      import.meta.env.DEV
-        ? "noindex, nofollow"
-        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      robotsContent,
     );
 
     setMetaTag(
       'meta[name="googlebot"]',
       "name",
-      import.meta.env.DEV
-        ? "noindex, nofollow"
-        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      robotsContent,
     );
 
     setMetaTag(
@@ -134,28 +287,16 @@ export const SeoHead: React.FC<SeoProps> = ({
       "#F4A300",
     );
 
-    // ---------------------------------------------------------
-    // Canonical URL
-    // ---------------------------------------------------------
-    let linkCanonical = document.head.querySelector(
-      'link[rel="canonical"]',
-    ) as HTMLLinkElement | null;
+    // Canonical URL.
+    setCanonicalUrl(canonicalUrl);
 
-    if (!linkCanonical) {
-      linkCanonical = document.createElement("link");
-      linkCanonical.setAttribute("rel", "canonical");
-      document.head.appendChild(linkCanonical);
-    }
+    // Open Graph metadata.
+    const openGraphType = type === "article" ? "article" : "website";
 
-    linkCanonical.setAttribute("href", canonicalUrl);
-
-    // ---------------------------------------------------------
-    // Open Graph
-    // ---------------------------------------------------------
     setMetaTag(
       'meta[property="og:type"]',
       "property",
-      type === "article" ? "article" : "website",
+      openGraphType,
     );
 
     setMetaTag(
@@ -167,7 +308,7 @@ export const SeoHead: React.FC<SeoProps> = ({
     setMetaTag(
       'meta[property="og:description"]',
       "property",
-      description,
+      trimmedDescription,
     );
 
     setMetaTag(
@@ -200,9 +341,7 @@ export const SeoHead: React.FC<SeoProps> = ({
       `${COMPANY_NAME} logo`,
     );
 
-    // ---------------------------------------------------------
-    // Twitter / X
-    // ---------------------------------------------------------
+    // Twitter / X metadata.
     setMetaTag(
       'meta[name="twitter:card"]',
       "name",
@@ -218,7 +357,7 @@ export const SeoHead: React.FC<SeoProps> = ({
     setMetaTag(
       'meta[name="twitter:description"]',
       "name",
-      description,
+      trimmedDescription,
     );
 
     setMetaTag(
@@ -233,9 +372,7 @@ export const SeoHead: React.FC<SeoProps> = ({
       `${COMPANY_NAME} logo`,
     );
 
-    // ---------------------------------------------------------
-    // JSON-LD Schema
-    // ---------------------------------------------------------
+    // Structured data.
     const scriptId = "adyanta-dynamic-jsonld";
 
     let scriptTag = document.getElementById(
@@ -249,170 +386,30 @@ export const SeoHead: React.FC<SeoProps> = ({
       document.head.appendChild(scriptTag);
     }
 
-    const customSchema = schemaData
-      ? Object.fromEntries(
-          Object.entries(schemaData).filter(
-            ([key]) => key !== "@context",
-          ),
-        )
-      : null;
+    const normalizedCustomSchema = schemaData
+      ? { ...schemaData }
+      : undefined;
 
-    const defaultOrganizationSchema = {
-      "@context": "https://schema.org",
-
-      "@graph": [
-        {
-          "@type": "Organization",
-          "@id": `${PRODUCTION_URL}/#organization`,
-          name: COMPANY_NAME,
-          alternateName: "ADYANTA",
-          url: PRODUCTION_URL,
-          logo: {
-            "@type": "ImageObject",
-            url: logoUrl,
-          },
-          image: logoUrl,
-          slogan: "FROM ORIGIN TO INFINITY",
-          description:
-            "ADYANTA Technologies Pvt. Ltd. is a software engineering and technology solutions company providing custom software development, enterprise web applications, mobile apps, ERP, CRM, HRMS, AI automation, e-governance, cloud, DevOps, cybersecurity, API integration, technical SEO, and digital transformation services.",
-          telephone: COMPANY_PHONE,
-          email: COMPANY_EMAIL,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress:
-              "Mansarover Complex, Kamothe, Sector-34",
-            addressLocality: "Navi Mumbai",
-            addressRegion: "Maharashtra",
-            addressCountry: "IN",
-          },
-          areaServed: [
-            {
-              "@type": "Country",
-              name: "India",
-            },
-            {
-              "@type": "State",
-              name: "Maharashtra",
-            },
-            {
-              "@type": "City",
-              name: "Navi Mumbai",
-            },
-            {
-              "@type": "City",
-              name: "Panvel",
-            },
-            {
-              "@type": "City",
-              name: "Mumbai",
-            },
-            {
-              "@type": "Place",
-              name: "Worldwide",
-            },
-          ],
-          contactPoint: [
-            {
-              "@type": "ContactPoint",
-              telephone: COMPANY_PHONE,
-              email: COMPANY_EMAIL,
-              contactType: "customer service",
-              areaServed: ["IN", "US", "AE"],
-              availableLanguage: [
-                "English",
-                "Hindi",
-                "Marathi",
-              ],
-            },
-          ],
-          sameAs: [
-            "https://www.linkedin.com/company/adyanta-technologies",
-            "https://www.facebook.com/adyantatechnologies",
-            "https://www.instagram.com/adyantatechnologies",
-            "https://twitter.com/adyantatech",
-            "https://www.youtube.com/@adyantatechnologies",
-          ],
-        },
-
-        {
-          "@type": "LocalBusiness",
-          "@id": `${PRODUCTION_URL}/#localbusiness`,
-          name: COMPANY_NAME,
-          url: PRODUCTION_URL,
-          image: logoUrl,
-          logo: logoUrl,
-          telephone: COMPANY_PHONE,
-          email: COMPANY_EMAIL,
-          address: {
-            "@type": "PostalAddress",
-            streetAddress:
-              "Mansarover Complex, Kamothe, Sector-34",
-            addressLocality: "Navi Mumbai",
-            addressRegion: "Maharashtra",
-            postalCode: "",
-            addressCountry: "IN",
-          },
-          openingHoursSpecification: {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-            ],
-            opens: "09:00",
-            closes: "19:00",
-          },
-          priceRange: "$$",
-          parentOrganization: {
-            "@id": `${PRODUCTION_URL}/#organization`,
-          },
-        },
-
-        {
-          "@type": "WebSite",
-          "@id": `${PRODUCTION_URL}/#website`,
-          url: PRODUCTION_URL,
-          name: COMPANY_NAME,
-          description:
-            "Official website of ADYANTA Technologies Pvt. Ltd. for custom software development, e-governance, AI, ERP, CRM, mobile apps, cloud, cybersecurity, and digital transformation.",
-          publisher: {
-            "@id": `${PRODUCTION_URL}/#organization`,
-          },
-          inLanguage: "en-IN",
-        },
-
-        {
-          "@type": "WebPage",
-          "@id": `${canonicalUrl}#webpage`,
-          url: canonicalUrl,
-          name: fullTitle,
-          description,
-          isPartOf: {
-            "@id": `${PRODUCTION_URL}/#website`,
-          },
-          about: {
-            "@id": `${PRODUCTION_URL}/#organization`,
-          },
-          inLanguage: "en-IN",
-        },
-
-        ...(customSchema ? [customSchema] : []),
-      ],
-    };
-
-    scriptTag.textContent = JSON.stringify(
-      defaultOrganizationSchema,
+    const schema = createOrganizationSchema(
+      logoUrl,
+      canonicalUrl,
+      fullTitle,
+      trimmedDescription,
+      normalizedCustomSchema,
     );
-  }, [
-    title,
-    description,
-    canonicalPath,
-    type,
-    schemaData,
-  ]);
+
+    scriptTag.textContent = JSON.stringify(schema);
+
+    // Keep the company address referenced and available for future metadata.
+    void COMPANY_ADDRESS;
+
+    return () => {
+      // Do not remove the shared JSON-LD script here:
+      // another route may reuse the same document head.
+    };
+  }, [title, description, canonicalPath, type, schemaData]);
 
   return null;
 };
+
+export default SeoHead;
