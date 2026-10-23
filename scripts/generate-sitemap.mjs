@@ -1,11 +1,27 @@
+
 import fs from "node:fs";
 import path from "node:path";
+
+/*
+|--------------------------------------------------------------------------
+| ADYANTA Sitemap Generator
+|--------------------------------------------------------------------------
+| Reads route slugs from the TypeScript data files and generates:
+| public/sitemap.xml
+|--------------------------------------------------------------------------
+*/
 
 const ROOT = process.cwd();
 const DATA_DIR = path.join(ROOT, "src", "data");
 const OUTPUT_FILE = path.join(ROOT, "public", "sitemap.xml");
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+
+/*
+|--------------------------------------------------------------------------
+| File Helpers
+|--------------------------------------------------------------------------
+*/
 
 function readFile(fileName) {
   const filePath = path.join(DATA_DIR, fileName);
@@ -16,6 +32,12 @@ function readFile(fileName) {
 
   return fs.readFileSync(filePath, "utf8");
 }
+
+/*
+|--------------------------------------------------------------------------
+| Section Extraction
+|--------------------------------------------------------------------------
+*/
 
 function extractBetween(source, startMarker, endMarker = null) {
   const startIndex = source.indexOf(startMarker);
@@ -33,57 +55,81 @@ function extractBetween(source, startMarker, endMarker = null) {
   const endIndex = source.indexOf(endMarker, contentStart);
 
   if (endIndex === -1) {
-    throw new Error(
-      `Could not find section end marker: ${endMarker}`,
-    );
+    throw new Error(`Could not find section end marker: ${endMarker}`);
   }
 
   return source.slice(contentStart, endIndex);
 }
 
+/*
+|--------------------------------------------------------------------------
+| Slug Extraction
+|--------------------------------------------------------------------------
+*/
+
 function extractSlugs(section) {
   const slugs = [];
-  const regex = /slug\s*:\s*["'`]([^"'`]+)["'`]/g;
+  const regex =
+    /\bslug\s*:\s*(["'`])([^"'`]+)\1/g;
 
   let match;
 
   while ((match = regex.exec(section)) !== null) {
-    slugs.push(match[1].trim());
+    const slug = match[2].trim();
+
+    if (slug) {
+      slugs.push(slug);
+    }
   }
 
-  return [...new Set(slugs)].filter(Boolean);
+  return [...new Set(slugs)];
 }
+
+/*
+|--------------------------------------------------------------------------
+| Location Extraction
+|--------------------------------------------------------------------------
+| Assumes location objects have flat properties.
+| Example:
+| {
+|   slug: "india-maharashtra-navi-mumbai",
+|   country: "India",
+|   state: "Maharashtra",
+|   city: "Navi Mumbai"
+| }
+|--------------------------------------------------------------------------
+*/
 
 function extractLocationEntries(section) {
   const entries = [];
-
-  const objectRegex = /\n\s*\{\n([\s\S]*?)\n\s*\},?/g;
+  const objectRegex = /\{([^{}]*)\}/g;
 
   let objectMatch;
 
   while ((objectMatch = objectRegex.exec(section)) !== null) {
     const objectBody = objectMatch[1];
 
-    const slugMatch = objectBody.match(
-      /slug\s*:\s*["'`]([^"'`]+)["'`]/,
-    );
+    const getValue = (key) => {
+      const escapedKey = key.replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+      );
 
-    if (!slugMatch) {
+      const regex = new RegExp(
+        `\\b${escapedKey}\\s*:\\s*(["'\`])([^"'\\\`]+)\\1`
+      );
+
+      return objectBody.match(regex)?.[2]?.trim() || "";
+    };
+
+    const slug = getValue("slug");
+
+    if (!slug) {
       continue;
     }
 
-    const getValue = (key) => {
-      const match = objectBody.match(
-        new RegExp(
-          `${key}\\s*:\\s*["'\`]([^"'\`]+)["'\`]`,
-        ),
-      );
-
-      return match?.[1]?.trim() || "";
-    };
-
     entries.push({
-      slug: slugMatch[1].trim(),
+      slug,
       country: getValue("country"),
       state: getValue("state"),
       city: getValue("city"),
@@ -93,8 +139,14 @@ function extractLocationEntries(section) {
   return entries;
 }
 
+/*
+|--------------------------------------------------------------------------
+| URL Helpers
+|--------------------------------------------------------------------------
+*/
+
 function normalizeSegment(value) {
-  return value
+  return String(value || "")
     .trim()
     .toLowerCase()
     .replace(/&/g, "and")
@@ -102,131 +154,190 @@ function normalizeSegment(value) {
     .replace(/^-+|-+$/g, "");
 }
 
+function validateSlug(slug, label = "slug") {
+  if (
+    typeof slug !== "string" ||
+    !slug.trim() ||
+    slug.startsWith("/") ||
+    slug.includes("..") ||
+    /[?#\\]/.test(slug)
+  ) {
+    throw new Error(`Invalid ${label}: ${slug}`);
+  }
+
+  return slug
+    .split("/")
+    .map((segment) => {
+      const normalized = normalizeSegment(segment);
+
+      if (!normalized) {
+        throw new Error(`Invalid ${label}: ${slug}`);
+      }
+
+      return normalized;
+    })
+    .join("/");
+}
+
+function normalizePath(url) {
+  if (typeof url !== "string" || !url.startsWith("/")) {
+    throw new Error(`Invalid sitemap path: ${url}`);
+  }
+
+  if (url.includes("?") || url.includes("#") || url.includes("\\")) {
+    throw new Error(`Query strings and fragments are not allowed: ${url}`);
+  }
+
+  const normalized = url
+    .replace(/\/+/g, "/")
+    .replace(/\/+$/, "");
+
+  return normalized || "/";
+}
+
+/*
+|--------------------------------------------------------------------------
+| Location URLs
+|--------------------------------------------------------------------------
+*/
+
 function locationUrl(location) {
   let country = normalizeSegment(location.country);
   let state = normalizeSegment(location.state);
   let city = normalizeSegment(location.city);
 
   /*
-   * Fallback:
-   * The current location slugs are already structured as:
+   * Fallback for existing slugs structured as:
    * country-state-city
    *
    * Example:
    * india-maharashtra-navi-mumbai-panvel
-   * -> /locations/india/maharashtra/navi-mumbai-panvel
+   * becomes:
+   * /locations/india/maharashtra/navi-mumbai-panvel
    */
-  if (!country || !state || !city) {
-    const parts = location.slug.split("-").filter(Boolean);
 
-    country = parts[0] || "";
-    state = parts[1] || "";
-    city = parts.slice(2).join("-") || "";
+  if (!country || !state || !city) {
+    const parts = location.slug
+      .split("-")
+      .filter(Boolean);
+
+    country = country || parts[0] || "";
+    state = state || parts[1] || "";
+    city = city || parts.slice(2).join("-") || "";
   }
 
   if (!country || !state || !city) {
     throw new Error(
-      `Invalid location slug: ${location.slug}`,
+      `Invalid location data for slug: ${location.slug}`
     );
   }
 
-  return `/locations/${country}/${state}/${city}`;
+  return (
+    `/locations/${normalizeSegment(country)}` +
+    `/${normalizeSegment(state)}` +
+    `/${normalizeSegment(city)}`
+  );
 }
+
+/*
+|--------------------------------------------------------------------------
+| Read Data
+|--------------------------------------------------------------------------
+*/
 
 const mockData = readFile("mockData.ts");
 const extendedData = readFile("extendedData.ts");
 
 /*
 |--------------------------------------------------------------------------
-| SERVICES
+| Services
 |--------------------------------------------------------------------------
 */
 
 const servicesSection = extractBetween(
   extendedData,
   "export const ALL_22_SERVICES: ServiceItem[] = [",
-  "export const ALL_21_INDUSTRIES: IndustryItem[] = [",
+  "export const ALL_21_INDUSTRIES: IndustryItem[] = ["
 );
 
 const serviceSlugs = extractSlugs(servicesSection);
 
 /*
 |--------------------------------------------------------------------------
-| INDUSTRIES
+| Industries
 |--------------------------------------------------------------------------
 */
 
 const industriesSection = extractBetween(
   extendedData,
-  "export const ALL_21_INDUSTRIES: IndustryItem[] = [",
+  "export const ALL_21_INDUSTRIES: IndustryItem[] = ["
 );
 
 const industrySlugs = extractSlugs(industriesSection);
 
 /*
 |--------------------------------------------------------------------------
-| PORTFOLIO
+| Portfolio
 |--------------------------------------------------------------------------
 */
 
 const portfolioSection = extractBetween(
   mockData,
   "export const VERIFIED_PORTFOLIO: PortfolioItem[] = [",
-  "export const CORE_SERVICES: ServiceItem[] = ALL_22_SERVICES;",
+  "export const CORE_SERVICES: ServiceItem[] = ALL_22_SERVICES;"
 );
 
 const portfolioSlugs = extractSlugs(portfolioSection);
 
 /*
 |--------------------------------------------------------------------------
-| SOLUTIONS
+| Solutions
 |--------------------------------------------------------------------------
 */
 
 const solutionsSection = extractBetween(
   mockData,
   "export const CORE_SOLUTIONS: SolutionItem[] = [",
-  "export const CORE_INDUSTRIES: IndustryItem[] = ALL_21_INDUSTRIES;",
+  "export const CORE_INDUSTRIES: IndustryItem[] = ALL_21_INDUSTRIES;"
 );
 
 const solutionSlugs = extractSlugs(solutionsSection);
 
 /*
 |--------------------------------------------------------------------------
-| INSIGHTS
+| Insights
 |--------------------------------------------------------------------------
 */
 
 const insightsSection = extractBetween(
   mockData,
   "export const INSIGHTS_ARTICLES: InsightArticle[] = [",
-  "export const LOCATIONS_DATA: LocationItem[] = [",
+  "export const LOCATIONS_DATA: LocationItem[] = ["
 );
 
 const insightSlugs = extractSlugs(insightsSection);
 
 /*
 |--------------------------------------------------------------------------
-| LOCATIONS
+| Locations
 |--------------------------------------------------------------------------
 */
 
 const locationsSection = extractBetween(
   mockData,
   "export const LOCATIONS_DATA: LocationItem[] = [",
-  "export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [",
+  "export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = ["
 );
 
 const locations = extractLocationEntries(locationsSection);
 
 /*
 |--------------------------------------------------------------------------
-| STATIC PUBLIC ROUTES
+| Static Public Routes
 |--------------------------------------------------------------------------
-|
-| Keep this list aligned with src/routes.tsx.
-| Admin routes, wildcard routes and API routes are intentionally excluded.
-|
+| Keep aligned with src/routes.tsx.
+| Admin, wildcard and API routes are excluded.
+|--------------------------------------------------------------------------
 */
 
 const staticRoutes = [
@@ -261,41 +372,39 @@ const staticRoutes = [
 
 /*
 |--------------------------------------------------------------------------
-| DYNAMIC ROUTES
+| Dynamic Routes
 |--------------------------------------------------------------------------
 */
 
 const serviceRoutes = serviceSlugs.map(
-  (slug) => `/services/${slug}`,
+  (slug) => `/services/${validateSlug(slug, "service slug")}`
 );
 
 const solutionRoutes = solutionSlugs.map(
-  (slug) => `/solutions/${slug}`,
+  (slug) => `/solutions/${validateSlug(slug, "solution slug")}`
 );
 
 const industryRoutes = industrySlugs.map(
-  (slug) => `/industries/${slug}`,
+  (slug) => `/industries/${validateSlug(slug, "industry slug")}`
 );
 
 const portfolioRoutes = portfolioSlugs.map(
-  (slug) => `/portfolio/${slug}`,
+  (slug) => `/portfolio/${validateSlug(slug, "portfolio slug")}`
 );
 
 const insightRoutes = insightSlugs.map(
-  (slug) => `/insights/${slug}`,
+  (slug) => `/insights/${validateSlug(slug, "insight slug")}`
 );
 
-const locationRoutes = locations.map(
-  locationUrl,
-);
+const locationRoutes = locations.map(locationUrl);
 
 /*
 |--------------------------------------------------------------------------
-| FINAL URL SET
+| Final URL Set
 |--------------------------------------------------------------------------
 */
 
-const urls = [
+const allRoutes = [
   ...staticRoutes,
   ...serviceRoutes,
   ...solutionRoutes,
@@ -306,30 +415,28 @@ const urls = [
 ];
 
 const uniqueUrls = [
-  ...new Set(
-    urls
-      .map((url) => url.replace(/\/+/g, "/"))
-      .map((url) => (url === "/" ? "/" : url.replace(/\/$/, ""))),
-  ),
+  ...new Set(allRoutes.map(normalizePath)),
 ].sort((a, b) => {
   if (a === "/") return -1;
   if (b === "/") return 1;
+
   return a.localeCompare(b);
 });
 
 /*
 |--------------------------------------------------------------------------
-| XML
+| XML Generation
 |--------------------------------------------------------------------------
 */
 
-const escapeXml = (value) =>
-  value
+function escapeXml(value) {
+  return String(value)
     .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 const xmlEntries = uniqueUrls
   .map((url) => {
@@ -343,23 +450,31 @@ const xmlEntries = uniqueUrls
   })
   .join("\n");
 
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset
-  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
->
-${xmlEntries}
-</urlset>
-`;
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  xmlEntries,
+  "</urlset>",
+  "",
+].join("\n");
+
+/*
+|--------------------------------------------------------------------------
+| Write Sitemap
+|--------------------------------------------------------------------------
+*/
 
 fs.mkdirSync(path.dirname(OUTPUT_FILE), {
   recursive: true,
 });
 
-fs.writeFileSync(
-  OUTPUT_FILE,
-  sitemap,
-  "utf8",
-);
+fs.writeFileSync(OUTPUT_FILE, sitemap, "utf8");
+
+/*
+|--------------------------------------------------------------------------
+| Summary
+|--------------------------------------------------------------------------
+*/
 
 console.log("");
 console.log("========================================");
@@ -376,5 +491,6 @@ console.log("----------------------------------------");
 console.log(`TOTAL URLs  : ${uniqueUrls.length}`);
 console.log("----------------------------------------");
 console.log(`Output      : ${OUTPUT_FILE}`);
+console.log(`Site URL    : ${SITE_URL}`);
 console.log("========================================");
 console.log("");

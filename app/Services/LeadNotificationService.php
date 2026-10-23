@@ -10,170 +10,143 @@ use Throwable;
 class LeadNotificationService
 {
     /**
-     * Send internal notification for a newly created lead.
+     * Send an internal email notification for a newly created lead.
+     *
+     * Notification failures must not break lead creation.
      */
     public function sendAlert(Lead $lead): void
     {
-        $name = $this->value($lead->name);
-        $email = $this->value($lead->email);
-        $phone = $this->value(
-            $lead->phone ?? $lead->mobile ?? null
-        );
-        $service = $this->value(
-            $lead->service ?? null,
-            'General Enquiry'
-        );
-        $source = $this->value(
-            $lead->source ?? null,
-            'Website'
-        );
-        $requirement = $this->value(
-            $lead->message
-                ?? $lead->requirement
-                ?? $lead->description
-                ?? null,
-            'No requirement details provided.'
-        );
-        $company = $this->value(
-            $lead->company ?? null
-        );
-        $priority = $this->value(
-            $lead->priority ?? null,
-            'Normal'
-        );
+        $data = [
+            'name' => $this->value($lead->name ?? null, 'Website Visitor'),
+            'email' => $this->value($lead->email ?? null),
+            'phone' => $this->value(
+                $lead->mobile ?? $lead->phone ?? null
+            ),
+            'company' => $this->value($lead->company ?? null),
+            'service' => $this->value(
+                $lead->service ?? null,
+                'General Enquiry'
+            ),
+            'source' => $this->value(
+                $lead->source ?? null,
+                'Website'
+            ),
+            'priority' => $this->value(
+                $lead->priority ?? null,
+                'Normal'
+            ),
+            'requirement' => $this->value(
+                $lead->requirement
+                    ?? $lead->message
+                    ?? $lead->description
+                    ?? null,
+                'No requirement details provided.'
+            ),
+        ];
 
-        /*
-         * Log lead ingestion.
-         */
-        Log::info(
-            'New lead ingested.',
-            [
-                'lead_id' => $lead->id,
-                'name' => $name,
-                'email' => $email,
-                'phone' => $phone,
-                'service' => $service,
-                'source' => $source,
-                'priority' => $priority,
-            ]
-        );
+        Log::info('New lead notification requested.', [
+            'lead_id' => $lead->getKey(),
+            'service' => $data['service'],
+            'source' => $data['source'],
+            'priority' => $data['priority'],
+        ]);
 
-        /*
-         * Internal notification recipient.
-         *
-         * Recommended .env:
-         * LEAD_NOTIFICATION_EMAIL=adyantatechnologiespvtltd@gmail.com
-         */
-        $recipient = trim(
-            (string) config(
-                'services.leads.notification_email',
-                env(
-                    'LEAD_NOTIFICATION_EMAIL',
-                    'adyantatechnologiespvtltd@gmail.com'
-                )
-            )
-        );
+        $recipient = trim((string) config(
+            'services.leads.notification_email',
+            config('mail.lead_notification_email', '')
+        ));
 
-        if ($recipient === '') {
+        if (
+            $recipient === ''
+            || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false
+        ) {
             Log::warning(
-                'Lead notification skipped: recipient email is not configured.',
-                [
-                    'lead_id' => $lead->id,
-                ]
+                'Lead notification skipped: recipient email is missing or invalid.',
+                ['lead_id' => $lead->getKey()]
             );
 
             return;
         }
 
-        $subjectPrefix = strtolower($priority) === 'high'
+        $subject = $this->buildSubject($data);
+
+        $body = $this->buildNotificationBody($lead, $data);
+
+        try {
+            Mail::raw($body, function ($message) use (
+                $recipient,
+                $subject,
+                $data
+            ): void {
+                $message
+                    ->to($recipient)
+                    ->subject($subject);
+
+                /*
+                 * Only use a validated lead email for Reply-To.
+                 * Never use the visitor's address as the sender.
+                 */
+                if (
+                    $data['email'] !== ''
+                    && filter_var(
+                        $data['email'],
+                        FILTER_VALIDATE_EMAIL
+                    ) !== false
+                ) {
+                    $message->replyTo(
+                        $data['email'],
+                        $data['name'] !== 'Website Visitor'
+                            ? $data['name']
+                            : null
+                    );
+                }
+            });
+
+            Log::info('Lead notification email sent.', [
+                'lead_id' => $lead->getKey(),
+                'recipient' => $recipient,
+            ]);
+        } catch (Throwable $exception) {
+            /*
+             * Do not log the full message body or lead contact details.
+             * Lead creation should not fail due to mail delivery errors.
+             */
+            Log::error('Lead notification email failed.', [
+                'lead_id' => $lead->getKey(),
+                'recipient' => $recipient,
+                'exception' => get_class($exception),
+                'error' => $exception->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Build a safe email subject.
+     */
+    protected function buildSubject(array $data): string
+    {
+        $priorityPrefix = strtolower($data['priority']) === 'high'
             ? '[HIGH PRIORITY] '
             : '';
 
-        $subject = $subjectPrefix
+        $service = $this->safeHeaderValue($data['service']);
+        $name = $this->safeHeaderValue($data['name']);
+
+        return $priorityPrefix
             . 'New ADYANTA Lead - '
-            . $service
+            . ($service !== '' ? $service : 'General Enquiry')
             . ' - '
             . ($name !== '' ? $name : 'Website Visitor');
+    }
 
-        $body = $this->buildNotificationBody(
-            $lead,
-            [
-                'name' => $name,
-                'email' => $email,
-                'phone' => $phone,
-                'service' => $service,
-                'source' => $source,
-                'requirement' => $requirement,
-                'company' => $company,
-                'priority' => $priority,
-            ]
+    /**
+     * Prevent CR/LF header injection in header values.
+     */
+    protected function safeHeaderValue(string $value): string
+    {
+        return trim(
+            preg_replace('/[\r\n]+/', ' ', $value) ?? ''
         );
-
-        /*
-         * Send email notification.
-         */
-        try {
-            Mail::raw(
-                $body,
-                function ($message) use (
-                    $recipient,
-                    $subject,
-                    $name,
-                    $email
-                ): void {
-                    $message
-                        ->to($recipient)
-                        ->subject($subject);
-
-                    /*
-                     * Allow the team to reply directly to the lead.
-                     */
-                    if (
-                        $email !== ''
-                        && filter_var(
-                            $email,
-                            FILTER_VALIDATE_EMAIL
-                        )
-                    ) {
-                        $message->replyTo(
-                            $email,
-                            $name !== '' ? $name : null
-                        );
-                    }
-                }
-            );
-
-            Log::info(
-                'Lead notification email sent.',
-                [
-                    'lead_id' => $lead->id,
-                    'recipient' => $recipient,
-                    'source' => $source,
-                ]
-            );
-        } catch (Throwable $exception) {
-            /*
-             * Lead creation should not fail only because
-             * notification delivery failed.
-             */
-            Log::error(
-                'Lead notification email failed.',
-                [
-                    'lead_id' => $lead->id,
-                    'recipient' => $recipient,
-                    'source' => $source,
-                    'error' => $exception->getMessage(),
-                ]
-            );
-        }
-
-        /*
-         * Future notification channels.
-         *
-         * WhatsApp / webhook dispatch can be added here without
-         * changing the calling controller/service contract.
-         */
-        $this->queueAdditionalNotifications($lead);
     }
 
     /**
@@ -187,7 +160,7 @@ class LeadNotificationService
             'NEW ADYANTA TECHNOLOGIES LEAD',
             str_repeat('=', 48),
             '',
-            'Lead ID     : ' . ($lead->id ?? '-'),
+            'Lead ID     : ' . ($lead->getKey() ?? '-'),
             'Name        : ' . ($data['name'] ?: '-'),
             'Email       : ' . ($data['email'] ?: '-'),
             'Phone       : ' . ($data['phone'] ?: '-'),
@@ -208,39 +181,11 @@ class LeadNotificationService
             'Website: https://adyanta.shivshaktiequipments.com/',
         ];
 
-        return implode(
-            PHP_EOL,
-            $lines
-        );
+        return implode(PHP_EOL, $lines);
     }
 
     /**
-     * Reserved integration point for WhatsApp/webhook notifications.
-     */
-    protected function queueAdditionalNotifications(Lead $lead): void
-    {
-        /*
-         * Example future integrations:
-         *
-         * - WhatsApp Business API
-         * - Slack webhook
-         * - CRM webhook
-         * - queue/job dispatch
-         *
-         * Keep external integrations outside the core
-         * lead-ingestion flow where possible.
-         */
-
-        Log::debug(
-            'Additional lead notification channels pending configuration.',
-            [
-                'lead_id' => $lead->id,
-            ]
-        );
-    }
-
-    /**
-     * Safely normalize model values.
+     * Safely normalize scalar model values.
      */
     protected function value(
         mixed $value,
@@ -250,12 +195,11 @@ class LeadNotificationService
             $value === null
             || is_array($value)
             || is_object($value)
+            || is_resource($value)
         ) {
             return $default;
         }
 
-        return trim(
-            (string) $value
-        );
+        return trim((string) $value);
     }
 }

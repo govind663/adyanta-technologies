@@ -7,10 +7,11 @@ use Illuminate\Support\Str;
 class AiChatbotService
 {
     /**
-     * Verified company knowledge used by the rule-based assistant.
+     * Verified company knowledge base.
      *
-     * Keep this data factual. Do not add fabricated awards,
-     * certifications, statistics, customers or performance claims.
+     * Keep company details accurate and up to date.
+     * Do not add unsupported claims, awards, certifications,
+     * statistics, customers, or guarantees.
      */
     protected array $knowledgeBase = [
         'company' => 'ADYANTA Technologies Pvt. Ltd.',
@@ -69,10 +70,10 @@ class AiChatbotService
     ];
 
     /**
-     * Generate a grounded chatbot response.
+     * Generate a grounded rule-based chatbot response.
      *
-     * The public response structure is intentionally kept compatible
-     * with the existing frontend/API contract.
+     * The response structure remains compatible with the
+     * existing frontend/API contract.
      */
     public function generateResponse(
         string $message,
@@ -93,9 +94,7 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Greeting / conversational intent.
-         */
+        // Greeting intent.
         if ($this->matches($message, [
             'hello',
             'hi',
@@ -106,7 +105,7 @@ class AiChatbotService
             'good evening',
         ])) {
             return $this->response(
-                'Namaste! Welcome to ADYANTA Technologies. I can help you with our services, technology capabilities, verified project information, contact details and project enquiries.',
+                'Namaste! Welcome to ADYANTA Technologies. I can help you with our services, technology capabilities, project references, contact details and project enquiries.',
                 [
                     'What services do you provide?',
                     'What technologies do you use?',
@@ -117,13 +116,33 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Contact / communication intent.
-         */
+        // Office hours intent before generic contact intent.
+        if ($this->matches($message, [
+            'office hours',
+            'working hours',
+            'business hours',
+            'opening hours',
+            'timing',
+            'what time do you open',
+            'when do you close',
+            'are you open',
+        ])) {
+            return $this->response(
+                'Our listed office hours are Monday to Saturday, 09:00 AM to 07:00 PM IST.',
+                [
+                    'How can I contact you?',
+                    'Can I request a project consultation?',
+                ],
+                false,
+                'hours',
+            );
+        }
+
+        // Contact intent.
         if ($this->matches($message, [
             'contact',
             'phone',
-            'mobile',
+            'mobile number',
             'call',
             'reach',
             'email',
@@ -131,15 +150,18 @@ class AiChatbotService
             'whatsapp',
             'talk to',
             'speak to',
+            'contact details',
         ])) {
             return $this->response(
                 sprintf(
-                    'You can reach %s at %s. Phone/WhatsApp: %s. Email: %s. Office hours: %s.',
+                    "You can contact %s at %s.\nPhone: %s\nWhatsApp: %s\nEmail: %s\nOffice hours: %s\nWebsite: %s",
                     $this->knowledgeBase['company'],
                     $this->knowledgeBase['address'],
                     $this->knowledgeBase['phone'],
+                    $this->knowledgeBase['whatsapp'],
                     $this->knowledgeBase['email'],
                     $this->knowledgeBase['hours'],
+                    $this->knowledgeBase['website'],
                 ),
                 [
                     'What are your office hours?',
@@ -151,45 +173,25 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Office hours intent.
-         */
-        if ($this->matches($message, [
-            'office hours',
-            'working hours',
-            'business hours',
-            'timing',
-            'open',
-            'available time',
-        ])) {
-            return $this->response(
-                'Our office hours are Monday to Saturday, 09:00 AM to 07:00 PM IST.',
-                [
-                    'How can I contact you?',
-                    'Can I request a project consultation?',
-                ],
-                false,
-                'hours',
-            );
-        }
-
-        /*
-         * Location intent.
-         */
+        // Location intent.
         if ($this->matches($message, [
             'location',
             'located',
             'address',
-            'office',
+            'office address',
             'where are you',
+            'where is your office',
             'navi mumbai',
             'kamothe',
+            'directions',
         ])) {
             return $this->response(
                 sprintf(
-                    '%s is based at %s.',
+                    "%s is based at %s.\nPhone: %s\nWebsite: %s",
                     $this->knowledgeBase['company'],
                     $this->knowledgeBase['address'],
+                    $this->knowledgeBase['phone'],
+                    $this->knowledgeBase['website'],
                 ),
                 [
                     'How can I contact you?',
@@ -201,23 +203,22 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Service intent.
-         */
+        // Service intent.
         if ($this->matches($message, [
             'service',
             'services',
             'what do you do',
             'what do you provide',
-            'development',
+            'what services do you offer',
             'software development',
             'web development',
             'app development',
             'mobile app',
             'custom software',
+            'digital transformation',
         ])) {
             return $this->response(
-                'ADYANTA Technologies works on custom software and enterprise technology systems. Core capabilities include Laravel & PHP, React & TypeScript, web and mobile applications, ERP/CRM/HRMS, SaaS platforms, AI automation, API integrations, cloud/DevOps, cybersecurity, technical SEO and digital transformation.',
+                'ADYANTA Technologies works on custom software and enterprise technology systems. Listed capabilities include Laravel and PHP systems, React and TypeScript applications, web and mobile development, ERP/CRM/HRMS, SaaS platforms, AI automation, API integrations, cloud infrastructure, DevOps, cybersecurity, technical SEO and digital transformation.',
                 [
                     'Do you develop custom ERP systems?',
                     'What technologies do you use?',
@@ -228,14 +229,13 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Technology / engineering stack intent.
-         */
+        // Technology intent.
         if ($this->matches($message, [
-            'stack',
             'technology',
             'technologies',
             'tech stack',
+            'technology stack',
+            'which framework',
             'laravel',
             'php',
             'react',
@@ -245,38 +245,39 @@ class AiChatbotService
             'aws',
             'linux',
             'devops',
-            'api',
+            'rest api',
+            'api integration',
         ])) {
             return $this->response(
-                'Our engineering stack includes Laravel and PHP, React and TypeScript, JavaScript, MySQL/SQLite, Linux, AWS-oriented cloud infrastructure, REST APIs and AI/ML technologies. The exact stack depends on the project architecture and requirements.',
+                'Our listed engineering technologies include Laravel, PHP, React, TypeScript, JavaScript, MySQL, SQLite, Linux, AWS-oriented infrastructure, REST APIs and AI/ML. The exact stack depends on the project requirements and architecture.',
                 [
-                    'Do you develop custom ERPs?',
-                    'How do you handle data security?',
                     'Can you integrate third-party APIs?',
+                    'Do you develop custom ERP systems?',
+                    'How do you approach application security?',
                 ],
                 false,
                 'technology',
             );
         }
 
-        /*
-         * ERP / CRM / HRMS intent.
-         */
+        // ERP, CRM and HRMS intent.
         if ($this->matches($message, [
             'erp',
             'crm',
             'hrms',
             'business software',
             'business management',
-            'inventory',
+            'inventory management',
             'employee management',
             'sales system',
+            'enterprise resource planning',
+            'customer relationship management',
         ])) {
             return $this->response(
-                'Yes. ADYANTA Technologies works on custom ERP, CRM and HRMS systems, including workflow-driven business applications, reporting, data management and system integrations.',
+                'ADYANTA Technologies lists ERP, CRM and HRMS among its capabilities. Business systems can be scoped around workflows, reporting, data management, user roles and required integrations. The exact scope depends on your requirements.',
                 [
                     'Can you build an ERP from scratch?',
-                    'Do you support existing business software?',
+                    'Can you integrate existing business software?',
                     'How can I discuss my requirements?',
                 ],
                 false,
@@ -284,35 +285,32 @@ class AiChatbotService
             );
         }
 
-        /*
-         * AI / automation intent.
-         */
+        // AI and automation intent.
         if ($this->matches($message, [
-            'ai',
             'artificial intelligence',
             'machine learning',
-            'automation',
             'ai automation',
+            'workflow automation',
+            'business automation',
             'rag',
             'chatbot',
             'copilot',
-            'workflow automation',
-        ])) {
+            'ai solution',
+            'ai solutions',
+        ]) || $this->matchesExactWord($message, 'ai')) {
             return $this->response(
-                'Our AI capabilities include grounded knowledge retrieval, enterprise knowledge systems, workflow automation, conversational interfaces, RAG-oriented retrieval pipelines and AI-assisted business processes. Solutions should be based on verified business data and appropriate access controls.',
+                'Our listed AI-related capabilities include AI/ML, automation and conversational interfaces. An AI solution should be scoped around verified business data, appropriate access controls, privacy requirements and the intended workflow.',
                 [
                     'Can you build an AI chatbot?',
                     'Can AI automate our business workflow?',
-                    'How do you handle AI data security?',
+                    'How should AI data access be controlled?',
                 ],
                 false,
                 'ai',
             );
         }
 
-        /*
-         * Security intent.
-         */
+        // Security intent.
         if ($this->matches($message, [
             'security',
             'cybersecurity',
@@ -321,14 +319,15 @@ class AiChatbotService
             'authentication',
             'authorization',
             'data protection',
-            'secure',
+            'secure application',
             'security audit',
+            'application security',
         ])) {
             return $this->response(
-                'Security work can include application hardening, authentication and authorization controls, data protection, infrastructure hardening, OWASP-focused risk mitigation, logging and security review support. Specific controls are selected according to the application and infrastructure requirements.',
+                'Security requirements can include authentication and authorization controls, application hardening, data protection, infrastructure hardening, OWASP-focused risk mitigation, logging and security reviews. The specific controls depend on the application and infrastructure. A security outcome cannot be guaranteed without appropriate assessment and testing.',
                 [
-                    'Can you audit an existing application?',
-                    'How do you protect business data?',
+                    'Can you review an existing application?',
+                    'How can I protect business data?',
                     'Can you secure a Laravel application?',
                 ],
                 false,
@@ -336,40 +335,7 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Portfolio / project intent.
-         */
-        if ($this->matches($message, [
-            'project',
-            'projects',
-            'portfolio',
-            'case study',
-            'case studies',
-            'client project',
-            'municipal',
-            'pmc',
-            'umc',
-        ])) {
-            $deployments = implode(
-                '; ',
-                $this->knowledgeBase['deployments']
-            );
-
-            return $this->response(
-                'Our documented project/deployment references include: ' . $deployments . '. For detailed project scope, modules and implementation specifics, please use the relevant case-study page or contact our team.',
-                [
-                    'Tell me about the PMC Fire NOC system.',
-                    'What technology capabilities do you offer?',
-                    'Can I request an enterprise proposal?',
-                ],
-                false,
-                'portfolio',
-            );
-        }
-
-        /*
-         * Pricing / proposal / quotation intent.
-         */
+        // Pricing and quotation intent.
         if ($this->matches($message, [
             'price',
             'pricing',
@@ -381,9 +347,10 @@ class AiChatbotService
             'estimate',
             'how much',
             'charges',
+            'project cost',
         ])) {
             return $this->response(
-                'Project pricing depends on scope, modules, integrations, user roles, infrastructure, security requirements and delivery expectations. I can help start a project enquiry, but a final commercial estimate requires requirement scoping.',
+                'Project pricing depends on scope, modules, integrations, user roles, infrastructure, security requirements and delivery expectations. I can help start a project enquiry, but a reliable commercial estimate requires requirement scoping.',
                 [
                     'Request a project quote',
                     'Connect with an engineering consultant',
@@ -394,51 +361,85 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Human / sales handoff intent.
-         */
+        // Human handoff intent.
         if ($this->matches($message, [
             'human',
-            'person',
-            'agent',
+            'real person',
+            'live agent',
             'consultant',
             'engineer',
             'sales team',
             'call me',
             'callback',
+            'call back',
             'talk with someone',
             'schedule a call',
             'book a call',
+            'speak to someone',
         ])) {
             return $this->response(
-                'Certainly. A team member can assist with your requirement. Please share your name, email/phone and a brief project requirement through the enquiry form or contact channel.',
+                'A team member can help discuss your requirement. Please share your name, contact details and a brief project description through the enquiry form, or contact us directly at ' .
+                    $this->knowledgeBase['phone'] . ' or ' .
+                    $this->knowledgeBase['email'] . '.',
                 [
                     'Open project enquiry',
                     'Contact ADYANTA',
-                    'Request enterprise proposal',
+                    'Request an enterprise proposal',
                 ],
                 true,
                 'human_handoff',
             );
         }
 
-        /*
-         * Website / company identity intent.
-         */
+        // Portfolio and project references.
         if ($this->matches($message, [
-            'adyanta',
+            'project',
+            'projects',
+            'portfolio',
+            'case study',
+            'case studies',
+            'client project',
+            'municipal corporation',
+            'fire noc',
+            'citizen grievance',
+            'vendor registration',
+        ]) || $this->matchesExactWord($message, 'pmc')
+            || $this->matchesExactWord($message, 'umc')) {
+            $deployments = implode(
+                '; ',
+                $this->knowledgeBase['deployments']
+            );
+
+            return $this->response(
+                'Documented project/deployment references in our current knowledge base include: ' .
+                    $deployments .
+                    '. For detailed scope and implementation information, please consult the relevant case-study page or contact our team.',
+                [
+                    'Tell me about the PMC Fire NOC project',
+                    'What technology capabilities do you offer?',
+                    'Can I request an enterprise proposal?',
+                ],
+                false,
+                'portfolio',
+            );
+        }
+
+        // Company identity intent.
+        if ($this->matches($message, [
             'about company',
             'about adyanta',
             'who are you',
             'company information',
-            'company',
-        ])) {
+            'company profile',
+            'tell me about your company',
+        ]) || $this->matchesExactWord($message, 'adyanta')) {
             return $this->response(
                 sprintf(
-                    '%s is a technology company based in Navi Mumbai. Our positioning is "%s" and our message is "%s". We focus on custom software, enterprise applications, automation and digital technology solutions.',
+                    "%s is a technology company based in Navi Mumbai.\nTagline: %s\nMessage: %s\nWebsite: %s\nWe list custom software, enterprise applications, automation and digital technology solutions among our capabilities.",
                     $this->knowledgeBase['company'],
                     $this->knowledgeBase['tagline'],
                     $this->knowledgeBase['message'],
+                    $this->knowledgeBase['website'],
                 ),
                 [
                     'What services do you provide?',
@@ -450,14 +451,12 @@ class AiChatbotService
             );
         }
 
-        /*
-         * Default grounded response.
-         */
+        // Default grounded response.
         return $this->response(
-            'I can help with ADYANTA Technologies services, technology stack, verified project information, AI and automation, ERP/CRM/HRMS, cybersecurity, contact details and project enquiries. For information that is not present in the verified knowledge base, please connect with our team.',
+            'I can help with ADYANTA Technologies services, technology stack, documented project references, AI and automation, ERP/CRM/HRMS, cybersecurity, contact details and project enquiries. For information not covered by the current knowledge base, please contact our team.',
             [
                 'Explore your services',
-                'View verified case studies',
+                'View documented project references',
                 'Request a project proposal',
             ],
             true,
@@ -488,7 +487,7 @@ class AiChatbotService
     }
 
     /**
-     * Normalize incoming chatbot text safely.
+     * Normalize incoming chatbot text.
      */
     protected function normalizeMessage(string $message): string
     {
@@ -498,20 +497,22 @@ class AiChatbotService
             return '';
         }
 
-        /*
-         * Prevent unnecessarily large chatbot inputs.
-         */
-        if (mb_strlen($message) > 2000) {
-            $message = mb_substr($message, 0, 2000);
+        // Limit input length to reduce unnecessary processing.
+        if (mb_strlen($message, 'UTF-8') > 2000) {
+            $message = mb_substr($message, 0, 2000, 'UTF-8');
         }
 
-        return Str::lower(
-            preg_replace('/\s+/u', ' ', $message) ?? $message
-        );
+        // Normalize repeated whitespace safely.
+        $message = preg_replace('/\s+/u', ' ', $message) ?? $message;
+
+        return Str::lower(trim($message));
     }
 
     /**
-     * Determine whether a message contains one of the supplied terms.
+     * Match configured terms.
+     *
+     * Multi-word phrases use substring matching.
+     * Single words use word boundaries to reduce false matches.
      */
     protected function matches(
         string $message,
@@ -524,11 +525,33 @@ class AiChatbotService
                 continue;
             }
 
-            if (Str::contains($message, $term)) {
+            if (str_contains($term, ' ')) {
+                if (Str::contains($message, $term)) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if ($this->matchesExactWord($message, $term)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Match a complete word, not part of another word.
+     */
+    protected function matchesExactWord(
+        string $message,
+        string $word
+    ): bool {
+        $pattern = '/(?<![\p{L}\p{N}_])' .
+            preg_quote($word, '/') .
+            '(?![\p{L}\p{N}_])/u';
+
+        return preg_match($pattern, $message) === 1;
     }
 }

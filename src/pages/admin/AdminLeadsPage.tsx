@@ -2,8 +2,10 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FC,
+  type ReactNode,
 } from 'react';
 
 import {
@@ -24,18 +26,27 @@ import {
   TrendingUp,
   Users,
   X,
+  CheckCircle2,
+  CircleDot,
 } from 'lucide-react';
 
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { storageService } from '@/services/storageService';
-import type {
-  LeadRecord,
-  PipelineStatus,
-} from '@/types/adyanta';
+import type { LeadRecord, PipelineStatus } from '@/types/adyanta';
 import { toast } from 'sonner';
+
+/* =========================================================
+   ADYANTA CRM · BRAND TOKENS
+   Deep navy + warm gold + crisp slate surfaces.
+========================================================= */
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || '/api/v1'
+).replace(/\/+$/, '');
+
+const TOKEN_KEY = 'adyanta_auth_token';
 
 const PIPELINE_STATUSES: PipelineStatus[] = [
   'New',
@@ -49,18 +60,31 @@ const PIPELINE_STATUSES: PipelineStatus[] = [
   'Closed',
 ];
 
+type ApiPayload = {
+  message?: string;
+  data?: unknown;
+  leads?: unknown;
+  lead?: unknown;
+  [key: string]: unknown;
+};
+
+type MetricCardProps = {
+  icon: typeof Users;
+  label: string;
+  value: number;
+  description: string;
+  accent: string;
+  iconTone: string;
+};
+
 function normalize(value: unknown): string {
   return String(value ?? '').trim();
 }
 
 function formatDate(value: string | null | undefined): string {
   if (!value) return '—';
-
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return '—';
-  }
+  if (Number.isNaN(date.getTime())) return '—';
 
   return date.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -71,12 +95,8 @@ function formatDate(value: string | null | undefined): string {
 
 function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—';
-
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return '—';
-  }
+  if (Number.isNaN(date.getTime())) return '—';
 
   return date.toLocaleString('en-IN', {
     day: '2-digit',
@@ -90,451 +110,472 @@ function formatDateTime(value: string | null | undefined): string {
 function statusStyles(status: PipelineStatus | string): string {
   switch (normalize(status).toLowerCase()) {
     case 'new':
-      return 'bg-amber-500/10 text-amber-700 dark:text-amber-300';
-
+      return 'border-amber-200 bg-amber-50 text-amber-800';
     case 'contacted':
-      return 'bg-sky-500/10 text-sky-700 dark:text-sky-300';
-
+      return 'border-sky-200 bg-sky-50 text-sky-800';
     case 'qualified':
-      return 'bg-violet-500/10 text-violet-700 dark:text-violet-300';
-
+      return 'border-violet-200 bg-violet-50 text-violet-800';
     case 'proposal':
-      return 'bg-orange-500/10 text-orange-700 dark:text-orange-300';
-
+      return 'border-orange-200 bg-orange-50 text-orange-800';
     case 'negotiation':
-      return 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300';
-
+      return 'border-indigo-200 bg-indigo-50 text-indigo-800';
     case 'won':
-      return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
-
+      return 'border-emerald-200 bg-emerald-50 text-emerald-800';
     case 'lost':
-      return 'bg-rose-500/10 text-rose-700 dark:text-rose-300';
-
     case 'spam':
-      return 'bg-red-500/10 text-red-700 dark:text-red-300';
-
+      return 'border-rose-200 bg-rose-50 text-rose-800';
     case 'closed':
-      return 'bg-muted text-muted-foreground';
-
     default:
-      return 'bg-muted text-muted-foreground';
+      return 'border-slate-200 bg-slate-100 text-slate-700';
   }
 }
 
 function statusDot(status: PipelineStatus | string): string {
   switch (normalize(status).toLowerCase()) {
-    case 'new':
-      return 'bg-amber-500';
-
-    case 'contacted':
-      return 'bg-sky-500';
-
-    case 'qualified':
-      return 'bg-violet-500';
-
-    case 'proposal':
-      return 'bg-orange-500';
-
-    case 'negotiation':
-      return 'bg-indigo-500';
-
-    case 'won':
-      return 'bg-emerald-500';
-
+    case 'new': return 'bg-amber-500';
+    case 'contacted': return 'bg-sky-500';
+    case 'qualified': return 'bg-violet-500';
+    case 'proposal': return 'bg-orange-500';
+    case 'negotiation': return 'bg-indigo-500';
+    case 'won': return 'bg-emerald-500';
     case 'lost':
-    case 'spam':
-      return 'bg-rose-500';
-
-    case 'closed':
-      return 'bg-muted-foreground';
-
-    default:
-      return 'bg-muted-foreground';
+    case 'spam': return 'bg-rose-500';
+    default: return 'bg-slate-500';
   }
 }
 
-/**
- * CSV escaping plus spreadsheet-formula injection protection.
- */
 function escapeCsv(value: unknown): string {
   let text = String(value ?? '');
-
-  // Prevent spreadsheet applications from executing formulas.
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) {
-    text = `'${text}`;
-  }
-
+  // Neutralize spreadsheet formula injection for exported cells.
+  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-/**
- * Returns a digits-only phone number suitable for a WhatsApp URL.
- * Add the country code to stored phone numbers when it is missing.
- */
+function getToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  signal?: AbortSignal,
+): Promise<T> {
+  const token = getToken();
+  if (!token) {
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+
+  const headers = new Headers(options.headers);
+  headers.set('Accept', 'application/json');
+  headers.set('Authorization', `Bearer ${token}`);
+  if (options.body) headers.set('Content-Type', 'application/json');
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    signal: signal ?? options.signal,
+  });
+
+  const text = await response.text();
+  let payload: ApiPayload = {};
+  if (text) {
+    try {
+      payload = JSON.parse(text) as ApiPayload;
+    } catch {
+      if (response.ok) throw new Error('The server returned an invalid response.');
+    }
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      throw new Error('Session expired. Please log in again.');
+    }
+    if (response.status === 403) {
+      throw new Error('You are not authorized to access these leads.');
+    }
+    throw new Error(
+      payload.message || `API request failed with status ${response.status}.`,
+    );
+  }
+
+  return payload as T;
+}
+
+/** Supports common Laravel list and paginator response formats. */
+function extractLeadArray(payload: ApiPayload): LeadRecord[] {
+  const data = payload.data;
+  const nestedData = data && typeof data === 'object' && !Array.isArray(data)
+    ? (data as ApiPayload).data
+    : undefined;
+
+  const candidates = [payload.leads, data, nestedData];
+  const found = candidates.find(Array.isArray);
+  if (!found) {
+    throw new Error('Unexpected leads API response. Expected an array of leads.');
+  }
+  return found as LeadRecord[];
+}
+
+function extractSingleLead(payload: ApiPayload): LeadRecord | null {
+  const data = payload.lead ?? payload.data;
+  if (!data || Array.isArray(data) || typeof data !== 'object') return null;
+
+  const nested = (data as ApiPayload).data;
+  if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+    return nested as LeadRecord;
+  }
+  return data as LeadRecord;
+}
+
+function getNoteStrings(notes: unknown): string[] {
+  if (Array.isArray(notes)) {
+    return notes.map((note) => {
+      if (typeof note === 'string') return note;
+      if (note && typeof note === 'object') {
+        const item = note as Record<string, unknown>;
+        return normalize(item.note ?? item.body ?? item.message ?? item.content);
+      }
+      return normalize(note);
+    }).filter(Boolean);
+  }
+  if (typeof notes === 'string' && notes.trim()) return [notes.trim()];
+  if (notes && typeof notes === 'object') {
+    const item = notes as Record<string, unknown>;
+    const value = item.note ?? item.body ?? item.message ?? item.content;
+    return value === undefined ? [] : [normalize(value)].filter(Boolean);
+  }
+  return [];
+}
+
 function whatsappNumber(value: string | null | undefined): string {
   return normalize(value).replace(/\D/g, '');
 }
 
-export const AdminLeadsPage: FC = () => {
-  const [leads, setLeads] = useState<LeadRecord[]>(() =>
-    storageService.getLeads(),
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  icon,
+  action,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  icon: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-yellow-100 text-[#936711] shadow-sm">
+          {icon}
+        </div>
+        <div>
+          {eyebrow && <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#B88925]">{eyebrow}</p>}
+          <h2 className="text-base font-bold tracking-tight text-[#102347]">{title}</h2>
+          {description && <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>}
+        </div>
+      </div>
+      {action}
+    </div>
   );
+}
 
+function SectionLabel({ label }: { label: string }) {
+  return (
+    <h3 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-xs">
+      <span className="h-4 w-1 shrink-0 rounded-full bg-amber-500" />
+      {label}
+    </h3>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-1 gap-1.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-3 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-start sm:gap-4">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</span>
+      <span className="min-w-0 break-words text-left text-xs font-medium text-[#102347] sm:text-right">{value.trim() || '—'}</span>
+    </div>
+  );
+}
+
+const MetricCard: FC<MetricCardProps> = ({
+  icon: Icon,
+  label,
+  value,
+  description,
+  accent,
+  iconTone,
+}) => (
+  <article className="group relative overflow-hidden rounded-2xl border border-white bg-white p-5 shadow-lg shadow-slate-900/[0.04] transition-all duration-200 hover:-translate-y-1 hover:shadow-xl">
+    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accent}`} />
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-slate-500">{label}</p>
+        <p className="mt-2 font-display text-2xl font-bold text-[#102347] sm:text-3xl">{value.toLocaleString('en-IN')}</p>
+      </div>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconTone}`}>
+        <Icon className="h-5 w-5" />
+      </span>
+    </div>
+    <div className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-3">
+      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B88925]" />
+      <p className="text-[11px] leading-5 text-slate-500">{description}</p>
+    </div>
+  </article>
+);
+
+function ActionButton({
+  icon: Icon,
+  label,
+  href,
+  disabled = false,
+}: {
+  icon: typeof Phone;
+  label: string;
+  href: string;
+  disabled?: boolean;
+}) {
+  const safeHref = href.trim();
+  const allowed = /^(tel:|mailto:|https:\/\/)/i.test(safeHref);
+  const unavailable = disabled || !allowed;
+  const className = 'flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-2 py-3 text-[#102347] transition hover:border-amber-300 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50';
+
+  if (unavailable) {
+    return (
+      <button type="button" disabled className={className} aria-label={`${label} unavailable`}>
+        <Icon className="h-4 w-4" />
+        <span className="text-[10px] font-bold">{label}</span>
+      </button>
+    );
+  }
+
+  return (
+    <a href={safeHref} className={className} aria-label={label}>
+      <Icon className="h-4 w-4" />
+      <span className="text-[10px] font-bold">{label}</span>
+    </a>
+  );
+}
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+export const AdminLeadsPage: FC = () => {
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] =
-    useState<PipelineStatus | 'all'>('all');
-  const [selectedLead, setSelectedLead] =
-    useState<LeadRecord | null>(null);
+  const [statusFilter, setStatusFilter] = useState<PipelineStatus | 'all'>('all');
+  const [selectedLead, setSelectedLead] = useState<LeadRecord | null>(null);
   const [noteText, setNoteText] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSavingNote, setIsSavingNote] = useState(false);
-  const [updatingLeadId, setUpdatingLeadId] =
-    useState<string | null>(null);
+  const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
 
-  // Stable callback: does not depend on selectedLead.
-  const refreshLeads = useCallback(() => {
+  const mountedRef = useRef(false);
+  const refreshControllerRef = useRef<AbortController | null>(null);
+  const refreshSequenceRef = useRef(0);
+
+  const refreshLeads = useCallback(async () => {
+    refreshControllerRef.current?.abort();
+    const controller = new AbortController();
+    refreshControllerRef.current = controller;
+    const sequence = ++refreshSequenceRef.current;
     setIsRefreshing(true);
 
     try {
-      const latestLeads = storageService.getLeads();
+      const payload = await apiRequest<ApiPayload>('/admin/leads', {}, controller.signal);
+      const latestLeads = extractLeadArray(payload);
+      if (!mountedRef.current || sequence !== refreshSequenceRef.current) return;
+
       setLeads(latestLeads);
-    } catch (error) {
-      console.error('Failed to refresh leads:', error);
-      toast.error('Unable to refresh leads. Please try again.');
+      setSelectedLead((selected) => {
+        if (!selected) return null;
+        return latestLeads.find((lead) => String(lead.id) === String(selected.id)) ?? null;
+      });
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      if (!mountedRef.current || sequence !== refreshSequenceRef.current) return;
+      console.error('Failed to fetch leads:', error);
+      toast.error(error instanceof Error ? error.message : 'Unable to load leads.');
     } finally {
-      setIsRefreshing(false);
+      if (mountedRef.current && sequence === refreshSequenceRef.current) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    refreshLeads();
+    mountedRef.current = true;
+    void refreshLeads();
+    return () => {
+      mountedRef.current = false;
+      refreshSequenceRef.current += 1;
+      refreshControllerRef.current?.abort();
+    };
   }, [refreshLeads]);
 
-  // Keep the selected record synchronized with the latest data.
-  useEffect(() => {
-    if (!selectedLead) return;
-
-    const latestSelectedLead = leads.find(
-      (lead) => lead.id === selectedLead.id,
-    );
-
-    if (!latestSelectedLead) {
-      setSelectedLead(null);
-      setNoteText('');
-      return;
-    }
-
-    if (latestSelectedLead !== selectedLead) {
-      setSelectedLead(latestSelectedLead);
-    }
-  }, [leads, selectedLead]);
-
   const sortedLeads = useMemo(
-    () =>
-      [...leads].sort((a, b) => {
-        const dateA = new Date(a.createdAt).getTime();
-        const dateB = new Date(b.createdAt).getTime();
-
-        return (
-          (Number.isFinite(dateB) ? dateB : 0) -
-          (Number.isFinite(dateA) ? dateA : 0)
-        );
-      }),
+    () => [...leads].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return (Number.isFinite(dateB) ? dateB : 0) - (Number.isFinite(dateA) ? dateA : 0);
+    }),
     [leads],
   );
 
   const filteredLeads = useMemo(() => {
     const query = search.trim().toLowerCase();
-
     return sortedLeads.filter((lead) => {
-      const searchableValues = [
-        lead.name,
-        lead.email,
-        lead.mobile,
-        lead.source,
-        lead.service,
-        lead.requirement,
-        lead.pageUrl,
-        lead.id,
-      ];
-
-      const matchesSearch =
-        !query ||
-        searchableValues.some((value) =>
-          normalize(value).toLowerCase().includes(query),
-        );
-
-      const matchesStatus =
-        statusFilter === 'all' ||
-        lead.status === statusFilter;
-
+      const values = [lead.name, lead.email, lead.mobile, lead.source, lead.service, lead.requirement, lead.pageUrl, lead.id];
+      const matchesSearch = !query || values.some((value) => normalize(value).toLowerCase().includes(query));
+      const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
   }, [search, sortedLeads, statusFilter]);
 
-  const totalLeads = leads.length;
-
   const statusCounts = useMemo(() => {
     const counts: Record<PipelineStatus, number> = {
-      New: 0,
-      Contacted: 0,
-      Qualified: 0,
-      Proposal: 0,
-      Negotiation: 0,
-      Won: 0,
-      Lost: 0,
-      Spam: 0,
-      Closed: 0,
+      New: 0, Contacted: 0, Qualified: 0, Proposal: 0,
+      Negotiation: 0, Won: 0, Lost: 0, Spam: 0, Closed: 0,
     };
-
     leads.forEach((lead) => {
-      if (lead.status in counts) {
-        counts[lead.status as PipelineStatus] += 1;
-      }
+      if (lead.status in counts) counts[lead.status as PipelineStatus] += 1;
     });
-
     return counts;
   }, [leads]);
 
+  const totalLeads = leads.length;
   const newCount = statusCounts.New;
-  const contactedCount = statusCounts.Contacted;
   const qualifiedCount = statusCounts.Qualified;
   const proposalCount = statusCounts.Proposal;
   const negotiationCount = statusCounts.Negotiation;
   const wonCount = statusCounts.Won;
+  const activePipeline = newCount + statusCounts.Contacted + qualifiedCount + proposalCount + negotiationCount;
+  const conversionRate = totalLeads > 0 ? Math.round((wonCount / totalLeads) * 100) : 0;
 
-  const activePipeline =
-    newCount +
-    contactedCount +
-    qualifiedCount +
-    proposalCount +
-    negotiationCount;
-
-  const conversionRate =
-    totalLeads > 0
-      ? Math.round((wonCount / totalLeads) * 100)
-      : 0;
-
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setSearch('');
     setStatusFilter('all');
-  };
+  }, []);
 
-  const handleStatusChange = (
-    id: string,
-    newStatus: PipelineStatus,
-  ) => {
+  const handleStatusChange = async (id: string, newStatus: PipelineStatus) => {
     if (updatingLeadId) return;
-
-    const existingLead = leads.find((lead) => lead.id === id);
-
-    if (!existingLead) {
+    const existing = leads.find((lead) => String(lead.id) === String(id));
+    if (!existing) {
       toast.error('This lead could not be found.');
       return;
     }
-
-    if (existingLead.status === newStatus) return;
+    if (existing.status === newStatus) return;
 
     setUpdatingLeadId(id);
-
     try {
-      storageService.updateLeadStatus(id, newStatus);
-
-      const updatedLeads = storageService.getLeads();
-      setLeads(updatedLeads);
-
-      const updatedSelectedLead = updatedLeads.find(
-        (lead) => lead.id === id,
+      const payload = await apiRequest<ApiPayload>(
+        `/admin/leads/${encodeURIComponent(id)}`,
+        { method: 'PATCH', body: JSON.stringify({ status: newStatus }) },
       );
-
-      if (updatedSelectedLead) {
-        setSelectedLead(updatedSelectedLead);
+      const returnedLead = extractSingleLead(payload);
+      if (returnedLead) {
+        setLeads((current) => current.map((lead) => String(lead.id) === String(id) ? returnedLead : lead));
+        setSelectedLead((current) => current && String(current.id) === String(id) ? returnedLead : current);
+      } else {
+        await refreshLeads();
       }
-
       toast.success(`Lead moved to ${newStatus}.`);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Failed to update lead status:', error);
-      toast.error('Unable to update the lead status.');
+      toast.error(error instanceof Error ? error.message : 'Unable to update lead status.');
     } finally {
       setUpdatingLeadId(null);
     }
   };
 
-  const handleAddNote = () => {
+  const handleAddNote = async () => {
     if (!selectedLead) {
       toast.error('Select a lead before adding a note.');
       return;
     }
-
     const note = noteText.trim();
-
     if (!note) {
       toast.error('Please enter an activity note.');
       return;
     }
-
     if (note.length > 1000) {
-      toast.error(
-        'Activity note must be 1000 characters or fewer.',
-      );
+      toast.error('Activity note must be 1000 characters or fewer.');
       return;
     }
-
     if (isSavingNote) return;
 
     setIsSavingNote(true);
-
     try {
-      storageService.addLeadNote(selectedLead.id, note);
-
-      const updatedLeads = storageService.getLeads();
-      setLeads(updatedLeads);
-
-      const refreshedLead = updatedLeads.find(
-        (lead) => lead.id === selectedLead.id,
+      await apiRequest<ApiPayload>(
+        `/admin/leads/${encodeURIComponent(String(selectedLead.id))}/notes`,
+        { method: 'POST', body: JSON.stringify({ note }) },
       );
-
-      if (refreshedLead) {
-        setSelectedLead(refreshedLead);
-      }
-
       setNoteText('');
-      toast.success('Activity note added to the lead.');
-    } catch (error) {
-      console.error('Failed to add lead note:', error);
-      toast.error('Unable to save the note. Please try again.');
+      await refreshLeads();
+      toast.success('Activity note saved.');
+    } catch (error: unknown) {
+      console.error('Failed to save activity note:', error);
+      toast.error(error instanceof Error ? error.message : 'Unable to save the note.');
     } finally {
       setIsSavingNote(false);
     }
   };
 
   const handleExportCSV = () => {
-    if (leads.length === 0) {
-      toast.info('There are no lead records to export.');
+    if (!filteredLeads.length) {
+      toast.info('There are no matching leads to export.');
       return;
     }
-
     let objectUrl: string | null = null;
-
     try {
-      const headers = [
-        'ID',
-        'Name',
-        'Email',
-        'Mobile',
-        'Source',
-        'Status',
-        'Service',
-        'Requirement',
-        'Page URL',
-        'Created At',
-      ];
-
-      const rows = sortedLeads.map((lead) =>
-        [
-          lead.id,
-          lead.name,
-          lead.email,
-          lead.mobile,
-          lead.source,
-          lead.status,
-          lead.service || '',
-          lead.requirement || '',
-          lead.pageUrl || '',
-          lead.createdAt,
-        ]
-          .map(escapeCsv)
-          .join(','),
-      );
-
-      const csv = [
-        headers.map(escapeCsv).join(','),
-        ...rows,
-      ].join('\r\n');
-
-      const blob = new Blob([`\uFEFF${csv}`], {
-        type: 'text/csv;charset=utf-8;',
-      });
-
+      const headers = ['ID', 'Name', 'Email', 'Mobile', 'Source', 'Status', 'Service', 'Requirement', 'Page URL', 'Created At'];
+      const rows = filteredLeads.map((lead) => [
+        lead.id, lead.name, lead.email, lead.mobile, lead.source, lead.status,
+        lead.service || '', lead.requirement || '', lead.pageUrl || '', lead.createdAt,
+      ].map(escapeCsv).join(','));
+      const csv = [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+      const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
       objectUrl = URL.createObjectURL(blob);
-
       const anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = `adyanta-leads-${new Date()
-        .toISOString()
-        .slice(0, 10)}.csv`;
-
+      anchor.download = `adyanta-leads-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-
-      toast.success(`${leads.length} lead records exported.`);
-    } catch (error) {
-      console.error('Failed to export leads:', error);
-      toast.error('Unable to export leads. Please try again.');
+      toast.success(`${filteredLeads.length} leads exported.`);
+    } catch (error: unknown) {
+      console.error('CSV export failed:', error);
+      toast.error('Unable to export leads.');
     } finally {
-      if (objectUrl) {
-        window.setTimeout(() => {
-          URL.revokeObjectURL(objectUrl!);
-        }, 1000);
-      }
+      if (objectUrl) window.setTimeout(() => URL.revokeObjectURL(objectUrl!), 1000);
     }
   };
 
   const openWhatsApp = (lead: LeadRecord) => {
     const number = whatsappNumber(lead.mobile);
-
     if (!number) {
-      toast.error(
-        'No valid mobile number is available for this lead.',
-      );
+      toast.error('No valid mobile number is available.');
       return;
     }
-
-    const message = encodeURIComponent(
-      `Hello ${normalize(lead.name) || 'there'}, this is ADYANTA Technologies regarding your enquiry.`,
-    );
-
-    const whatsappUrl =
-      `https://wa.me/${number}?text=${message}`;
-
-    const popup = window.open(
-      whatsappUrl,
-      '_blank',
-      'noopener,noreferrer',
-    );
-
-    if (!popup) {
-      toast.error(
-        'WhatsApp could not be opened. Please check your browser settings.',
-      );
-    }
+    const message = encodeURIComponent(`Hello ${normalize(lead.name) || 'there'}, this is ADYANTA Technologies regarding your enquiry.`);
+    window.open(`https://wa.me/${number}?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
-  const notes = selectedLead
-    ? Array.isArray(selectedLead.notes)
-      ? selectedLead.notes
-      : selectedLead.notes
-        ? [selectedLead.notes]
-        : []
-    : [];
-
+  const notes = getNoteStrings(selectedLead?.notes);
   const selectedPageUrl = (() => {
-    const rawUrl = normalize(selectedLead?.pageUrl);
-
-    if (!rawUrl) return null;
-
+    const raw = normalize(selectedLead?.pageUrl);
+    if (!raw) return null;
     try {
-      const parsedUrl = new URL(rawUrl);
-
-      if (
-        parsedUrl.protocol !== 'https:' &&
-        parsedUrl.protocol !== 'http:'
-      ) {
-        return null;
-      }
-
-      return parsedUrl.href;
+      const url = new URL(raw);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
     } catch {
       return null;
     }
@@ -542,878 +583,156 @@ export const AdminLeadsPage: FC = () => {
 
   return (
     <AdminLayout>
-      <main className="mx-auto w-full max-w-[1500px] space-y-6 pb-8">
-        {/* Header */}
-        <section className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent"
-          />
-
-          <div className="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between lg:p-8">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/20 sm:h-14 sm:w-14">
-                <Users className="h-6 w-6 sm:h-7 sm:w-7" />
+      <main className="mx-auto w-full max-w-[1600px] space-y-6 pb-8">
+        {/* Branded hero */}
+        <header className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#071A3D] via-[#102B59] to-[#173D72] text-white shadow-xl shadow-[#071A3D]/15">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full border border-white/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute right-12 top-10 -z-10 h-40 w-40 rounded-full border border-amber-300/20" />
+          <div aria-hidden="true" className="pointer-events-none absolute bottom-[-100px] right-[28%] -z-10 h-56 w-56 rounded-full bg-cyan-300/10 blur-3xl" />
+          <div className="relative flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-end lg:justify-between lg:p-8">
+            <div className="max-w-3xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200">
+                <Sparkles className="h-3.5 w-3.5" /> ADYANTA · CRM OPERATIONS
               </div>
-
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-600 dark:text-amber-400">
-                  CRM Operations
-                </p>
-
-                <h1 className="mt-1 font-display text-2xl font-bold text-foreground sm:text-3xl">
-                  Lead Management CRM
-                </h1>
-
-                <p className="mt-2 max-w-4xl text-xs leading-6 text-muted-foreground">
-                  Manage inbound enquiries, monitor your sales
-                  pipeline, record follow-ups and export lead
-                  information from one workspace.
-                </p>
+              <div className="flex items-start gap-3">
+                <div className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-amber-300 shadow-inner sm:h-12 sm:w-12">
+                  <Users className="h-5 w-5 sm:h-6 sm:w-6" />
+                </div>
+                <div>
+                  <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Lead Management CRM</h1>
+                  <p className="mt-2 max-w-xl text-xs leading-6 text-blue-100/75 sm:text-sm">
+                    Manage enquiries, monitor the pipeline, capture follow-ups and keep customer conversations organised.
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-blue-100/75">
+                <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)]" /> CRM workspace</span>
+                <span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-amber-300" /> {totalLeads.toLocaleString('en-IN')} total records</span>
               </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={refreshLeads}
-                disabled={isRefreshing}
-                className="rounded-md border-amber-500 bg-background px-4 py-2.5 text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] dark:text-amber-400"
-              >
-                <RefreshCw
-                  aria-hidden="true"
-                  className={[
-                    'mr-1.5 h-3.5 w-3.5',
-                    isRefreshing ? 'animate-spin' : '',
-                  ].join(' ')}
-                />
+            <div className="flex flex-wrap gap-2.5">
+              <Button type="button" variant="outline" onClick={() => void refreshLeads()} disabled={isRefreshing} className="border-white/20 bg-white/10 text-white hover:bg-white/15 hover:text-white">
+                <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
                 {isRefreshing ? 'Refreshing…' : 'Refresh'}
               </Button>
-
-              <Button
-                type="button"
-                onClick={handleExportCSV}
-                className="rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-              >
-                <Download
-                  aria-hidden="true"
-                  className="mr-1.5 h-3.5 w-3.5"
-                />
-                Export CSV
+              <Button type="button" onClick={handleExportCSV} className="bg-gradient-to-r from-amber-300 to-yellow-400 font-bold text-[#071A3D] shadow-lg shadow-black/15 hover:from-amber-200 hover:to-yellow-300">
+                <Download className="mr-1.5 h-3.5 w-3.5" /> Export CSV
               </Button>
             </div>
           </div>
-        </section>
+        </header>
 
-        {/* KPI Summary */}
-        <section
-          aria-label="Lead management metrics"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-        >
-          <MetricCard
-            icon={Users}
-            label="Total Leads"
-            value={totalLeads}
-            description={`${newCount} new enquiries`}
-            iconClass="text-amber-500"
-            iconBg="bg-amber-500/10"
-          />
-
-          <MetricCard
-            icon={Target}
-            label="Active Pipeline"
-            value={activePipeline}
-            description={`${qualifiedCount} qualified leads`}
-            iconClass="text-violet-500"
-            iconBg="bg-violet-500/10"
-          />
-
-          <MetricCard
-            icon={TrendingUp}
-            label="Won"
-            value={wonCount}
-            description={`${conversionRate}% of all recorded leads`}
-            iconClass="text-emerald-500"
-            iconBg="bg-emerald-500/10"
-          />
-
-          <MetricCard
-            icon={BarChart3}
-            label="Proposal & Negotiation"
-            value={proposalCount + negotiationCount}
-            description={`${negotiationCount} in negotiation`}
-            iconClass="text-sky-500"
-            iconBg="bg-sky-500/10"
-          />
-        </section>
-
-        {/* Pipeline */}
-        <section className="rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-5">
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
-                Pipeline Distribution
-              </p>
-
-              <h2 className="mt-1 font-display text-lg font-bold text-foreground">
-                Current Lead Stages
-              </h2>
-            </div>
-
-            <span className="text-[10px] text-muted-foreground">
-              {filteredLeads.length} matching records
-            </span>
+        {/* Metrics */}
+        <section aria-label="Lead management metrics">
+          <div className="mb-3 px-1"><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B88925]">Performance snapshot</p><h2 className="mt-1 text-lg font-bold tracking-tight text-[#102347]">Pipeline at a glance</h2></div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <MetricCard icon={Users} label="Total Leads" value={totalLeads} description={`${newCount} new enquiries`} accent="from-blue-600 to-indigo-600" iconTone="bg-blue-50 text-blue-700" />
+            <MetricCard icon={Target} label="Active Pipeline" value={activePipeline} description={`${qualifiedCount} qualified leads`} accent="from-violet-500 to-purple-700" iconTone="bg-violet-50 text-violet-700" />
+            <MetricCard icon={TrendingUp} label="Won" value={wonCount} description={`${conversionRate}% of all leads`} accent="from-emerald-500 to-teal-600" iconTone="bg-emerald-50 text-emerald-700" />
+            <MetricCard icon={BarChart3} label="Proposal & Negotiation" value={proposalCount + negotiationCount} description={`${negotiationCount} currently in negotiation`} accent="from-amber-400 to-orange-500" iconTone="bg-amber-50 text-amber-800" />
           </div>
+        </section>
 
+        {/* Pipeline distribution */}
+        <section className="rounded-3xl border border-slate-200/80 bg-white p-4 shadow-md shadow-slate-900/[0.03] sm:p-5">
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B88925]">Pipeline distribution</p><h2 className="mt-1 font-display text-lg font-bold text-[#102347]">Current Lead Stages</h2></div>
+            <span className="text-[10px] text-slate-500">{filteredLeads.length} matching records</span>
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-9">
             {PIPELINE_STATUSES.map((status) => {
-              const count = statusCounts[status];
               const active = statusFilter === status;
-
               return (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() =>
-                    setStatusFilter(active ? 'all' : status)
-                  }
-                  aria-pressed={active}
-                  className={[
-                    'rounded-xl border px-3 py-3 text-left transition-all',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2',
-                    active
-                      ? 'border-amber-500 bg-amber-500/10 shadow-sm'
-                      : 'border-border bg-muted/20 hover:border-amber-500/30 hover:bg-muted/40',
-                  ].join(' ')}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={`h-2 w-2 rounded-full ${statusDot(status)}`}
-                    />
-
-                    <span className="font-display text-lg font-bold text-foreground">
-                      {count}
-                    </span>
-                  </div>
-
-                  <p className="mt-1 text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {status}
-                  </p>
+                <button key={status} type="button" onClick={() => setStatusFilter(active ? 'all' : status)} aria-pressed={active} className={`rounded-xl border px-3 py-3 text-left transition-all ${active ? 'border-amber-400 bg-amber-50 shadow-sm' : 'border-slate-200 bg-slate-50/70 hover:border-amber-300 hover:bg-amber-50/50'}`}>
+                  <div className="flex items-center justify-between gap-2"><span className={`h-2.5 w-2.5 rounded-full ${statusDot(status)}`} /><span className="font-display text-lg font-bold text-[#102347]">{statusCounts[status]}</span></div>
+                  <p className="mt-1 text-[9px] font-bold uppercase tracking-wide text-slate-500">{status}</p>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Search and Filters */}
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        {/* Search and filter */}
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <div className="relative min-w-0 flex-1 xl:max-w-xl">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                />
-
-                <Input
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search name, email, phone, service or requirement…"
-                  className="h-10 pl-9 pr-9 text-sm focus-visible:ring-amber-500"
-                  aria-label="Search leads"
-                />
-
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch('')}
-                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                    aria-label="Clear lead search"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-
-              <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
-                <Filter className="h-3.5 w-3.5" />
-                Filters
-              </div>
+            <div className="relative min-w-0 flex-1 xl:max-w-xl">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, phone, service or requirement…" className="h-10 border-slate-200 pl-9 pr-9 text-sm focus-visible:ring-amber-400" aria-label="Search leads" />
+              {search && <button type="button" onClick={() => setSearch('')} className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Clear search"><X className="h-4 w-4" /></button>}
             </div>
-
             <div className="flex flex-wrap items-center gap-2">
+              <Filter className="h-3.5 w-3.5 text-slate-400" />
               <div className="relative">
-                <select
-                  value={statusFilter}
-                  onChange={(event) =>
-                    setStatusFilter(
-                      event.target.value as PipelineStatus | 'all',
-                    )
-                  }
-                  className="h-10 appearance-none rounded-md border border-border bg-background px-3 pr-9 text-xs font-medium text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-amber-500"
-                  aria-label="Filter leads by status"
-                >
+                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as PipelineStatus | 'all')} className="h-10 appearance-none rounded-lg border border-slate-200 bg-white px-3 pr-9 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-amber-400" aria-label="Filter by status">
                   <option value="all">All statuses</option>
-
-                  {PIPELINE_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
+                  {PIPELINE_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
                 </select>
-
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               </div>
-
-              {(search || statusFilter !== 'all') && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={clearFilters}
-                  className="h-10 rounded-md border-amber-500 px-3 text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] dark:text-amber-400"
-                >
-                  Clear filters
-                </Button>
-              )}
-
-              <span className="text-[10px] text-muted-foreground">
-                {filteredLeads.length} of {totalLeads}
-              </span>
+              {(search || statusFilter !== 'all') && <Button type="button" variant="outline" onClick={clearFilters} className="border-slate-200 text-xs">Clear filters</Button>}
+              <span className="text-[10px] text-slate-500">{filteredLeads.length} of {totalLeads}</span>
             </div>
           </div>
         </section>
 
-        {/* CRM Workspace */}
-        <section
-          className={[
-            'grid grid-cols-1 gap-6',
-            selectedLead ? 'xl:grid-cols-[1.55fr_0.95fr]' : '',
-          ].join(' ')}
-        >
-          {/* Lead Queue */}
-          <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-            <div className="flex items-center justify-between border-b border-border p-4 sm:p-5">
-              <div>
-                <h2 className="font-display text-lg font-bold text-foreground">
-                  Lead Queue
-                </h2>
-
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  Newest enquiries appear first.
-                </p>
-              </div>
-
-              <span className="rounded-full bg-muted px-2.5 py-1 text-[9px] font-semibold text-muted-foreground">
-                {filteredLeads.length} records
-              </span>
+        {/* Lead table and dossier */}
+        <section className={`grid grid-cols-1 gap-6 ${selectedLead ? 'xl:grid-cols-[minmax(0,1.55fr)_minmax(350px,0.95fr)]' : ''}`}>
+          <div className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/[0.03]">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4 sm:p-5">
+              <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#B88925]">Customer relationships</p><h2 className="mt-1 font-display text-lg font-bold text-[#102347]">Lead Queue</h2><p className="mt-0.5 text-[10px] text-slate-500">Newest enquiries appear first.</p></div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-bold text-slate-600">{filteredLeads.length} records</span>
             </div>
 
-            {filteredLeads.length === 0 ? (
-              <div className="p-10 text-center sm:p-12">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
-                  <Search className="h-6 w-6" />
-                </div>
-
-                <h3 className="mt-4 font-display text-base font-bold text-foreground">
-                  No matching leads
-                </h3>
-
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-muted-foreground">
-                  Try another search term or clear the pipeline filter
-                  to see other records.
-                </p>
-
-                {(search || statusFilter !== 'all') && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={clearFilters}
-                    className="mt-5 rounded-md border-amber-500 text-xs font-semibold text-amber-600 hover:bg-amber-500 hover:text-[#071A3D] dark:text-amber-400"
-                  >
-                    Clear filters
-                  </Button>
-                )}
-              </div>
+            {isLoading ? (
+              <div className="p-12 text-center text-sm text-slate-500"><RefreshCw className="mx-auto mb-3 h-5 w-5 animate-spin text-[#B88925]" />Loading leads from the server…</div>
+            ) : filteredLeads.length === 0 ? (
+              <div className="p-10 text-center sm:p-12"><Search className="mx-auto h-7 w-7 text-slate-300" /><h3 className="mt-4 font-display font-bold text-[#102347]">No matching leads</h3><p className="mt-2 text-xs text-slate-500">Try another search or clear the filters.</p>{(search || statusFilter !== 'all') && <Button type="button" variant="outline" onClick={clearFilters} className="mt-4">Clear filters</Button>}</div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[900px] text-left">
-                  <thead className="border-b border-border bg-muted/20">
-                    <tr className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      <th scope="col" className="px-5 py-3">Lead</th>
-                      <th scope="col" className="px-5 py-3">Source</th>
-                      <th scope="col" className="px-5 py-3">Pipeline</th>
-                      <th scope="col" className="px-5 py-3">Requirement</th>
-                      <th scope="col" className="px-5 py-3">Created</th>
-                      <th scope="col" className="px-5 py-3">Action</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-border/60">
-                    {filteredLeads.map((lead) => {
-                      const selected = selectedLead?.id === lead.id;
-
-                      return (
-                        <tr
-                          key={lead.id}
-                          className={[
-                            'transition-colors',
-                            selected
-                              ? 'bg-amber-500/5'
-                              : 'hover:bg-muted/20',
-                          ].join(' ')}
-                        >
-                          <td className="px-5 py-4">
-                            <div className="max-w-[220px]">
-                              <p className="truncate text-xs font-bold text-foreground">
-                                {normalize(lead.name) || 'Unnamed lead'}
-                              </p>
-
-                              <p className="mt-1 truncate text-[10px] text-muted-foreground">
-                                {normalize(lead.email) || 'No email'}
-                              </p>
-
-                              <p className="mt-0.5 font-mono text-[9px] text-muted-foreground">
-                                {normalize(lead.mobile) || 'No phone'}
-                              </p>
-                            </div>
-                          </td>
-
-                          <td className="px-5 py-4">
-                            <span className="inline-flex max-w-[150px] truncate rounded-full border border-border bg-muted/40 px-2.5 py-1 font-mono text-[9px] font-medium text-muted-foreground">
-                              {normalize(lead.source) || 'Unknown'}
-                            </span>
-                          </td>
-
-                          <td className="px-5 py-4">
-                            <span
-                              className={[
-                                'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide',
-                                statusStyles(lead.status),
-                              ].join(' ')}
-                            >
-                              <span
-                                aria-hidden="true"
-                                className={`h-1.5 w-1.5 rounded-full ${statusDot(lead.status)}`}
-                              />
-                              {lead.status}
-                            </span>
-                          </td>
-
-                          <td className="max-w-[230px] px-5 py-4">
-                            <p className="truncate text-xs text-foreground">
-                              {normalize(lead.service) ||
-                                normalize(lead.requirement) ||
-                                'General enquiry'}
-                            </p>
-
-                            {lead.service && lead.requirement && (
-                              <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground">
-                                {lead.requirement}
-                              </p>
-                            )}
-                          </td>
-
-                          <td className="whitespace-nowrap px-5 py-4">
-                            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                              <Clock3 className="h-3 w-3" />
-                              {formatDate(lead.createdAt)}
-                            </div>
-                          </td>
-
-                          <td className="px-5 py-4">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedLead(lead)}
-                              aria-label={`Inspect lead ${normalize(lead.name) || lead.id}`}
-                              className="h-8 rounded-md px-2.5 text-[10px] font-bold text-amber-600 hover:bg-amber-500/10 dark:text-amber-400"
-                            >
-                              Inspect
-                              <ArrowUpRight className="ml-1 h-3 w-3" />
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                  <thead className="border-b border-slate-200 bg-slate-50"><tr className="text-[10px] font-bold uppercase tracking-wider text-slate-500"><th scope="col" className="px-5 py-3.5">Lead</th><th scope="col" className="px-5 py-3.5">Source</th><th scope="col" className="px-5 py-3.5">Pipeline</th><th scope="col" className="px-5 py-3.5">Requirement</th><th scope="col" className="px-5 py-3.5">Created</th><th scope="col" className="px-5 py-3.5">Action</th></tr></thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredLeads.map((lead) => (
+                      <tr key={lead.id} className={String(selectedLead?.id) === String(lead.id) ? 'bg-amber-50/70' : 'transition hover:bg-slate-50/80'}>
+                        <td className="px-5 py-4"><div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#102B59] to-[#24549A] text-sm font-bold text-amber-200">{(normalize(lead.name) || 'L').charAt(0).toUpperCase()}</div><div className="min-w-0"><p className="max-w-[220px] truncate text-xs font-bold text-[#102347]">{normalize(lead.name) || 'Unnamed lead'}</p><p className="mt-1 max-w-[220px] truncate text-[10px] text-slate-500">{normalize(lead.email) || 'No email'}</p><p className="mt-0.5 font-mono text-[9px] text-slate-400">{normalize(lead.mobile) || 'No phone'}</p></div></div></td>
+                        <td className="px-5 py-4"><span className="inline-flex max-w-[150px] truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-mono text-[9px] text-slate-600">{normalize(lead.source) || 'Unknown'}</span></td>
+                        <td className="px-5 py-4"><span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusStyles(lead.status)}`}><span className={`h-1.5 w-1.5 rounded-full ${statusDot(lead.status)}`} />{lead.status}</span></td>
+                        <td className="max-w-[230px] px-5 py-4"><p className="truncate text-xs text-slate-700">{normalize(lead.service) || normalize(lead.requirement) || 'General enquiry'}</p></td>
+                        <td className="whitespace-nowrap px-5 py-4"><div className="flex items-center gap-1.5 text-[10px] text-slate-500"><Clock3 className="h-3 w-3" />{formatDate(lead.createdAt)}</div></td>
+                        <td className="px-5 py-4"><Button type="button" variant="ghost" size="sm" onClick={() => { setSelectedLead(lead); setNoteText(''); }} className="h-8 text-[10px] font-bold text-[#8B6518] hover:bg-amber-50 hover:text-[#071A3D]">Inspect <ArrowUpRight className="ml-1 h-3 w-3" /></Button></td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             )}
           </div>
 
-          {/* Lead Detail Panel */}
           {selectedLead && (
-            <aside
-              aria-label={`Details for ${normalize(selectedLead.name) || 'selected lead'}`}
-              className="min-w-0 rounded-3xl border border-border bg-card shadow-sm"
-            >
-              <div className="rounded-t-3xl border-b border-border bg-card p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
-                      Lead Dossier
-                    </p>
-
-                    <h2 className="mt-1 break-words font-display text-xl font-bold text-foreground">
-                      {normalize(selectedLead.name) || 'Unnamed lead'}
-                    </h2>
-
-                    <p className="mt-1 break-all font-mono text-[9px] text-muted-foreground">
-                      ID: {selectedLead.id}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedLead(null);
-                      setNoteText('');
-                    }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-                    aria-label="Close lead details"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span
-                    className={[
-                      'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide',
-                      statusStyles(selectedLead.status),
-                    ].join(' ')}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${statusDot(selectedLead.status)}`}
-                    />
-                    {selectedLead.status}
-                  </span>
-
-                  <span className="rounded-full border border-border bg-muted/30 px-2.5 py-1 text-[9px] font-medium text-muted-foreground">
-                    {normalize(selectedLead.source) || 'Unknown source'}
-                  </span>
-                </div>
-              </div>
+            <aside className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/[0.03]">
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#071A3D] to-[#173D72] p-5 text-white"><div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-14 h-36 w-36 rounded-full border border-amber-300/20" /><div className="relative flex items-start justify-between gap-4"><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200">Lead dossier</p><h2 className="mt-1 break-words font-display text-xl font-bold">{normalize(selectedLead.name) || 'Unnamed lead'}</h2><p className="mt-1 break-all font-mono text-[9px] text-blue-100/70">Reference ID: {selectedLead.id}</p></div><button type="button" onClick={() => { setSelectedLead(null); setNoteText(''); }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20" aria-label="Close lead details"><X className="h-4 w-4" /></button></div><div className="relative mt-4 flex flex-wrap gap-2"><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusStyles(selectedLead.status)}`}>{selectedLead.status}</span><span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] text-blue-50">{normalize(selectedLead.source) || 'Unknown source'}</span></div></div>
 
               <div className="space-y-6 p-4 sm:p-5">
-                {/* Contact Actions */}
-                <div className="grid grid-cols-3 gap-2">
-                  <ActionButton
-                    icon={Phone}
-                    label="Call"
-                    href={`tel:${normalize(selectedLead.mobile).replace(/[^\d+]/g, '')}`}
-                    disabled={!normalize(selectedLead.mobile)}
-                  />
+                <div className="grid grid-cols-3 gap-2"><ActionButton icon={Phone} label="Call" href={`tel:${normalize(selectedLead.mobile).replace(/[^\d+]/g, '')}`} disabled={!normalize(selectedLead.mobile)} /><ActionButton icon={Mail} label="Email" href={`mailto:${normalize(selectedLead.email)}`} disabled={!normalize(selectedLead.email)} /><button type="button" onClick={() => openWhatsApp(selectedLead)} className="flex min-h-[68px] flex-col items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-3 text-emerald-800 transition hover:bg-emerald-100"><MessageSquare className="h-4 w-4" /><span className="text-[10px] font-bold">WhatsApp</span></button></div>
 
-                  <ActionButton
-                    icon={Mail}
-                    label="Email"
-                    href={`mailto:${normalize(selectedLead.email)}`}
-                    disabled={!normalize(selectedLead.email)}
-                  />
+                <section><SectionLabel label="Contact information" /><div className="mt-3 space-y-2"><InfoRow label="Email" value={normalize(selectedLead.email) || '—'} /><InfoRow label="Mobile" value={normalize(selectedLead.mobile) || '—'} /><InfoRow label="Source" value={normalize(selectedLead.source) || '—'} /><InfoRow label="Created" value={formatDateTime(normalize(selectedLead.createdAt))} /></div></section>
 
-                  <button
-                    type="button"
-                    onClick={() => openWhatsApp(selectedLead)}
-                    className="flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-2 py-3 text-emerald-700 transition hover:bg-emerald-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:text-emerald-400"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    <span className="break-words text-center text-[10px] font-bold">
-                      WhatsApp
-                    </span>
-                  </button>
-                </div>
+                <section><SectionLabel label="Pipeline progression" /><div className="mt-3 flex flex-wrap gap-1.5">{PIPELINE_STATUSES.map((status) => <button key={status} type="button" disabled={Boolean(updatingLeadId)} onClick={() => void handleStatusChange(String(selectedLead.id), status)} aria-pressed={selectedLead.status === status} className={`rounded-md px-2.5 py-1.5 text-[9px] font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${selectedLead.status === status ? 'bg-amber-400 text-[#071A3D] shadow-sm' : 'border border-slate-200 bg-slate-50 text-slate-600 hover:border-amber-300 hover:bg-amber-50'}`}>{updatingLeadId === String(selectedLead.id) ? 'Saving…' : status}</button>)}</div></section>
 
-                {/* Contact Information */}
-                <section>
-                  <SectionLabel label="Contact Information" />
+                <section><SectionLabel label="Requirement dossier" /><div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"><p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Service / Scope</p><p className="mt-1 break-words text-xs font-semibold text-[#102347]">{normalize(selectedLead.service) || 'Not specified'}</p><p className="mt-4 text-[9px] font-bold uppercase tracking-wider text-slate-500">Requirement</p><p className="mt-1 whitespace-pre-wrap break-words text-xs leading-6 text-slate-600">{normalize(selectedLead.requirement) || 'No requirement details provided.'}</p>{selectedPageUrl && <div className="mt-4 border-t border-slate-200 pt-3"><p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Captured page</p><a href={selectedPageUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all font-mono text-[10px] text-[#8B6518] hover:underline">{selectedPageUrl}</a></div>}</div></section>
 
-                  <div className="mt-3 space-y-2">
-                    <InfoRow
-                      label="Email"
-                      value={normalize(selectedLead.email) || '—'}
-                    />
+                <section><div className="flex items-center justify-between gap-3"><SectionLabel label="Activity log" /><span className="text-[9px] text-slate-400">{notes.length} notes</span></div><div className="mt-3 max-h-56 space-y-2 overflow-y-auto">{notes.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-200 p-5 text-center"><MessageSquare className="mx-auto h-5 w-5 text-slate-300" /><p className="mt-2 text-[10px] text-slate-500">No activity notes yet.</p></div> : notes.map((note, index) => <div key={`${index}-${note}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3"><p className="whitespace-pre-wrap break-words text-[10px] leading-5 text-slate-600">{note}</p></div>)}</div><div className="mt-3 space-y-2"><Textarea value={noteText} onChange={(event) => setNoteText(event.target.value.slice(0, 1000))} rows={3} maxLength={1000} placeholder="Add a follow-up note or meeting summary…" className="resize-y border-slate-200 text-xs leading-5 focus-visible:ring-amber-400" aria-label="Internal activity note" /><div className="flex items-center justify-between gap-3"><span className="text-[9px] text-slate-400">{noteText.length}/1000</span><Button type="button" onClick={() => void handleAddNote()} disabled={!noteText.trim() || isSavingNote} className="bg-amber-400 text-xs font-bold text-[#071A3D] hover:bg-amber-300"><MessageSquare className="mr-1.5 h-3.5 w-3.5" />{isSavingNote ? 'Saving…' : 'Add Note'}</Button></div></div></section>
 
-                    <InfoRow
-                      label="Mobile"
-                      value={normalize(selectedLead.mobile) || '—'}
-                    />
-
-                    <InfoRow
-                      label="Source"
-                      value={normalize(selectedLead.source) || '—'}
-                    />
-
-                    <InfoRow
-                      label="Created"
-                      value={formatDateTime(selectedLead.createdAt)}
-                    />
-                  </div>
-                </section>
-
-                {/* Pipeline Status */}
-                <section>
-                  <SectionLabel label="Pipeline Progression" />
-
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {PIPELINE_STATUSES.map((status) => {
-                      const active = selectedLead.status === status;
-                      const updating = updatingLeadId === selectedLead.id;
-
-                      return (
-                        <button
-                          key={status}
-                          type="button"
-                          disabled={Boolean(updatingLeadId)}
-                          onClick={() =>
-                            handleStatusChange(selectedLead.id, status)
-                          }
-                          className={[
-                            'rounded-md px-2.5 py-1.5 text-[9px] font-bold transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2',
-                            'disabled:cursor-not-allowed disabled:opacity-50',
-                            active
-                              ? 'bg-amber-500 text-[#071A3D] shadow-sm'
-                              : 'border border-border bg-muted/30 text-muted-foreground hover:border-amber-500/40 hover:bg-muted hover:text-foreground',
-                          ].join(' ')}
-                          aria-pressed={active}
-                          aria-label={`Move lead to ${status}`}
-                        >
-                          {updating && !active ? 'Saving…' : status}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-
-                {/* Requirement */}
-                <section>
-                  <SectionLabel label="Requirement Dossier" />
-
-                  <div className="mt-3 rounded-2xl border border-border bg-muted/20 p-4">
-                    <div className="mb-3">
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Service / Scope
-                      </span>
-
-                      <p className="mt-1 break-words text-xs font-semibold text-foreground">
-                        {normalize(selectedLead.service) || 'Not specified'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Requirement
-                      </span>
-
-                      <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-6 text-muted-foreground">
-                        {normalize(selectedLead.requirement) ||
-                          'No requirement details provided.'}
-                      </p>
-                    </div>
-
-                    {selectedPageUrl && (
-                      <div className="mt-4 border-t border-border/60 pt-3">
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                          Captured Page
-                        </span>
-
-                        <a
-                          href={selectedPageUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-1 block break-all text-[10px] font-mono text-amber-600 hover:underline dark:text-amber-400"
-                        >
-                          {selectedPageUrl}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                </section>
-
-                {/* Activity Log */}
-                <section>
-                  <div className="flex items-center justify-between gap-3">
-                    <SectionLabel label="Activity Log" />
-
-                    <span className="text-[9px] text-muted-foreground">
-                      {notes.length} note{notes.length === 1 ? '' : 's'}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 max-h-56 space-y-2 overflow-y-auto">
-                    {notes.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-border bg-muted/10 p-5 text-center">
-                        <MessageSquare className="mx-auto h-5 w-5 text-muted-foreground" />
-
-                        <p className="mt-2 text-[10px] text-muted-foreground">
-                          No internal activity notes yet.
-                        </p>
-                      </div>
-                    ) : (
-                      notes.map((note, index) => (
-                        <div
-                          key={`${index}-${note}`}
-                          className="rounded-xl border border-border bg-muted/20 p-3"
-                        >
-                          <div className="flex items-start gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500"
-                            />
-
-                            <p className="whitespace-pre-wrap break-words text-[10px] leading-5 text-muted-foreground">
-                              {note}
-                            </p>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <div className="mt-3 space-y-2">
-                    <Textarea
-                      value={noteText}
-                      onChange={(event) =>
-                        setNoteText(event.target.value.slice(0, 1000))
-                      }
-                      rows={3}
-                      maxLength={1000}
-                      placeholder="Add a follow-up note, meeting summary or next action…"
-                      className="resize-y text-xs leading-5 focus-visible:ring-amber-500"
-                      aria-label="Internal lead activity note"
-                    />
-
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={[
-                          'text-[9px]',
-                          noteText.length >= 950
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-muted-foreground',
-                        ].join(' ')}
-                      >
-                        {noteText.length}/1000 characters
-                      </span>
-
-                      <Button
-                        type="button"
-                        onClick={handleAddNote}
-                        disabled={!noteText.trim() || isSavingNote}
-                        className="rounded-md bg-amber-500 px-4 py-2.5 text-xs font-semibold text-[#071A3D] transition hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
-                        {isSavingNote ? 'Saving…' : 'Add Note'}
-                      </Button>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Governance */}
-                <section className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
-                  <div className="flex items-start gap-3">
-                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-foreground">
-                        CRM Governance
-                      </p>
-
-                      <p className="mt-1 text-[10px] leading-5 text-muted-foreground">
-                        Keep notes factual and operational. Avoid storing
-                        unnecessary sensitive information in internal lead
-                        comments.
-                      </p>
-                    </div>
-                  </div>
-                </section>
+                <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4"><div className="flex items-start gap-3"><ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" /><div><p className="text-[10px] font-bold uppercase tracking-wider text-[#102347]">CRM Governance</p><p className="mt-1 text-[10px] leading-5 text-slate-600">Keep notes factual and avoid recording unnecessary sensitive information.</p></div></div></section>
               </div>
             </aside>
           )}
         </section>
+
+        <footer className="flex flex-col gap-2 px-1 pb-1 text-[10px] text-slate-400 sm:flex-row sm:items-center sm:justify-between"><p className="font-semibold tracking-wide">ADYANTA TECHNOLOGIES · BUILD SMARTER. GROW FASTER.</p><p className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5" /> CRM workspace</p></footer>
       </main>
     </AdminLayout>
   );
 };
 
-type MetricCardProps = {
-  icon: typeof Users;
-  label: string;
-  value: number;
-  description: string;
-  iconClass: string;
-  iconBg: string;
-};
-
-const MetricCard: FC<MetricCardProps> = ({
-  icon: Icon,
-  label,
-  value,
-  description,
-  iconClass,
-  iconBg,
-}) => {
-  const safeValue = Number.isFinite(value) ? value : 0;
-
-  return (
-    <article
-      aria-label={`${label}: ${safeValue.toLocaleString('en-IN')}`}
-      className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg sm:p-5"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-amber-500/[0.04] blur-2xl transition-colors group-hover:bg-amber-500/[0.10]"
-      />
-
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground">
-            {label}
-          </p>
-
-          <p className="mt-2 break-words font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {safeValue.toLocaleString('en-IN')}
-          </p>
-        </div>
-
-        <span
-          aria-hidden="true"
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 sm:h-11 sm:w-11 ${iconBg}`}
-        >
-          <Icon
-            className={`h-5 w-5 ${iconClass}`}
-            aria-hidden="true"
-          />
-        </span>
-      </div>
-
-      <div className="relative mt-4 flex items-start gap-2 border-t border-border/60 pt-3">
-        <Sparkles
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500"
-          aria-hidden="true"
-        />
-
-        <p className="text-xs leading-relaxed text-muted-foreground">
-          {description}
-        </p>
-      </div>
-    </article>
-  );
-};
-
-type ActionButtonProps = {
-  icon: typeof Phone;
-  label: string;
-  href: string;
-  disabled?: boolean;
-};
-
-const ActionButton: FC<ActionButtonProps> = ({
-  icon: Icon,
-  label,
-  href,
-  disabled = false,
-}) => {
-  const safeHref = href.trim();
-
-  const isSafeHref =
-    /^(tel:|mailto:|https:\/\/)/i.test(safeHref);
-
-  const isDisabled = disabled || !isSafeHref;
-
-  const className =
-    'flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-muted/20 px-2 py-3 text-center text-foreground transition-all duration-200 hover:border-amber-500/40 hover:bg-amber-500/5 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-amber-400';
-
-  if (isDisabled) {
-    return (
-      <button
-        type="button"
-        disabled
-        aria-label={`${label} unavailable`}
-        className={className}
-      >
-        <Icon
-          className="h-4 w-4"
-          aria-hidden="true"
-        />
-
-        <span className="break-words text-[10px] font-bold leading-tight">
-          {label}
-        </span>
-      </button>
-    );
-  }
-
-  return (
-    <a
-      href={safeHref}
-      aria-label={label}
-      className={className}
-    >
-      <Icon
-        className="h-4 w-4 transition-transform duration-200 group-hover:scale-105"
-        aria-hidden="true"
-      />
-
-      <span className="break-words text-[10px] font-bold leading-tight">
-        {label}
-      </span>
-    </a>
-  );
-};
-
-type SectionLabelProps = {
-  label: string;
-};
-
-const SectionLabel: FC<SectionLabelProps> = ({
-  label,
-}) => {
-  return (
-    <h3 className="flex min-w-0 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground sm:text-xs">
-      <span
-        aria-hidden="true"
-        className="h-4 w-1 shrink-0 rounded-full bg-amber-500"
-      />
-
-      <span className="break-words">
-        {label}
-      </span>
-    </h3>
-  );
-};
-
-type InfoRowProps = {
-  label: string;
-  value: string;
-};
-
-const InfoRow: FC<InfoRowProps> = ({
-  label,
-  value,
-}) => {
-  const displayValue = value.trim() || '—';
-
-  return (
-    <div className="grid grid-cols-1 gap-1.5 rounded-xl border border-border/70 bg-muted/10 px-3 py-3 transition-colors hover:bg-muted/20 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:items-start sm:gap-4">
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </span>
-
-      <span
-        title={displayValue}
-        className="min-w-0 break-words text-left text-xs font-medium leading-relaxed text-foreground sm:text-right"
-      >
-        {displayValue}
-      </span>
-    </div>
-  );
-};
+export default AdminLeadsPage;

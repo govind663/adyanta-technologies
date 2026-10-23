@@ -8,39 +8,87 @@ import {
   type ReactNode,
 } from 'react';
 
-import type {
-  User,
-  Session,
-  AuthChangeEvent,
-} from '@supabase/supabase-js';
-
 import { toast } from 'sonner';
+import { storageService } from '@/services/storageService';
 
-import { supabase } from '../db/supabase';
-import type { Profile } from '../types/types';
+/* =========================================================
+   TYPES
+========================================================= */
+
+export interface AuthUser {
+  id: number | string;
+  name?: string;
+  email: string;
+  role?: string;
+  status?: string | number | boolean;
+  [key: string]: unknown;
+}
+
+export type Profile = AuthUser;
 
 interface AuthContextType {
-  user: User | null;
+  user: AuthUser | null;
   profile: Profile | null;
   loading: boolean;
 
   signInWithUsername: (
     username: string,
-    password: string
+    password: string,
   ) => Promise<{ error: Error | null }>;
 
   signUpWithUsername: (
     username: string,
-    password: string
+    password: string,
   ) => Promise<{ error: Error | null }>;
 
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
 
+interface ApiData {
+  user?: AuthUser;
+  token?: string;
+  access_token?: string;
+  id?: number | string;
+  email?: string;
+  [key: string]: unknown;
+}
+
+interface ApiResponse {
+  success?: boolean;
+  message?: string;
+  token?: string;
+  access_token?: string;
+  user?: AuthUser;
+  data?: ApiData | null;
+  errors?: Record<string, string[]>;
+}
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
 const AuthContext = createContext<AuthContextType | undefined>(
-  undefined
+  undefined,
 );
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || '/api/v1'
+).replace(/\/+$/, '');
+
+const TOKEN_KEY = 'adyanta_auth_token';
+
+const LEGACY_TOKEN_KEYS = [
+  'access_token',
+  'auth_token',
+  'token',
+];
+
+const LOGIN_PATH = '/admin/login';
+
+/* =========================================================
+   ERROR HELPERS
+========================================================= */
 
 function normalizeError(error: unknown): Error {
   if (error instanceof Error) {
@@ -59,27 +107,256 @@ function normalizeError(error: unknown): Error {
   return new Error('An unexpected error occurred.');
 }
 
-function usernameToEmail(username: string): string {
-  return `${username.trim()}@miaoda.com`;
+function getApiErrorMessage(
+  payload: ApiResponse,
+  status: number,
+): string {
+  if (status === 419) {
+    return (
+      'Laravel returned a 419 CSRF error. ' +
+      'Check your API route and middleware configuration.'
+    );
+  }
+
+  if (payload.errors) {
+    const firstError = Object.values(payload.errors)
+      .flat()
+      .find(Boolean);
+
+    if (firstError) {
+      return firstError;
+    }
+  }
+
+  if (payload.message) {
+    return payload.message;
+  }
+
+  if (status === 401) {
+    return 'Invalid credentials or your session has expired.';
+  }
+
+  if (status === 403) {
+    return 'Your account does not have permission to access this page.';
+  }
+
+  if (status === 422) {
+    return 'Please check the information you entered.';
+  }
+
+  if (status === 429) {
+    return 'Too many login attempts. Please try again later.';
+  }
+
+  if (status >= 500) {
+    return 'Server error. Please check the Laravel logs.';
+  }
+
+  return `Request failed (${status}).`;
 }
+
+/* =========================================================
+   TOKEN MANAGEMENT
+========================================================= */
+
+function getStoredToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveToken(token: string): void {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+function clearToken(): void {
+  try {
+    for (const key of [TOKEN_KEY, ...LEGACY_TOKEN_KEYS]) {
+      localStorage.removeItem(key);
+    }
+  } catch (error) {
+    console.error('Failed to clear stored auth tokens:', error);
+  }
+}
+
+/**
+ * Clear cached admin display information as well as auth tokens.
+ * The service method already exists in the supplied AdminLayout.
+ */
+function clearLocalAuthData(): void {
+  clearToken();
+
+  try {
+    storageService.clearAdminAuth();
+  } catch (error) {
+    console.error(
+      'Failed to clear cached admin information:',
+      error,
+    );
+  }
+}
+
+/* =========================================================
+   RESPONSE PARSING
+========================================================= */
+
+function normalizeLoginIdentifier(value: string): string {
+  const identifier = value.trim();
+
+  return identifier.includes('@')
+    ? identifier.toLowerCase()
+    : `${identifier}@miaoda.com`.toLowerCase();
+}
+
+function getResponseUser(
+  payload: ApiResponse,
+): AuthUser | null {
+  const directUser = payload.user;
+
+  if (
+    directUser &&
+    directUser.id !== undefined &&
+    typeof directUser.email === 'string'
+  ) {
+    return directUser;
+  }
+
+  const data = payload.data;
+
+  if (!data || typeof data !== 'object') {
+    return null;
+  }
+
+  const nestedUser = data.user;
+
+  if (
+    nestedUser &&
+    nestedUser.id !== undefined &&
+    typeof nestedUser.email === 'string'
+  ) {
+    return nestedUser;
+  }
+
+  if (
+    data.id !== undefined &&
+    typeof data.email === 'string'
+  ) {
+    return data as AuthUser;
+  }
+
+  return null;
+}
+
+function getResponseToken(
+  payload: ApiResponse,
+): string | null {
+  if (typeof payload.token === 'string' && payload.token) {
+    return payload.token;
+  }
+
+  if (
+    typeof payload.access_token === 'string' &&
+    payload.access_token
+  ) {
+    return payload.access_token;
+  }
+
+  const data = payload.data;
+
+  if (!data || typeof data !== 'object') {
+    return null;
+  }
+
+  if (typeof data.token === 'string' && data.token) {
+    return data.token;
+  }
+
+  if (
+    typeof data.access_token === 'string' &&
+    data.access_token
+  ) {
+    return data.access_token;
+  }
+
+  return null;
+}
+
+/* =========================================================
+   API REQUEST HELPER
+========================================================= */
+
+/**
+ * This application uses Laravel API bearer tokens.
+ * Browser cookies are deliberately not sent by this helper.
+ */
+async function apiRequest<T>(
+  endpoint: string,
+  options: RequestInit = {},
+  token?: string | null,
+): Promise<T> {
+  const headers = new Headers(options.headers);
+
+  headers.set('Accept', 'application/json');
+
+  if (options.body) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}${endpoint}`,
+    {
+      ...options,
+      headers,
+      credentials: 'omit',
+    },
+  );
+
+  const responseText = await response.text();
+
+  let payload: ApiResponse = {};
+
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText) as ApiResponse;
+    } catch {
+      if (response.ok) {
+        throw new Error(
+          'The server returned an invalid response.',
+        );
+      }
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      getApiErrorMessage(payload, response.status),
+    );
+  }
+
+  return payload as T;
+}
+
+/* =========================================================
+   VALIDATION
+========================================================= */
 
 function validateCredentials(
   username: string,
-  password: string
+  password: string,
 ): Error | null {
-  const normalizedUsername = username.trim();
-
-  if (!normalizedUsername) {
-    return new Error('Username is required.');
+  if (!username.trim()) {
+    return new Error('Username or email is required.');
   }
 
-  if (/\s/.test(normalizedUsername)) {
-    return new Error('Username cannot contain spaces.');
-  }
-
-  if (!/^[a-zA-Z0-9_.-]+$/.test(normalizedUsername)) {
+  if (/\s/.test(username.trim())) {
     return new Error(
-      'Username can contain letters, numbers, dots, underscores, and hyphens only.'
+      'Username or email cannot contain spaces.',
     );
   }
 
@@ -90,210 +367,225 @@ function validateCredentials(
   return null;
 }
 
-/**
- * Fetch a user's profile.
- */
+function isActiveUser(user: AuthUser): boolean {
+  const status = user.status;
+
+  if (
+    status === undefined ||
+    status === null ||
+    status === ''
+  ) {
+    return true;
+  }
+
+  if (typeof status === 'boolean') {
+    return status;
+  }
+
+  if (typeof status === 'number') {
+    return status === 1;
+  }
+
+  return ['active', '1', 'enabled'].includes(
+    String(status).trim().toLowerCase(),
+  );
+}
+
+function canAccessAdmin(user: AuthUser): boolean {
+  const role = String(user.role ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, '');
+
+  return (
+    ['admin', 'superadmin'].includes(role) &&
+    isActiveUser(user)
+  );
+}
+
+/* =========================================================
+   FETCH PROFILE
+========================================================= */
+
 export async function getProfile(
-  userId: string
+  userId: string | number,
 ): Promise<Profile | null> {
-  if (!userId) {
+  const token = getStoredToken();
+
+  if (
+    userId === undefined ||
+    userId === null ||
+    !token
+  ) {
     return null;
   }
 
   try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+    const payload = await apiRequest<ApiResponse>(
+      '/auth/me',
+      { method: 'GET' },
+      token,
+    );
 
-    if (error) {
-      console.error('Failed to fetch profile:', error);
+    const currentUser = getResponseUser(payload);
+
+    if (
+      !currentUser ||
+      String(currentUser.id) !== String(userId)
+    ) {
       return null;
     }
 
-    return data as Profile | null;
+    return currentUser;
   } catch (error: unknown) {
     console.error(
-      'Unexpected error while fetching profile:',
-      error
+      'Failed to fetch current user:',
+      normalizeError(error),
     );
 
     return null;
   }
 }
 
+/* =========================================================
+   AUTH PROVIDER
+========================================================= */
+
 export function AuthProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   const mountedRef = useRef(false);
-  const profileRequestRef = useRef(0);
-  const authEventRef = useRef(0);
+  const requestVersionRef = useRef(0);
 
-  /**
-   * Load the latest profile and ignore outdated requests.
-   */
-  const loadProfile = useCallback(
-    async (userId: string | null): Promise<void> => {
-      const requestId = ++profileRequestRef.current;
+  /* -------------------------------------------------------
+     CLEAR LOCAL SESSION
+  ------------------------------------------------------- */
 
-      if (!userId) {
-        if (mountedRef.current) {
-          setProfile(null);
-        }
-        return;
+  const clearSession = useCallback(() => {
+    // Invalidate pending /auth/me requests.
+    requestVersionRef.current += 1;
+
+    clearLocalAuthData();
+
+    setUser(null);
+    setProfile(null);
+    setLoading(false);
+  }, []);
+
+  /* -------------------------------------------------------
+     REFRESH / VERIFY PROFILE
+  ------------------------------------------------------- */
+
+  const refreshProfile = useCallback(async (): Promise<void> => {
+    const token = getStoredToken();
+
+    if (!token) {
+      if (mountedRef.current) {
+        clearSession();
       }
 
-      const profileData = await getProfile(userId);
+      return;
+    }
+
+    const requestId = ++requestVersionRef.current;
+
+    try {
+      const payload = await apiRequest<ApiResponse>(
+        '/auth/me',
+        { method: 'GET' },
+        token,
+      );
+
+      const currentUser = getResponseUser(payload);
+
+      if (!currentUser) {
+        throw new Error(
+          'Laravel did not return a valid user from /auth/me.',
+        );
+      }
 
       if (
         !mountedRef.current ||
-        requestId !== profileRequestRef.current
+        requestId !== requestVersionRef.current
       ) {
         return;
       }
 
-      setProfile(profileData);
-    },
-    []
-  );
+      if (!canAccessAdmin(currentUser)) {
+        clearSession();
 
-  /**
-   * Refresh the current user and their profile.
-   */
-  const refreshProfile = useCallback(async (): Promise<void> => {
-    try {
-      const {
-        data: { user: currentUser },
-        error,
-      } = await supabase.auth.getUser();
+        toast.error(
+          'This account does not have active admin access.',
+        );
 
-      if (error) {
-        throw error;
-      }
-
-      if (!mountedRef.current) {
         return;
       }
 
       setUser(currentUser);
-      await loadProfile(currentUser?.id ?? null);
+      setProfile(currentUser);
     } catch (error: unknown) {
-      const normalizedError = normalizeError(error);
-
-      console.error('Failed to refresh profile:', normalizedError);
-
-      if (mountedRef.current) {
-        toast.error(normalizedError.message);
+      if (
+        !mountedRef.current ||
+        requestId !== requestVersionRef.current
+      ) {
+        return;
       }
-    }
-  }, [loadProfile]);
 
-  /**
-   * Initialize the session and subscribe to auth changes.
-   */
+      console.error(
+        'Session verification failed:',
+        normalizeError(error),
+      );
+
+      clearSession();
+    }
+  }, [clearSession]);
+
+  /* -------------------------------------------------------
+     INITIAL SESSION CHECK
+  ------------------------------------------------------- */
+
   useEffect(() => {
+    let cancelled = false;
+
     mountedRef.current = true;
 
-    let active = true;
-    const initialAuthEventVersion = authEventRef.current;
-
-    const initializeAuth = async (): Promise<void> => {
+    const initialize = async () => {
       try {
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
-
-        if (error) {
-          throw error;
-        }
-
-        if (!active || !mountedRef.current) {
-          return;
-        }
-
-        // Avoid overwriting a newer auth event.
-        if (authEventRef.current === initialAuthEventVersion) {
-          const currentUser = session?.user ?? null;
-
-          setUser(currentUser);
-          await loadProfile(currentUser?.id ?? null);
-        }
-      } catch (error: unknown) {
-        console.error(
-          'Failed to initialize authentication:',
-          normalizeError(error)
-        );
-
-        if (active && mountedRef.current) {
-          setUser(null);
-          setProfile(null);
-          toast.error('Failed to initialize your session.');
-        }
+        await refreshProfile();
       } finally {
-        if (active && mountedRef.current) {
+        if (!cancelled && mountedRef.current) {
           setLoading(false);
         }
       }
     };
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event: AuthChangeEvent, session: Session | null) => {
-        if (!active || !mountedRef.current) {
-          return;
-        }
-
-        authEventRef.current += 1;
-
-        const currentUser = session?.user ?? null;
-
-        setUser(currentUser);
-
-        if (!currentUser) {
-          profileRequestRef.current += 1;
-          setProfile(null);
-          return;
-        }
-
-        // Defer profile fetching until the auth callback completes.
-        Promise.resolve().then(() => {
-          if (active && mountedRef.current) {
-            void loadProfile(currentUser.id);
-          }
-        });
-      }
-    );
-
-    void initializeAuth();
+    void initialize();
 
     return () => {
-      active = false;
+      cancelled = true;
       mountedRef.current = false;
-      profileRequestRef.current += 1;
-      subscription.unsubscribe();
+      requestVersionRef.current += 1;
     };
-  }, [loadProfile]);
+  }, [refreshProfile]);
 
-  /**
-   * Sign in with a username and password.
-   */
+  /* -------------------------------------------------------
+     SIGN IN
+  ------------------------------------------------------- */
+
   const signInWithUsername = useCallback(
     async (
       username: string,
-      password: string
+      password: string,
     ): Promise<{ error: Error | null }> => {
       const validationError = validateCredentials(
         username,
-        password
+        password,
       );
 
       if (validationError) {
@@ -301,88 +593,131 @@ export function AuthProvider({
       }
 
       try {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: usernameToEmail(username),
-          password,
-        });
+        const payload = await apiRequest<ApiResponse>(
+          '/auth/login',
+          {
+            method: 'POST',
+            body: JSON.stringify({
+              email: normalizeLoginIdentifier(username),
+              password,
+            }),
+          },
+        );
 
-        if (error) {
-          throw error;
+        const token = getResponseToken(payload);
+        const responseUser = getResponseUser(payload);
+
+        if (!token || !responseUser) {
+          throw new Error(
+            'Login response is missing the token or user. ' +
+            'Check Laravel AuthController.',
+          );
+        }
+
+        if (!canAccessAdmin(responseUser)) {
+          try {
+            await apiRequest<ApiResponse>(
+              '/auth/logout',
+              { method: 'POST' },
+              token,
+            );
+          } catch {
+            // Do not store a token for a rejected account.
+          }
+
+          throw new Error(
+            'This account does not have active admin access.',
+          );
+        }
+
+        saveToken(token);
+
+        // Any earlier pending profile request becomes obsolete.
+        requestVersionRef.current += 1;
+
+        if (mountedRef.current) {
+          setUser(responseUser);
+          setProfile(responseUser);
         }
 
         return { error: null };
       } catch (error: unknown) {
         const normalizedError = normalizeError(error);
 
-        console.error('Sign-in failed:', normalizedError);
+        console.error(
+          'Sign-in failed:',
+          normalizedError,
+        );
 
         return { error: normalizedError };
       }
     },
-    []
+    [],
   );
 
-  /**
-   * Register with a username and password.
-   */
+  /* -------------------------------------------------------
+     SIGN UP
+  ------------------------------------------------------- */
+
   const signUpWithUsername = useCallback(
     async (
-      username: string,
-      password: string
-    ): Promise<{ error: Error | null }> => {
-      const validationError = validateCredentials(
-        username,
-        password
-      );
-
-      if (validationError) {
-        return { error: validationError };
-      }
-
-      try {
-        const { error } = await supabase.auth.signUp({
-          email: usernameToEmail(username),
-          password,
-        });
-
-        if (error) {
-          throw error;
-        }
-
-        return { error: null };
-      } catch (error: unknown) {
-        const normalizedError = normalizeError(error);
-
-        console.error('Sign-up failed:', normalizedError);
-
-        return { error: normalizedError };
-      }
-    },
-    []
+      _username: string,
+      _password: string,
+    ): Promise<{ error: Error | null }> => ({
+      error: new Error(
+        'Registration is disabled. Please contact your administrator.',
+      ),
+    }),
+    [],
   );
 
-  /**
-   * Sign out the current user.
-   */
+  /* -------------------------------------------------------
+     SIGN OUT
+
+     1. Read the existing token.
+     2. Clear local credentials and React auth state.
+     3. Send the API logout request best-effort.
+     4. Navigate directly to the login page.
+  ------------------------------------------------------- */
+
   const signOut = useCallback(async (): Promise<void> => {
-    try {
-      const { error } = await supabase.auth.signOut();
+    const token = getStoredToken();
 
-      if (error) {
-        throw error;
-      }
+    // Clear local state before attempting the network request.
+    // A failed backend request must not restore the UI session.
+    clearSession();
 
-      profileRequestRef.current += 1;
-
-      setUser(null);
-      setProfile(null);
-    } catch (error: unknown) {
-      const normalizedError = normalizeError(error);
-
-      console.error('Sign-out failed:', normalizedError);
-      toast.error(normalizedError.message);
+    /*
+     * Start the backend logout request without making the
+     * user's navigation wait for the server response.
+     *
+     * keepalive lets the browser attempt to finish the request
+     * while navigating away. Backend token invalidation is
+     * still dependent on the Laravel logout endpoint.
+     */
+    if (token) {
+      void apiRequest<ApiResponse>(
+        '/auth/logout',
+        {
+          method: 'POST',
+          keepalive: true,
+        },
+        token,
+      ).catch((error: unknown) => {
+        console.error(
+          'Backend logout failed:',
+          normalizeError(error),
+        );
+      });
     }
-  }, []);
+
+    // Full navigation avoids a stale authenticated page state.
+    window.location.replace(LOGIN_PATH);
+  }, [clearSession]);
+
+  /* -------------------------------------------------------
+     CONTEXT VALUE
+  ------------------------------------------------------- */
 
   const contextValue: AuthContextType = {
     user,
@@ -401,15 +736,16 @@ export function AuthProvider({
   );
 }
 
-/**
- * Access authentication context.
- */
+/* =========================================================
+   AUTH HOOK
+========================================================= */
+
 export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
 
   if (context === undefined) {
     throw new Error(
-      'useAuth must be used within an AuthProvider.'
+      'useAuth must be used within an AuthProvider.',
     );
   }
 

@@ -29,6 +29,7 @@ import {
   LockKeyhole,
   Quote,
   Search,
+  BarChart3,
 } from 'lucide-react';
 
 // Public pages
@@ -55,31 +56,25 @@ import { GalleryPage } from '@/pages/GalleryPage';
 import { LocationsPage } from '@/pages/LocationsPage';
 import { ContactPage } from '@/pages/ContactPage';
 import { GetQuotePage } from '@/pages/GetQuotePage';
-
-// IMPORTANT: CareersPage is imported as a default export.
 import CareersPage from '@/pages/CareersPage';
-
 import { FaqPage } from '@/pages/FaqPage';
 import { LegalPage } from '@/pages/LegalPage';
 import { SitemapPage } from '@/pages/SitemapPage';
 import NotFound from '@/pages/NotFound';
 
-// Admin CMS & CRM pages
+// Admin CMS, CRM and analytics pages
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
+import { AdminVisitorAnalyticsPage } from '@/pages/admin/AdminVisitorAnalyticsPage';
 import { AdminLeadsPage } from '@/pages/admin/AdminLeadsPage';
 import { AdminContentPage } from '@/pages/admin/AdminContentPage';
 import { AdminChatbotKbPage } from '@/pages/admin/AdminChatbotKbPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
 
-/**
- * Route configuration.
- *
- * icon is an optional Lucide SVG component for navigation menus.
- * visible controls whether the route should appear in generated navigation.
- * public identifies publicly accessible pages.
- * isAdmin identifies admin-related routes.
- */
+/* =========================================================
+   ROUTE CONFIGURATION TYPE
+========================================================= */
+
 export interface RouteConfig {
   name: string;
   path: string;
@@ -90,16 +85,14 @@ export interface RouteConfig {
   isAdmin?: boolean;
 }
 
-/**
- * Application routes.
- *
- * Dynamic routes such as /services/:slug are intended for detail pages.
- * The wildcard route must remain at the end.
- */
+/* =========================================================
+   APPLICATION ROUTES
+========================================================= */
+
 export const routes: RouteConfig[] = [
-  // ─────────────────────────────────────────────
-  // Public Corporate Routes
-  // ─────────────────────────────────────────────
+  /* -------------------------------------------------------
+     PUBLIC CORPORATE ROUTES
+  ------------------------------------------------------- */
   {
     name: 'Home',
     path: '/',
@@ -128,7 +121,7 @@ export const routes: RouteConfig[] = [
     name: 'Service Detail',
     path: '/services/:slug',
     element: <ServiceDetailPage />,
-    icon: Search,
+    icon: BriefcaseBusiness,
     public: true,
     visible: false,
   },
@@ -365,9 +358,12 @@ export const routes: RouteConfig[] = [
     visible: false,
   },
 
-  // ─────────────────────────────────────────────
-  // Admin CMS & CRM Routes
-  // ─────────────────────────────────────────────
+  /* -------------------------------------------------------
+     ADMIN CMS, CRM AND ANALYTICS ROUTES
+
+     AdminLayout stays owned by the page components, so these
+     routes are not wrapped in a second AdminLayout here.
+  ------------------------------------------------------- */
   {
     name: 'Admin Login',
     path: '/admin/login',
@@ -381,6 +377,14 @@ export const routes: RouteConfig[] = [
     path: '/admin/dashboard',
     element: <AdminDashboardPage />,
     icon: LayoutDashboard,
+    isAdmin: true,
+    visible: false,
+  },
+  {
+    name: 'Visitor Analytics',
+    path: '/admin/visitor-analytics',
+    element: <AdminVisitorAnalyticsPage />,
+    icon: BarChart3,
     isAdmin: true,
     visible: false,
   },
@@ -417,10 +421,10 @@ export const routes: RouteConfig[] = [
     visible: false,
   },
 
-  // ─────────────────────────────────────────────
-  // Fallback / 404
-  // Keep this route last.
-  // ─────────────────────────────────────────────
+  /* -------------------------------------------------------
+     FALLBACK / 404
+     Keep this route last.
+  ------------------------------------------------------- */
   {
     name: 'Not Found',
     path: '*',
@@ -431,18 +435,21 @@ export const routes: RouteConfig[] = [
   },
 ];
 
-/**
- * Public navigation items.
- * Only explicitly visible public routes are included.
- */
+/* =========================================================
+   PUBLIC NAVIGATION
+========================================================= */
+
 export const publicNavigationRoutes = routes.filter(
   (route) => route.public === true && route.visible === true,
 );
 
-/**
- * Admin navigation items.
- * Hidden login and detail routes are excluded from navigation.
- */
+/* =========================================================
+   ADMIN NAVIGATION
+
+   AdminLayout currently renders its own NAV_ITEMS. This export
+   remains available for any other navigation consumers.
+========================================================= */
+
 export const adminNavigationRoutes = routes.filter(
   (route) => route.isAdmin === true && route.visible === true,
 );

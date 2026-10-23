@@ -1,8 +1,10 @@
+
 import * as Sentry from "@sentry/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App.tsx";
+import { AuthProvider } from "./contexts/AuthContext";
 import { AppWrapper } from "./components/common/PageMeta.tsx";
 import "./index.css";
 
@@ -87,7 +89,9 @@ createRoot(rootElement).render(
       )}
     >
       <AppWrapper>
-        <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
       </AppWrapper>
     </Sentry.ErrorBoundary>
   </StrictMode>,

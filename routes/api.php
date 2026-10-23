@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\ServiceController;
@@ -16,105 +17,385 @@ use App\Http\Controllers\Api\ChatbotController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\AnalyticsController;
 
+use App\Http\Controllers\Api\AnalyticsTrackingController;
+use App\Http\Controllers\Api\Admin\AnalyticsDashboardController;
+
 /*
 |--------------------------------------------------------------------------
-| Public Catalog & Inquiry Routes
+| API Routes
 |--------------------------------------------------------------------------
+|
+| Laravel automatically adds the /api prefix.
+| API version prefix: /api/v1
+|
 */
-Route::prefix("v1")->group(function () {
-    // Auth
-    Route::post("auth/login", [AuthController::class, "login"]);
 
-    // Services
-    Route::get("services", [ServiceController::class, "index"]);
-    Route::get("services/{slug}", [ServiceController::class, "show"]);
+Route::prefix('v1')
+    ->as('api.v1.')
+    ->group(function (): void {
 
-    // Solutions
-    Route::get("solutions", [SolutionController::class, "index"]);
-    Route::get("solutions/{slug}", [SolutionController::class, "show"]);
+        /*
+        |--------------------------------------------------------------------------
+        | Authentication
+        |--------------------------------------------------------------------------
+        */
 
-    // Industries
-    Route::get("industries", [IndustryController::class, "index"]);
-    Route::get("industries/{slug}", [IndustryController::class, "show"]);
+        Route::prefix('auth')
+            ->as('auth.')
+            ->controller(AuthController::class)
+            ->group(function (): void {
 
-    // Verified Portfolio
-    Route::get("portfolio", [PortfolioController::class, "index"]);
-    Route::get("portfolio/{slug}", [PortfolioController::class, "show"]);
+                Route::post('/login', 'login')
+                    ->middleware('throttle:login')
+                    ->name('login');
 
-    // Insights & Articles
-    Route::get("articles", [BlogController::class, "index"]);
-    Route::get("articles/{slug}", [BlogController::class, "show"]);
+                Route::middleware('auth:sanctum')->group(function (): void {
+                    Route::post('/logout', 'logout')->name('logout');
+                    Route::get('/me', 'me')->name('me');
+                });
+            });
 
-    // Media Gallery
-    Route::get("gallery", [GalleryController::class, "index"]);
+        /*
+        |--------------------------------------------------------------------------
+        | Public Visitor Analytics Tracking
+        |--------------------------------------------------------------------------
+        |
+        | These endpoints are called by the website tracking script.
+        | Keep them public so anonymous visitors can be tracked.
+        |
+        */
 
-    // Testimonials / Verified Reviews
-    Route::get("testimonials", [TestimonialController::class, "index"]);
+        Route::prefix('analytics')
+            ->as('analytics.')
+            ->controller(AnalyticsTrackingController::class)
+            ->middleware('throttle:60,1')
+            ->group(function (): void {
 
-    // Knowledge Base / FAQs
-    Route::get("faqs", [FaqController::class, "index"]);
+                Route::post('/session', 'session')
+                    ->name('session');
 
-    // Locations
-    Route::get("locations", [LocationController::class, "index"]);
+                Route::post('/page-view', 'pageView')
+                    ->name('page-view');
 
-    // Settings / General Info
-    Route::get("settings", [SettingController::class, "index"]);
+                Route::post('/event', 'event')
+                    ->name('event');
 
-    // Ingestion Endpoints (Forms)
-    Route::post("leads", [LeadController::class, "store"]);
-    Route::post("quote", [LeadController::class, "store"]);
-    Route::post("contact", [LeadController::class, "store"]);
+                Route::post('/heartbeat', 'heartbeat')
+                    ->name('heartbeat');
+            });
 
-    // Grounded AI Chatbot
-    Route::post("chatbot/message", [ChatbotController::class, "message"]);
-    Route::post("chatbot/lead", [ChatbotController::class, "captureLead"]);
+        /*
+        |--------------------------------------------------------------------------
+        | Public Content APIs
+        |--------------------------------------------------------------------------
+        */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Protected Admin & CRM Endpoints
-    |--------------------------------------------------------------------------
-    */
-    Route::middleware(["auth:sanctum"])->group(function () {
-        Route::post("auth/logout", [AuthController::class, "logout"]);
-        Route::get("auth/me", [AuthController::class, "me"]);
+        Route::get('/services', [ServiceController::class, 'index'])
+            ->name('services.index');
 
-        // CRM Leads Management
-        Route::apiResource("admin/leads", LeadController::class)->except(["store"]);
+        Route::get('/services/{slug}', [ServiceController::class, 'show'])
+            ->name('services.show');
 
-        // CMS Management
-        Route::post("admin/services", [ServiceController::class, "store"]);
-        Route::put("admin/services/{service}", [ServiceController::class, "update"]);
-        Route::delete("admin/services/{service}", [ServiceController::class, "destroy"]);
+        Route::get('/solutions', [SolutionController::class, 'index'])
+            ->name('solutions.index');
 
-        Route::post("admin/solutions", [SolutionController::class, "store"]);
-        Route::put("admin/solutions/{solution}", [SolutionController::class, "update"]);
-        Route::delete("admin/solutions/{solution}", [SolutionController::class, "destroy"]);
+        Route::get('/solutions/{slug}', [SolutionController::class, 'show'])
+            ->name('solutions.show');
 
-        Route::post("admin/industries", [IndustryController::class, "store"]);
-        Route::put("admin/industries/{industry}", [IndustryController::class, "update"]);
-        Route::delete("admin/industries/{industry}", [IndustryController::class, "destroy"]);
+        Route::get('/industries', [IndustryController::class, 'index'])
+            ->name('industries.index');
 
-        Route::post("admin/portfolio", [PortfolioController::class, "store"]);
-        Route::put("admin/portfolio/{portfolio}", [PortfolioController::class, "update"]);
-        Route::delete("admin/portfolio/{portfolio}", [PortfolioController::class, "destroy"]);
+        Route::get('/industries/{slug}', [IndustryController::class, 'show'])
+            ->name('industries.show');
 
-        Route::post("admin/articles", [BlogController::class, "store"]);
-        Route::put("admin/articles/{article}", [BlogController::class, "update"]);
-        Route::delete("admin/articles/{article}", [BlogController::class, "destroy"]);
+        Route::get('/portfolio', [PortfolioController::class, 'index'])
+            ->name('portfolio.index');
 
-        Route::post("admin/gallery", [GalleryController::class, "store"]);
-        Route::delete("admin/gallery/{galleryItem}", [GalleryController::class, "destroy"]);
+        Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])
+            ->name('portfolio.show');
 
-        Route::post("admin/testimonials", [TestimonialController::class, "store"]);
-        Route::delete("admin/testimonials/{testimonial}", [TestimonialController::class, "destroy"]);
+        Route::get('/articles', [BlogController::class, 'index'])
+            ->name('articles.index');
 
-        Route::post("admin/faqs", [FaqController::class, "store"]);
-        Route::delete("admin/faqs/{faq}", [FaqController::class, "destroy"]);
+        Route::get('/articles/{slug}', [BlogController::class, 'show'])
+            ->name('articles.show');
 
-        Route::post("admin/locations", [LocationController::class, "store"]);
-        Route::post("admin/settings", [SettingController::class, "update"]);
+        Route::get('/gallery', [GalleryController::class, 'index'])
+            ->name('gallery.index');
 
-        // Analytics
-        Route::get("admin/analytics/stats", [AnalyticsController::class, "stats"]);
+        Route::get('/testimonials', [TestimonialController::class, 'index'])
+            ->name('testimonials.index');
+
+        Route::get('/faqs', [FaqController::class, 'index'])
+            ->name('faqs.index');
+
+        Route::get('/locations', [LocationController::class, 'index'])
+            ->name('locations.index');
+
+        Route::get('/settings', [SettingController::class, 'index'])
+            ->name('settings.index');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Public Lead Forms
+        |--------------------------------------------------------------------------
+        */
+
+        Route::post('/leads', [LeadController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('leads.store');
+
+        Route::post('/quote', [LeadController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('quote.store');
+
+        Route::post('/contact', [LeadController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('contact.store');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Chatbot APIs
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('chatbot')
+            ->as('chatbot.')
+            ->controller(ChatbotController::class)
+            ->group(function (): void {
+
+                Route::post('/message', 'message')
+                    ->middleware('throttle:30,1')
+                    ->name('message');
+
+                Route::post('/lead', 'captureLead')
+                    ->middleware('throttle:10,1')
+                    ->name('lead');
+            });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Protected Admin APIs
+        |--------------------------------------------------------------------------
+        |
+        | All endpoints below require Sanctum authentication.
+        | Apply role/policy authorization as well if it is not already
+        | enforced by your existing application.
+        |
+        */
+
+        Route::prefix('admin')
+            ->as('admin.')
+            ->middleware('auth:sanctum')
+            ->group(function (): void {
+
+                /*
+                |--------------------------------------------------------------------------
+                | Existing Dashboard Analytics
+                |--------------------------------------------------------------------------
+                |
+                | Preserved for the existing admin dashboard.
+                |
+                */
+
+                Route::get('/analytics/stats', [
+                    AnalyticsController::class,
+                    'stats',
+                ])->name('analytics.stats');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Visitor Analytics Dashboard
+                |--------------------------------------------------------------------------
+                */
+
+                Route::prefix('visitor-analytics')
+                    ->as('visitor-analytics.')
+                    ->controller(AnalyticsDashboardController::class)
+                    ->group(function (): void {
+
+                        Route::get('/stats', 'stats')
+                            ->name('stats');
+
+                        Route::get('/sessions', 'sessions')
+                            ->name('sessions');
+
+                        Route::get('/events', 'events')
+                            ->name('events');
+
+                        Route::get('/pages', 'pages')
+                            ->name('pages');
+                    });
+
+                /*
+                |--------------------------------------------------------------------------
+                | CRM Leads
+                |--------------------------------------------------------------------------
+                */
+
+                Route::apiResource('leads', LeadController::class)
+                    ->except(['store'])
+                    ->names('leads');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Services
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/services', [ServiceController::class, 'store'])
+                    ->name('services.store');
+
+                Route::match(['put', 'patch'], '/services/{service}', [
+                    ServiceController::class,
+                    'update',
+                ])->name('services.update');
+
+                Route::delete('/services/{service}', [
+                    ServiceController::class,
+                    'destroy',
+                ])->name('services.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Solutions
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/solutions', [SolutionController::class, 'store'])
+                    ->name('solutions.store');
+
+                Route::match(['put', 'patch'], '/solutions/{solution}', [
+                    SolutionController::class,
+                    'update',
+                ])->name('solutions.update');
+
+                Route::delete('/solutions/{solution}', [
+                    SolutionController::class,
+                    'destroy',
+                ])->name('solutions.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Industries
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/industries', [IndustryController::class, 'store'])
+                    ->name('industries.store');
+
+                Route::match(['put', 'patch'], '/industries/{industry}', [
+                    IndustryController::class,
+                    'update',
+                ])->name('industries.update');
+
+                Route::delete('/industries/{industry}', [
+                    IndustryController::class,
+                    'destroy',
+                ])->name('industries.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Portfolio
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/portfolio', [PortfolioController::class, 'store'])
+                    ->name('portfolio.store');
+
+                Route::match(['put', 'patch'], '/portfolio/{portfolio}', [
+                    PortfolioController::class,
+                    'update',
+                ])->name('portfolio.update');
+
+                Route::delete('/portfolio/{portfolio}', [
+                    PortfolioController::class,
+                    'destroy',
+                ])->name('portfolio.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Articles
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/articles', [BlogController::class, 'store'])
+                    ->name('articles.store');
+
+                Route::match(['put', 'patch'], '/articles/{article}', [
+                    BlogController::class,
+                    'update',
+                ])->name('articles.update');
+
+                Route::delete('/articles/{article}', [
+                    BlogController::class,
+                    'destroy',
+                ])->name('articles.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Gallery
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/gallery', [GalleryController::class, 'store'])
+                    ->name('gallery.store');
+
+                Route::delete('/gallery/{galleryItem}', [
+                    GalleryController::class,
+                    'destroy',
+                ])->name('gallery.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Testimonials
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/testimonials', [
+                    TestimonialController::class,
+                    'store',
+                ])->name('testimonials.store');
+
+                Route::delete('/testimonials/{testimonial}', [
+                    TestimonialController::class,
+                    'destroy',
+                ])->name('testimonials.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | FAQs
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/faqs', [FaqController::class, 'store'])
+                    ->name('faqs.store');
+
+                Route::delete('/faqs/{faq}', [
+                    FaqController::class,
+                    'destroy',
+                ])->name('faqs.destroy');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Locations
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/locations', [
+                    LocationController::class,
+                    'store',
+                ])->name('locations.store');
+
+                /*
+                |--------------------------------------------------------------------------
+                | Settings
+                |--------------------------------------------------------------------------
+                */
+
+                Route::post('/settings', [
+                    SettingController::class,
+                    'update',
+                ])->name('settings.update');
+            });
     });
-});

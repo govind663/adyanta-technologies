@@ -6,7 +6,6 @@ import {
   type FormEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
-
 import {
   MessageSquare,
   X,
@@ -16,11 +15,12 @@ import {
   ShieldCheck,
   CheckCircle2,
   Sparkles,
+  LoaderCircle,
+  RotateCcw,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
 import { COMPANY_INFO } from "@/data/mockData";
 import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
@@ -57,6 +57,15 @@ interface OpenChatEventDetail {
   prompt?: string;
 }
 
+interface KnowledgeItem {
+  keywords?: unknown;
+  answer?: unknown;
+}
+
+const MAX_MESSAGE_LENGTH = 1000;
+const MAX_MESSAGES = 100;
+const RESPONSE_DELAY_MS = 250;
+
 const QUICK_PROMPTS = [
   "Explore E-Governance Portals",
   "Navi Mumbai Office Location",
@@ -64,13 +73,6 @@ const QUICK_PROMPTS = [
   "Get a Project Quote",
   "Connect on WhatsApp",
 ];
-
-const INITIAL_MESSAGE: Message = {
-  id: "welcome-1",
-  sender: "bot",
-  text: `Greetings. I am ADYANTA's Grounded AI Assistant. I can help you explore our software engineering capabilities, e-governance portals, and enterprise platforms. How may I assist you today?`,
-  timestamp: getTimestamp(),
-};
 
 function getTimestamp(): string {
   return new Date().toLocaleTimeString([], {
@@ -80,13 +82,52 @@ function getTimestamp(): string {
 }
 
 function createMessageId(prefix: string): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+
   return `${prefix}-${Date.now()}-${Math.random()
     .toString(36)
-    .slice(2, 9)}`;
+    .slice(2, 10)}`;
+}
+
+function createWelcomeMessage(): Message {
+  return {
+    id: createMessageId("welcome"),
+    sender: "bot",
+    text:
+      "Namaste! I am ADYANTA's configured AI Assistant. I can help you explore our software engineering capabilities, e-governance portals, enterprise platforms and project enquiry process. How may I assist you today?",
+    timestamp: getTimestamp(),
+  };
+}
+
+function normalizeQuery(value: string): string {
+  return value
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}\s.+@/-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasPhrase(query: string, phrases: string[]): boolean {
+  return phrases.some((phrase) => {
+    const normalized = normalizeQuery(phrase);
+
+    if (!normalized) return false;
+
+    return ` ${query} `.includes(` ${normalized} `);
+  });
 }
 
 function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return (
+    email.length <= 150 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  );
 }
 
 function isValidMobile(mobile: string): boolean {
@@ -94,7 +135,9 @@ function isValidMobile(mobile: string): boolean {
   return digits.length >= 10 && digits.length <= 15;
 }
 
-function getExternalHttpUrl(value: string): string | null {
+function getExternalHttpUrl(value?: string): string | null {
+  if (!value) return null;
+
   try {
     const url = new URL(value);
 
@@ -108,185 +151,75 @@ function getExternalHttpUrl(value: string): string | null {
   }
 }
 
+function isInternalPath(value?: string): boolean {
+  return Boolean(
+    value &&
+      value.startsWith("/") &&
+      !value.startsWith("//") &&
+      !value.includes("\\") &&
+      !value.includes("\r") &&
+      !value.includes("\n"),
+  );
+}
+
+const INITIAL_LEAD_FORM: LeadFormState = {
+  name: "",
+  email: "",
+  mobile: "",
+  submitted: false,
+};
+
 export const AiChatbot = () => {
   const navigate = useNavigate();
 
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
-    INITIAL_MESSAGE,
+    createWelcomeMessage(),
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const [isSubmittingLead, setIsSubmittingLead] = useState(false);
-
   const [leadFormState, setLeadFormState] =
-    useState<LeadFormState>({
-      name: "",
-      email: "",
-      mobile: "",
-      submitted: false,
-    });
+    useState<LeadFormState>(INITIAL_LEAD_FORM);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Refs prevent duplicate sends caused by stale state closures.
   const isTypingRef = useRef(false);
   const isSubmittingLeadRef = useRef(false);
-
+  const mountedRef = useRef(false);
   const responseTimerRef = useRef<number | null>(null);
   const openPromptTimerRef = useRef<number | null>(null);
+  const messagesRef = useRef<Message[]>(messages);
 
-  /**
-   * GROUNDED KNOWLEDGE RETRIEVAL
-   *
-   * Answers are retrieved from the configured local knowledge base
-   * and supported fallback responses.
-   */
-  const answerQuery = useCallback(
-    (userQuery: string): ChatResponse => {
-      const q = userQuery.trim().toLowerCase();
-      const knowledgeBase = storageService.getChatbotKnowledge();
+  useEffect(() => {
+    mountedRef.current = true;
 
-      for (const item of knowledgeBase) {
-        const keywords = Array.isArray(item.keywords)
-          ? item.keywords
-          : [];
+    return () => {
+      mountedRef.current = false;
 
-        const matched = keywords.some(
-          (keyword) =>
-            typeof keyword === "string" &&
-            keyword.trim().length > 0 &&
-            q.includes(keyword.toLowerCase()),
-        );
-
-        if (!matched) continue;
-
-        let action: SuggestedAction | undefined;
-
-        if (
-          q.includes("quote") ||
-          q.includes("price") ||
-          q.includes("cost") ||
-          q.includes("pricing") ||
-          q.includes("budget")
-        ) {
-          action = {
-            type: "quote",
-            label: "Open Quote Wizard",
-            url: "/get-a-quote",
-          };
-        } else if (
-          q.includes("whatsapp") ||
-          q.includes("chat")
-        ) {
-          action = {
-            type: "whatsapp",
-            label: "Chat on WhatsApp",
-            url: COMPANY_INFO.whatsappUrl,
-          };
-        } else if (
-          q.includes("portfolio") ||
-          q.includes("project")
-        ) {
-          action = {
-            type: "portfolio",
-            label: "View Verified Portfolio",
-            url: "/portfolio",
-          };
-        }
-
-        return {
-          text: item.answer,
-          action,
-          showLead:
-            q.includes("quote") ||
-            q.includes("cost") ||
-            q.includes("contact") ||
-            q.includes("hire") ||
-            q.includes("pricing") ||
-            q.includes("budget"),
-        };
+      if (responseTimerRef.current !== null) {
+        window.clearTimeout(responseTimerRef.current);
       }
 
-      if (
-        q.includes("portfolio") ||
-        q.includes("pmc") ||
-        q.includes("umc") ||
-        q.includes("case study") ||
-        q.includes("case studies")
-      ) {
-        return {
-          text: `ADYANTA's portfolio includes municipal e-governance and enterprise software deployments. Examples in the configured portfolio include Panvel Municipal Corporation services, Ulhasnagar Municipal Corporation services, Shiv Shakkti Process Equipment, and Jett4. Please visit the portfolio for project details.`,
-          action: {
-            type: "portfolio",
-            label: "Browse Portfolio",
-            url: "/portfolio",
-          },
-        };
+      if (openPromptTimerRef.current !== null) {
+        window.clearTimeout(openPromptTimerRef.current);
       }
 
-      if (
-        q.includes("quote") ||
-        q.includes("cost") ||
-        q.includes("pricing") ||
-        q.includes("budget") ||
-        q.includes("hire") ||
-        q.includes("price")
-      ) {
-        return {
-          text: `Project costs depend on functional scope, integrations, security requirements, and deployment specifications. Share your requirements through our quote workflow to request a project-specific proposal.`,
-          showLead: true,
-          action: {
-            type: "quote",
-            label: "Launch Quote Wizard",
-            url: "/get-a-quote",
-          },
-        };
-      }
+      isTypingRef.current = false;
+      isSubmittingLeadRef.current = false;
+    };
+  }, []);
 
-      if (
-        q.includes("contact") ||
-        q.includes("phone") ||
-        q.includes("email") ||
-        q.includes("address") ||
-        q.includes("location") ||
-        q.includes("office")
-      ) {
-        return {
-          text: `Our office is located at ${COMPANY_INFO.location}. You can reach us at ${COMPANY_INFO.phone} or ${COMPANY_INFO.email}. Operating hours: ${COMPANY_INFO.hours}.`,
-          action: {
-            type: "whatsapp",
-            label: "Connect on WhatsApp",
-            url: COMPANY_INFO.whatsappUrl,
-          },
-        };
-      }
-
-      return {
-        text: `ADYANTA Technologies Pvt. Ltd. specializes in e-governance systems, custom Laravel and React applications, AI automation, enterprise platforms, and cloud security. For a specific RFP or project requirement, submit your contact details below or connect with our team.`,
-        showLead: true,
-        action: {
-          type: "whatsapp",
-          label: "Connect on WhatsApp",
-          url: COMPANY_INFO.whatsappUrl,
-        },
-      };
-    },
-    [],
-  );
-
-  /**
-   * APPEND MESSAGES AND SAVE TRANSCRIPT
-   */
   const appendMessages = useCallback((newMessages: Message[]) => {
+    if (!mountedRef.current) return;
+
     setMessages((previous) => {
-      const updated = [...previous, ...newMessages];
+      const updated = [...previous, ...newMessages].slice(-MAX_MESSAGES);
+      messagesRef.current = updated;
 
       try {
         storageService.saveChatTranscript(updated);
       } catch (error) {
-        // Chat interaction should remain usable if transcript storage fails.
         console.error("Unable to save chat transcript:", error);
       }
 
@@ -294,18 +227,229 @@ export const AiChatbot = () => {
     });
   }, []);
 
-  /**
-   * SEND MESSAGE
-   */
+  const answerQuery = useCallback((userQuery: string): ChatResponse => {
+    const q = normalizeQuery(userQuery);
+
+    let knowledgeBase: KnowledgeItem[] = [];
+
+    try {
+      const stored = storageService.getChatbotKnowledge();
+      knowledgeBase = Array.isArray(stored)
+        ? (stored as KnowledgeItem[])
+        : [];
+    } catch (error) {
+      console.error("Unable to load chatbot knowledge:", error);
+    }
+
+    const isQuoteQuery = hasPhrase(q, [
+      "quote",
+      "quotation",
+      "pricing",
+      "price",
+      "cost",
+      "budget",
+      "hire",
+      "project estimate",
+      "get a quote",
+    ]);
+
+    const isContactQuery = hasPhrase(q, [
+      "contact",
+      "phone",
+      "email",
+      "address",
+      "location",
+      "office",
+      "reach you",
+      "talk to team",
+    ]);
+
+    const isPortfolioQuery = hasPhrase(q, [
+      "portfolio",
+      "projects",
+      "project",
+      "case study",
+      "case studies",
+      "pmc",
+      "umc",
+      "production deployment",
+    ]);
+
+    const isWhatsAppQuery = hasPhrase(q, [
+      "whatsapp",
+      "whats app",
+      "chat with team",
+      "talk to someone",
+    ]);
+
+    const isGreeting = hasPhrase(q, [
+      "hi",
+      "hello",
+      "hey",
+      "namaste",
+      "good morning",
+      "good afternoon",
+      "good evening",
+    ]);
+
+    if (isGreeting) {
+      return {
+        text:
+          "Namaste! Welcome to ADYANTA Technologies. I can help with our services, e-governance platforms, enterprise software, portfolio, office contact details or a project quote. What would you like to explore?",
+      };
+    }
+
+    if (isQuoteQuery) {
+      return {
+        text:
+          "Project costs depend on scope, integrations, security requirements and deployment needs. Share your contact details below or use our quote workflow to discuss a project-specific estimate.",
+        showLead: true,
+        action: {
+          type: "quote",
+          label: "Open Quote Wizard",
+          url: "/get-a-quote",
+        },
+      };
+    }
+
+    if (isWhatsAppQuery) {
+      return {
+        text:
+          "You can contact the ADYANTA team on WhatsApp to discuss your requirement. Please use the link below.",
+        action: {
+          type: "whatsapp",
+          label: "Chat on WhatsApp",
+          url: COMPANY_INFO.whatsappUrl,
+        },
+      };
+    }
+
+    if (isContactQuery) {
+      return {
+        text:
+          `Our office is located at ${COMPANY_INFO.location}. ` +
+          `Phone: ${COMPANY_INFO.phone}. ` +
+          `Email: ${COMPANY_INFO.email}. ` +
+          `Operating hours: ${COMPANY_INFO.hours}.`,
+        action: {
+          type: "whatsapp",
+          label: "Connect on WhatsApp",
+          url: COMPANY_INFO.whatsappUrl,
+        },
+      };
+    }
+
+    if (isPortfolioQuery) {
+      return {
+        text:
+          "ADYANTA's configured portfolio covers municipal e-governance and enterprise software initiatives, including Panvel Municipal Corporation services, Ulhasnagar Municipal Corporation services, Shiv Shakkti Process Equipments and Jett4. Visit the portfolio page for available project details.",
+        action: {
+          type: "portfolio",
+          label: "View Portfolio",
+          url: "/portfolio",
+        },
+      };
+    }
+
+    if (
+      hasPhrase(q, [
+        "services",
+        "service",
+        "what do you do",
+        "your capabilities",
+        "e governance",
+        "e-governance",
+        "software development",
+        "web development",
+        "enterprise software",
+        "laravel",
+        "react",
+        "automation",
+        "cloud security",
+      ])
+    ) {
+      return {
+        text:
+          "ADYANTA Technologies focuses on e-governance systems, custom software development, Laravel and React applications, enterprise platforms, AI-assisted automation and cloud-related solutions. For an exact scope or technical requirement, contact our team.",
+        showLead: true,
+        action: {
+          type: "quote",
+          label: "Discuss Your Project",
+          url: "/get-a-quote",
+        },
+      };
+    }
+
+    /*
+     * Search configured knowledge after high-priority intents.
+     * Exact single-word matches help avoid false positives such as
+     * matching "hi" inside an unrelated word.
+     */
+    for (const item of knowledgeBase) {
+      const keywords = Array.isArray(item.keywords)
+        ? item.keywords.filter(
+            (keyword): keyword is string =>
+              typeof keyword === "string" &&
+              keyword.trim().length > 0,
+          )
+        : [];
+
+      const matched = keywords.some((keyword) => {
+        const normalizedKeyword = normalizeQuery(keyword);
+
+        if (!normalizedKeyword) return false;
+
+        if (normalizedKeyword.includes(" ")) {
+          return ` ${q} `.includes(` ${normalizedKeyword} `);
+        }
+
+        return new RegExp(
+          `(^|[^\\p{L}\\p{N}_])${normalizedKeyword.replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&",
+          )}($|[^\\p{L}\\p{N}_])`,
+          "u",
+        ).test(q);
+      });
+
+      if (matched && typeof item.answer === "string") {
+        return {
+          text: item.answer.slice(0, 5000),
+          showLead: hasPhrase(q, [
+            "quote",
+            "pricing",
+            "cost",
+            "contact",
+            "hire",
+            "budget",
+          ]),
+        };
+      }
+    }
+
+    return {
+      text:
+        "I couldn't find a specific answer in the configured knowledge base. I can still help you explore ADYANTA's services, portfolio, office contact details or project quote process.",
+      action: {
+        type: "whatsapp",
+        label: "Contact Our Team",
+        url: COMPANY_INFO.whatsappUrl,
+      },
+      showLead: true,
+    };
+  }, []);
+
   const handleSend = useCallback(
     (textToSend?: string) => {
-      const query = (textToSend ?? input).trim();
+      const query = (textToSend ?? input)
+        .trim()
+        .slice(0, MAX_MESSAGE_LENGTH);
 
       if (!query || isTypingRef.current) return;
 
-      // Set the ref synchronously to prevent rapid duplicate sends.
       isTypingRef.current = true;
       setIsTyping(true);
+      setInput("");
 
       const userMessage: Message = {
         id: createMessageId("user"),
@@ -314,19 +458,7 @@ export const AiChatbot = () => {
         timestamp: getTimestamp(),
       };
 
-      setMessages((previous) => {
-        const updated = [...previous, userMessage];
-
-        try {
-          storageService.saveChatTranscript(updated);
-        } catch (error) {
-          console.error("Unable to save chat transcript:", error);
-        }
-
-        return updated;
-      });
-
-      setInput("");
+      appendMessages([userMessage]);
 
       if (responseTimerRef.current !== null) {
         window.clearTimeout(responseTimerRef.current);
@@ -336,16 +468,16 @@ export const AiChatbot = () => {
         try {
           const response = answerQuery(query);
 
-          const botMessage: Message = {
-            id: createMessageId("bot"),
-            sender: "bot",
-            text: response.text,
-            timestamp: getTimestamp(),
-            suggestedAction: response.action,
-            isLeadForm: response.showLead,
-          };
-
-          appendMessages([botMessage]);
+          appendMessages([
+            {
+              id: createMessageId("bot"),
+              sender: "bot",
+              text: response.text,
+              timestamp: getTimestamp(),
+              suggestedAction: response.action,
+              isLeadForm: response.showLead,
+            },
+          ]);
         } catch (error) {
           console.error("Chatbot response error:", error);
 
@@ -353,7 +485,8 @@ export const AiChatbot = () => {
             {
               id: createMessageId("bot-error"),
               sender: "bot",
-              text: "Sorry, I couldn't process that request right now. Please try again or contact our team directly.",
+              text:
+                "Sorry, I couldn't process that request. Please try again or contact our team directly.",
               timestamp: getTimestamp(),
               suggestedAction: {
                 type: "whatsapp",
@@ -364,24 +497,18 @@ export const AiChatbot = () => {
           ]);
         } finally {
           isTypingRef.current = false;
-          setIsTyping(false);
+
+          if (mountedRef.current) {
+            setIsTyping(false);
+          }
+
           responseTimerRef.current = null;
         }
-      }, 450);
+      }, RESPONSE_DELAY_MS);
     },
     [answerQuery, appendMessages, input],
   );
 
-  /**
-   * GLOBAL OPEN EVENT
-   *
-   * Example:
-   * window.dispatchEvent(
-   *   new CustomEvent("open-ai-chatbot", {
-   *     detail: { prompt: "Get a Project Quote" },
-   *   }),
-   * );
-   */
   useEffect(() => {
     const handleCustomOpen = (event: Event) => {
       const customEvent =
@@ -400,16 +527,13 @@ export const AiChatbot = () => {
       openPromptTimerRef.current = window.setTimeout(() => {
         handleSend(prompt);
         openPromptTimerRef.current = null;
-      }, 250);
+      }, 300);
     };
 
     window.addEventListener("open-ai-chatbot", handleCustomOpen);
 
     return () => {
-      window.removeEventListener(
-        "open-ai-chatbot",
-        handleCustomOpen,
-      );
+      window.removeEventListener("open-ai-chatbot", handleCustomOpen);
 
       if (openPromptTimerRef.current !== null) {
         window.clearTimeout(openPromptTimerRef.current);
@@ -418,26 +542,16 @@ export const AiChatbot = () => {
     };
   }, [handleSend]);
 
-  /**
-   * CLEAN UP TIMERS ON UNMOUNT
-   */
   useEffect(() => {
-    return () => {
-      if (responseTimerRef.current !== null) {
-        window.clearTimeout(responseTimerRef.current);
-      }
+    if (!isOpen) return;
 
-      if (openPromptTimerRef.current !== null) {
-        window.clearTimeout(openPromptTimerRef.current);
-      }
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
 
-      isTypingRef.current = false;
-    };
-  }, []);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
 
-  /**
-   * AUTO SCROLL
-   */
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
       behavior: "smooth",
@@ -445,22 +559,6 @@ export const AiChatbot = () => {
     });
   }, [messages, isTyping]);
 
-  /**
-   * FOCUS INPUT
-   */
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const timer = window.setTimeout(() => {
-      inputRef.current?.focus();
-    }, 120);
-
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
-
-  /**
-   * ESCAPE KEY
-   */
   useEffect(() => {
     if (!isOpen) return;
 
@@ -472,34 +570,24 @@ export const AiChatbot = () => {
 
     window.addEventListener("keydown", handleEscape);
 
-    return () => {
-      window.removeEventListener("keydown", handleEscape);
-    };
+    return () => window.removeEventListener("keydown", handleEscape);
   }, [isOpen]);
 
-  /**
-   * SUGGESTED ACTION
-   */
   const handleSuggestedAction = useCallback(
     (action?: SuggestedAction) => {
-      if (!action?.url) return;
+      if (!action?.url) {
+        toast.error("This action is not available.");
+        return;
+      }
 
       const externalUrl = getExternalHttpUrl(action.url);
 
       if (externalUrl) {
-        window.open(
-          externalUrl,
-          "_blank",
-          "noopener,noreferrer",
-        );
+        window.open(externalUrl, "_blank", "noopener,noreferrer");
         return;
       }
 
-      // Only allow local application paths for internal navigation.
-      if (
-        action.url.startsWith("/") &&
-        !action.url.startsWith("//")
-      ) {
+      if (isInternalPath(action.url)) {
         setIsOpen(false);
         navigate(action.url);
         return;
@@ -510,11 +598,8 @@ export const AiChatbot = () => {
     [navigate],
   );
 
-  /**
-   * LEAD SUBMISSION
-   */
   const handleLeadSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
+    async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
 
       if (
@@ -533,7 +618,7 @@ export const AiChatbot = () => {
         return;
       }
 
-      if (email.length > 150 || !isValidEmail(email)) {
+      if (!isValidEmail(email)) {
         toast.error("Please enter a valid email address.");
         return;
       }
@@ -548,81 +633,105 @@ export const AiChatbot = () => {
       isSubmittingLeadRef.current = true;
       setIsSubmittingLead(true);
 
-      const lastUserMessage = [...messages]
+      const lastUserMessage = [...messagesRef.current]
         .reverse()
         .find((message) => message.sender === "user");
 
       try {
-        storageService.createLead({
-          name,
-          email,
-          mobile,
-          requirement: `[AI Chatbot Lead] Inquired during chat session. Last query: ${
-            lastUserMessage?.text || "General Inquiry"
-          }`,
-          source: "AI Chatbot",
-          pageUrl: window.location.pathname,
-          status: "New",
-          priority: "High",
-        });
+        /*
+         * Supports a synchronous or Promise-returning createLead method.
+         * Verify its implementation: if it only writes local storage,
+         * this does not mean the Laravel API has received the lead.
+         */
+        await Promise.resolve(
+          storageService.createLead({
+            name,
+            email,
+            mobile,
+            requirement: `[AI Chatbot Lead] Last query: ${
+              lastUserMessage?.text || "General enquiry"
+            }`,
+            source: "AI Chatbot",
+            pageUrl: window.location.pathname,
+            status: "New",
+            priority: "High",
+          }),
+        );
+
+        if (!mountedRef.current) return;
 
         setLeadFormState((previous) => ({
           ...previous,
           submitted: true,
         }));
 
-        toast.success(
-          "Your contact details have been registered.",
-        );
+        toast.success("Your contact details have been submitted.");
 
-        const acknowledgement: Message = {
-          id: createMessageId("ack"),
-          sender: "bot",
-          text: `Thank you, ${name}. Your inquiry has been registered. Our team can contact you using the details you provided. You can also reach us directly on WhatsApp.`,
-          timestamp: getTimestamp(),
-          suggestedAction: {
-            type: "whatsapp",
-            label: "Continue on WhatsApp",
-            url: COMPANY_INFO.whatsappUrl,
+        appendMessages([
+          {
+            id: createMessageId("ack"),
+            sender: "bot",
+            text:
+              `Thank you, ${name}. Your contact details have been submitted through this form. ` +
+              "You can also contact our team directly on WhatsApp.",
+            timestamp: getTimestamp(),
+            suggestedAction: {
+              type: "whatsapp",
+              label: "Continue on WhatsApp",
+              url: COMPANY_INFO.whatsappUrl,
+            },
           },
-        };
-
-        appendMessages([acknowledgement]);
+        ]);
       } catch (error) {
-        console.error(
-          "AI chatbot lead submission error:",
-          error,
-        );
+        console.error("Chatbot lead submission failed:", error);
 
-        toast.error(
-          "Unable to submit your details right now. Please try again.",
-        );
-
+        if (mountedRef.current) {
+          toast.error(
+            "We couldn't submit your details. Please try again or contact our team.",
+          );
+        }
+      } finally {
         isSubmittingLeadRef.current = false;
-        setIsSubmittingLead(false);
+
+        if (mountedRef.current) {
+          setIsSubmittingLead(false);
+        }
       }
     },
-    [appendMessages, leadFormState, messages],
+    [appendMessages, leadFormState],
   );
 
-  /**
-   * CHAT FORM SUBMISSION
-   */
   const handleChatSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     handleSend();
   };
 
+  const resetConversation = useCallback(() => {
+    if (isTypingRef.current || isSubmittingLeadRef.current) return;
+
+    const welcome = createWelcomeMessage();
+
+    messagesRef.current = [welcome];
+    setMessages([welcome]);
+    setInput("");
+    setLeadFormState(INITIAL_LEAD_FORM);
+
+    try {
+      storageService.saveChatTranscript([welcome]);
+    } catch (error) {
+      console.error("Unable to reset stored transcript:", error);
+    }
+  }, []);
+
   return (
     <>
-      {/* FLOATING LAUNCHER */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open ADYANTA AI Assistant"
           title="Open AI Assistant"
-          className="group fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500 p-3.5 text-[#071A3D] shadow-2xl transition-all duration-200 hover:scale-105 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+          className="group fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500 p-3.5 text-[#071A3D] shadow-2xl transition-all duration-200 hover:scale-105 hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
         >
           <span className="relative">
             <Bot className="h-6 w-6" aria-hidden="true" />
@@ -638,19 +747,17 @@ export const AiChatbot = () => {
         </button>
       )}
 
-      {/* CHAT WINDOW */}
       {isOpen && (
         <section
           role="dialog"
           aria-modal="false"
           aria-labelledby="adyanta-ai-chat-title"
-          className="fixed bottom-4 right-4 z-50 flex h-[min(600px,calc(100dvh-2rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:bottom-6 sm:right-6 sm:w-96"
+          className="fixed bottom-3 right-3 z-50 flex h-[min(680px,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl sm:bottom-6 sm:right-6 sm:w-[400px]"
         >
-          {/* HEADER */}
           <header className="flex shrink-0 items-center justify-between border-b border-border bg-[#071A3D] px-4 py-3.5 text-white">
             <div className="flex min-w-0 items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-400">
-                <Bot className="h-4 w-4" aria-hidden="true" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-400">
+                <Bot className="h-5 w-5" aria-hidden="true" />
               </div>
 
               <div className="min-w-0">
@@ -662,41 +769,53 @@ export const AiChatbot = () => {
 
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-400">
                     <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-                    Grounded
+                    Knowledge Based
                   </span>
                 </h2>
 
-                <p className="text-[10px] text-white/65">
-                  Navi Mumbai Engineering Office
+                <p className="mt-1 text-[10px] text-white/65">
+                  {COMPANY_INFO.location}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1">
               <a
-                href={getExternalHttpUrl(COMPANY_INFO.whatsappUrl) ?? undefined}
+                href={
+                  getExternalHttpUrl(COMPANY_INFO.whatsappUrl) ?? undefined
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Contact us on WhatsApp"
                 aria-label="Contact us on WhatsApp"
-                className="rounded-lg p-1.5 text-emerald-400 transition-colors hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="rounded-lg p-2 text-emerald-400 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <MessageSquare className="h-4 w-4" aria-hidden="true" />
               </a>
 
               <button
                 type="button"
+                onClick={resetConversation}
+                disabled={isTyping || isSubmittingLead}
+                title="Start a new conversation"
+                aria-label="Start a new conversation"
+                className="rounded-lg p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-40"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close AI Assistant"
-                title="Close Chat"
-                className="rounded-lg p-1.5 text-white/75 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                title="Close chat"
+                className="rounded-lg p-2 text-white/75 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </header>
 
-          {/* QUICK PROMPTS */}
           <div className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border/50 bg-muted/40 px-3 py-2 text-[11px]">
             {QUICK_PROMPTS.map((prompt) => (
               <button
@@ -704,19 +823,19 @@ export const AiChatbot = () => {
                 type="button"
                 onClick={() => handleSend(prompt)}
                 disabled={isTyping}
-                className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1 text-foreground transition-all hover:border-amber-500 hover:bg-amber-500/10 hover:text-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-amber-400"
+                className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1.5 text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500/10 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-amber-400"
               >
                 {prompt}
               </button>
             ))}
           </div>
 
-          {/* MESSAGES */}
           <div
-            className="flex-1 space-y-3.5 overflow-y-auto p-4 text-xs"
+            className="flex-1 space-y-4 overflow-y-auto p-4 text-xs"
             aria-label="AI Assistant conversation"
             aria-live="polite"
-            aria-relevant="additions"
+            aria-relevant="additions text"
+            aria-atomic="false"
           >
             {messages.map((message) => {
               const isUser = message.sender === "user";
@@ -729,7 +848,7 @@ export const AiChatbot = () => {
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
+                    className={`max-w-[90%] rounded-2xl px-3.5 py-3 ${
                       isUser
                         ? "rounded-br-md bg-amber-500 text-[#071A3D]"
                         : "rounded-bl-md border border-border/60 bg-muted/70 text-foreground"
@@ -747,7 +866,7 @@ export const AiChatbot = () => {
                             aria-hidden="true"
                           />
                           <span className="text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                            ADYANTA AI
+                            ADYANTA ASSISTANT
                           </span>
                         </>
                       )}
@@ -757,125 +876,133 @@ export const AiChatbot = () => {
                       {message.text}
                     </p>
 
-                    {/* SUGGESTED ACTION */}
                     {message.suggestedAction && (
-                      <div className="pt-2">
+                      <div className="pt-3">
                         <button
                           type="button"
                           onClick={() =>
                             handleSuggestedAction(message.suggestedAction)
                           }
-                          className="inline-flex items-center gap-1.5 rounded-md border border-amber-500 bg-amber-500 px-3 py-1.5 text-[11px] font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
+                          className="inline-flex items-center gap-2 rounded-lg border border-amber-500 bg-amber-500 px-3 py-2 text-[11px] font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                         >
                           <span>{message.suggestedAction.label}</span>
-
                           {getExternalHttpUrl(
-                            message.suggestedAction.url ?? "",
+                            message.suggestedAction.url,
                           ) ? (
                             <ExternalLink
                               className="h-3 w-3"
                               aria-hidden="true"
                             />
                           ) : (
-                            <ArrowRightIcon />
+                            <span aria-hidden="true">→</span>
                           )}
                         </button>
                       </div>
                     )}
 
-                    {/* LEAD FORM */}
-                    {message.isLeadForm &&
-                      !leadFormState.submitted && (
-                        <form
-                          onSubmit={handleLeadSubmit}
-                          className="mt-3 space-y-2 border-t border-border/50 pt-3"
+                    {message.isLeadForm && !leadFormState.submitted && (
+                      <form
+                        onSubmit={handleLeadSubmit}
+                        className="mt-4 space-y-2.5 border-t border-border/50 pt-3"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <ShieldCheck
+                            className="h-4 w-4 text-amber-500"
+                            aria-hidden="true"
+                          />
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                            Request a Callback
+                          </span>
+                        </div>
+
+                        <Input
+                          id="chat-lead-name"
+                          name="name"
+                          type="text"
+                          placeholder="Your full name"
+                          value={leadFormState.name}
+                          onChange={(event) =>
+                            setLeadFormState((previous) => ({
+                              ...previous,
+                              name: event.target.value,
+                            }))
+                          }
+                          autoComplete="name"
+                          minLength={2}
+                          maxLength={100}
+                          disabled={isSubmittingLead}
+                          className="h-9 bg-card text-xs"
+                          required
+                        />
+
+                        <Input
+                          id="chat-lead-email"
+                          name="email"
+                          type="email"
+                          placeholder="Email address"
+                          value={leadFormState.email}
+                          onChange={(event) =>
+                            setLeadFormState((previous) => ({
+                              ...previous,
+                              email: event.target.value,
+                            }))
+                          }
+                          autoComplete="email"
+                          maxLength={150}
+                          disabled={isSubmittingLead}
+                          className="h-9 bg-card text-xs"
+                          required
+                        />
+
+                        <Input
+                          id="chat-lead-mobile"
+                          name="mobile"
+                          type="tel"
+                          inputMode="tel"
+                          placeholder="Mobile / WhatsApp number"
+                          value={leadFormState.mobile}
+                          onChange={(event) =>
+                            setLeadFormState((previous) => ({
+                              ...previous,
+                              mobile: event.target.value,
+                            }))
+                          }
+                          autoComplete="tel"
+                          maxLength={25}
+                          disabled={isSubmittingLead}
+                          className="h-9 bg-card text-xs"
+                          required
+                        />
+
+                        <p className="text-[10px] leading-relaxed text-muted-foreground">
+                          By submitting, you agree that our team may contact
+                          you about this enquiry.
+                        </p>
+
+                        <Button
+                          type="submit"
+                          disabled={isSubmittingLead}
+                          className="h-9 w-full bg-amber-500 text-xs font-semibold text-[#071A3D] hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                         >
-                          <div className="flex items-center gap-1.5">
-                            <ShieldCheck
-                              className="h-3.5 w-3.5 text-amber-500"
-                              aria-hidden="true"
-                            />
-
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                              Quick Contact Handoff
-                            </span>
-                          </div>
-
-                          <Input
-                            id={`chat-lead-name-${message.id}`}
-                            name="chat-lead-name"
-                            type="text"
-                            placeholder="Your Name"
-                            value={leadFormState.name}
-                            onChange={(event) =>
-                              setLeadFormState((previous) => ({
-                                ...previous,
-                                name: event.target.value,
-                              }))
-                            }
-                            autoComplete="name"
-                            minLength={2}
-                            maxLength={100}
-                            disabled={isSubmittingLead}
-                            className="h-8 bg-card text-xs"
-                            required
-                          />
-
-                          <Input
-                            id={`chat-lead-email-${message.id}`}
-                            name="chat-lead-email"
-                            type="email"
-                            placeholder="Corporate Email"
-                            value={leadFormState.email}
-                            onChange={(event) =>
-                              setLeadFormState((previous) => ({
-                                ...previous,
-                                email: event.target.value,
-                              }))
-                            }
-                            autoComplete="email"
-                            maxLength={150}
-                            disabled={isSubmittingLead}
-                            className="h-8 bg-card text-xs"
-                            required
-                          />
-
-                          <Input
-                            id={`chat-lead-mobile-${message.id}`}
-                            name="chat-lead-mobile"
-                            type="tel"
-                            inputMode="tel"
-                            placeholder="Mobile / WhatsApp Number"
-                            value={leadFormState.mobile}
-                            onChange={(event) =>
-                              setLeadFormState((previous) => ({
-                                ...previous,
-                                mobile: event.target.value,
-                              }))
-                            }
-                            autoComplete="tel"
-                            maxLength={25}
-                            disabled={isSubmittingLead}
-                            className="h-8 bg-card text-xs"
-                            required
-                          />
-
-                          <Button
-                            type="submit"
-                            disabled={isSubmittingLead}
-                            className="h-8 w-full bg-amber-500 text-[11px] font-semibold text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-1"
-                          >
-                            {isSubmittingLead
-                              ? "Submitting..."
-                              : "Submit Contact Details"}
-                          </Button>
-                        </form>
-                      )}
+                          {isSubmittingLead ? (
+                            <>
+                              <LoaderCircle
+                                className="mr-2 h-4 w-4 animate-spin"
+                                aria-hidden="true"
+                              />
+                              Submitting...
+                            </>
+                          ) : (
+                            "Submit Enquiry"
+                          )}
+                        </Button>
+                      </form>
+                    )}
                   </div>
 
-                  <span className="mt-1 px-1 text-[9px] text-muted-foreground">
+                  <time className="mt-1.5 px-1 text-[9px] text-muted-foreground">
                     {message.timestamp}
-                  </span>
+                  </time>
                 </div>
               );
             })}
@@ -884,39 +1011,41 @@ export const AiChatbot = () => {
               <div
                 className="flex items-center gap-2 px-2 py-2 text-xs text-muted-foreground"
                 role="status"
+                aria-live="polite"
               >
-                <Bot
-                  className="h-3.5 w-3.5 animate-pulse text-amber-500"
+                <LoaderCircle
+                  className="h-4 w-4 animate-spin text-amber-500"
                   aria-hidden="true"
                 />
-                <span>Checking configured knowledge base...</span>
+                <span>Checking configured knowledge...</span>
               </div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
 
-          {/* INPUT FOOTER */}
           <form
             onSubmit={handleChatSubmit}
             className="flex shrink-0 items-center gap-2 border-t border-border bg-card p-3"
           >
             <label htmlFor="adyanta-ai-input" className="sr-only">
-              Ask ADYANTA AI Assistant
+              Ask ADYANTA Assistant
             </label>
 
             <Input
               ref={inputRef}
               id="adyanta-ai-input"
-              name="ai-message"
+              name="message"
               type="text"
-              placeholder="Ask about services, portals, quotes..."
+              placeholder="Ask about services, projects or quotes..."
               value={input}
-              onChange={(event) => setInput(event.target.value)}
+              onChange={(event) =>
+                setInput(event.target.value.slice(0, MAX_MESSAGE_LENGTH))
+              }
               disabled={isTyping}
               autoComplete="off"
-              maxLength={1000}
-              className="h-9 text-xs"
+              maxLength={MAX_MESSAGE_LENGTH}
+              className="h-10 text-xs"
             />
 
             <Button
@@ -924,41 +1053,23 @@ export const AiChatbot = () => {
               disabled={!input.trim() || isTyping}
               aria-label="Send message"
               title="Send message"
-              className="h-9 w-9 shrink-0 bg-amber-500 p-0 text-[#071A3D] transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+              className="h-10 w-10 shrink-0 bg-amber-500 p-0 text-[#071A3D] hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </Button>
           </form>
 
-          {/* FOOTER STATUS */}
-          <div className="flex shrink-0 items-center justify-center gap-1.5 border-t border-border/50 bg-muted/30 px-3 py-1.5 text-[9px] text-muted-foreground">
+          <div className="flex shrink-0 items-center justify-center gap-1.5 border-t border-border/50 bg-muted/30 px-3 py-2 text-[9px] text-muted-foreground">
             <CheckCircle2
               className="h-3 w-3 text-emerald-600"
               aria-hidden="true"
             />
-            Configured responses • Human handoff available
+            Configured knowledge • Contact handoff available
           </div>
         </section>
       )}
     </>
   );
 };
-
-const ArrowRightIcon = () => (
-  <svg
-    viewBox="0 0 16 16"
-    fill="none"
-    className="h-3 w-3"
-    aria-hidden="true"
-  >
-    <path
-      d="M3 8h9M8 4l4 4-4 4"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
 
 export default AiChatbot;
