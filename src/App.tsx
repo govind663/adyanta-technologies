@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter as Router,
   Route,
@@ -11,6 +12,7 @@ import { Footer } from "@/components/common/Footer";
 import { Header } from "@/components/common/Header";
 import IntersectObserver from "@/components/common/IntersectObserver";
 import { PageViewTracker } from "@/components/common/PageViewTracker";
+import StructuredData from "@/components/seo/StructuredData";
 import { WhatsAppButton } from "@/components/common/WhatsAppButton";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -24,7 +26,10 @@ function AppContent() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {/* Existing tracking and dynamic SEO */}
       <PageViewTracker />
+      {!isAdminRoute && <StructuredData />}
+
       <IntersectObserver />
 
       {!isAdminRoute && <Header />}

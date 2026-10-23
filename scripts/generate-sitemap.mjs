@@ -1,433 +1,537 @@
+#!/usr/bin/env node
+/**
+ * ADYANTA Advanced Sitemap Generator
+ *
+ * Features:
+ * - Scans frontend source files for routes and internal links.
+ * - Discovers data-driven service, industry, portfolio, solution,
+ *   insight and location URLs.
+ * - Merges existing sitemap URLs.
+ * - Removes duplicates and filters non-public paths.
+ * - Generates public/sitemap.xml atomically.
+ *
+ * Run from project root:
+ *   node scripts/generate-sitemap.mjs
+ *
+ * Optional:
+ *   SITE_URL=https://adyanta.shivshaktiequipments.com
+ *   SITEMAP_INCLUDE_EXISTING=false
+ */
 
 import fs from "node:fs";
 import path from "node:path";
 
-/*
-|--------------------------------------------------------------------------
-| ADYANTA Sitemap Generator
-|--------------------------------------------------------------------------
-| Reads route slugs from the TypeScript data files and generates:
-| public/sitemap.xml
-|--------------------------------------------------------------------------
-*/
+const ROOT = process.env.PROJECT_ROOT
+  ? path.resolve(process.env.PROJECT_ROOT)
+  : process.cwd();
 
-const ROOT = process.cwd();
-const DATA_DIR = path.join(ROOT, "src", "data");
-const OUTPUT_FILE = path.join(ROOT, "public", "sitemap.xml");
+const SITE_URL = new URL(
+  process.env.SITE_URL ||
+    "https://adyanta.shivshaktiequipments.com",
+).origin;
 
-const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+const OUTPUT = path.join(ROOT, "public", "sitemap.xml");
 
-/*
-|--------------------------------------------------------------------------
-| File Helpers
-|--------------------------------------------------------------------------
-*/
+const SCAN_DIRS = [
+  "src",
+  "app",
+  "pages",
+  "resources",
+].map((dir) => path.join(ROOT, dir));
 
-function readFile(fileName) {
-  const filePath = path.join(DATA_DIR, fileName);
+const EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".html",
+  ".json",
+]);
 
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`Required data file not found: ${filePath}`);
+const IGNORED_DIRS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  "coverage",
+  ".next",
+  ".turbo",
+  ".vite",
+  "vendor",
+  "storage",
+]);
+
+const INCLUDE_EXISTING =
+  process.env.SITEMAP_INCLUDE_EXISTING !== "false";
+
+const ADD_LASTMOD =
+  process.env.SITEMAP_ADD_LASTMOD !== "false";
+
+const TODAY = new Date().toISOString().slice(0, 10);
+
+const stats = {
+  files: 0,
+  routes: 0,
+  links: 0,
+  data: 0,
+  existing: 0,
+  excluded: 0,
+  duplicates: 0,
+  warnings: [],
+};
+
+/* -------------------------------------------------------------------------- */
+/* File Scanner                                                               */
+/* -------------------------------------------------------------------------- */
+
+function walk(dir, output = []) {
+  if (!fs.existsSync(dir)) return output;
+
+  let entries;
+
+  try {
+    entries = fs.readdirSync(dir, {
+      withFileTypes: true,
+    });
+  } catch (error) {
+    stats.warnings.push(
+      `Cannot read ${dir}: ${error.message}`,
+    );
+    return output;
   }
 
-  return fs.readFileSync(filePath, "utf8");
+  for (const entry of entries) {
+    if (
+      entry.name.startsWith(".") ||
+      IGNORED_DIRS.has(entry.name)
+    ) {
+      continue;
+    }
+
+    const filePath = path.join(dir, entry.name);
+
+    if (entry.isDirectory()) {
+      walk(filePath, output);
+      continue;
+    }
+
+    if (
+      !entry.isFile() ||
+      !EXTENSIONS.has(
+        path.extname(entry.name).toLowerCase(),
+      )
+    ) {
+      continue;
+    }
+
+    try {
+      const fileSize = fs.statSync(filePath).size;
+
+      // Avoid scanning unusually large generated files.
+      if (fileSize <= 2 * 1024 * 1024) {
+        output.push(filePath);
+      }
+    } catch {
+      // Ignore files that disappear during scanning.
+    }
+  }
+
+  return output;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Section Extraction
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* Source Parsing                                                             */
+/* -------------------------------------------------------------------------- */
 
-function extractBetween(source, startMarker, endMarker = null) {
-  const startIndex = source.indexOf(startMarker);
-
-  if (startIndex === -1) {
-    throw new Error(`Could not find section: ${startMarker}`);
-  }
-
-  const contentStart = startIndex + startMarker.length;
-
-  if (!endMarker) {
-    return source.slice(contentStart);
-  }
-
-  const endIndex = source.indexOf(endMarker, contentStart);
-
-  if (endIndex === -1) {
-    throw new Error(`Could not find section end marker: ${endMarker}`);
-  }
-
-  return source.slice(contentStart, endIndex);
+// Lightweight source scanning, not a complete TypeScript parser.
+function stripComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1 ");
 }
 
-/*
-|--------------------------------------------------------------------------
-| Slug Extraction
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* URL Validation                                                             */
+/* -------------------------------------------------------------------------- */
 
-function extractSlugs(section) {
-  const slugs = [];
+function clean(raw) {
+  if (typeof raw !== "string") return null;
+
+  let value = raw.trim();
+
+  if (
+    !value ||
+    value.startsWith("//") ||
+    /^(mailto:|tel:|javascript:|data:|blob:)/i.test(value)
+  ) {
+    return null;
+  }
+
+  // Accept absolute URLs only when they belong to this website.
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+
+      if (parsed.origin !== SITE_URL) {
+        return null;
+      }
+
+      value = parsed.pathname;
+    } catch {
+      return null;
+    }
+  } else if (!value.startsWith("/")) {
+    // Relative values are ambiguous and often refer to assets.
+    if (
+      value.startsWith("./") ||
+      value.startsWith("../") ||
+      !/^[\w/-]+$/.test(value)
+    ) {
+      return null;
+    }
+
+    value = `/${value}`;
+  }
+
+  // Query strings and fragments do not belong in the sitemap.
+  value = value.split(/[?#]/, 1)[0];
+
+  if (!value || value === "/") {
+    return "/";
+  }
+
+  if (
+    value.includes("\\") ||
+    /[\u0000-\u001f]/.test(value)
+  ) {
+    return null;
+  }
+
+  let decoded;
+
+  try {
+    decoded = decodeURI(value);
+  } catch {
+    return null;
+  }
+
+  const segments = decoded.split("/").filter(Boolean);
+
+  if (
+    segments.some(
+      (segment) =>
+        segment === "." ||
+        segment === ".." ||
+        segment.startsWith(":") ||
+        segment.startsWith("*"),
+    )
+  ) {
+    return null;
+  }
+
+  // Ignore template paths and dynamic route placeholders.
+  if (/\{[^}]+\}|<[^>]+>/.test(decoded)) {
+    return null;
+  }
+
+  // Exclude file URLs such as .js, .css, .png and .pdf.
+  const lastSegment = segments.at(-1) || "";
+
+  if (/\.[a-z\d]{1,8}$/i.test(lastSegment)) {
+    return null;
+  }
+
+  const blockedSegments =
+    /^(api|admin|administrator|login|logout|register|dashboard|auth|oauth|callback|preview|_next|assets|static|uploads|private)$/i;
+
+  if (segments.some((segment) => blockedSegments.test(segment))) {
+    return null;
+  }
+
+  // Canonicalize duplicate and trailing slashes.
+  return (
+    `/${segments.join("/")}`
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/$/, "") || "/"
+  );
+}
+
+function add(set, raw, kind = "unknown") {
+  const url = clean(raw);
+
+  if (!url) {
+    stats.excluded++;
+    return;
+  }
+
+  if (set.has(url)) {
+    stats.duplicates++;
+    return;
+  }
+
+  set.add(url);
+
+  if (kind === "route") stats.routes++;
+  if (kind === "link") stats.links++;
+  if (kind === "data") stats.data++;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Frontend Route and Link Discovery                                          */
+/* -------------------------------------------------------------------------- */
+
+function scanSource(source, file, urls) {
+  const text = stripComments(source);
+
+  // React Router route declarations:
+  // <Route path="/about" />
+  // { path: "/about", element: ... }
+  const routePatterns = [
+    /\bpath\s*=\s*["'`]([^"'`]+)["'`]/g,
+    /\bpath\s*:\s*["'`]([^"'`]+)["'`]/g,
+  ];
+
+  for (const regex of routePatterns) {
+    let match;
+
+    while ((match = regex.exec(text)) !== null) {
+      const route = match[1].trim();
+
+      // Dynamic parameters and wildcard routes are excluded.
+      if (!/[:*()]/.test(route)) {
+        add(urls, route, "route");
+      }
+    }
+  }
+
+  // Static navigation links and redirects.
+  const linkPatterns = [
+    /\b(?:href|to|url)\s*=\s*["'`]([^"'`]+)["'`]/g,
+    /\b(?:href|to|url)\s*:\s*["'`]([^"'`]+)["'`]/g,
+    /(?:navigate|redirect)\(\s*["'`]([^"'`]+)["'`]\s*\)/g,
+    /\bwindow\.location(?:\.href)?\s*=\s*["'`]([^"'`]+)["'`]/g,
+  ];
+
+  for (const regex of linkPatterns) {
+    let match;
+
+    while ((match = regex.exec(text)) !== null) {
+      add(urls, match[1], "link");
+    }
+  }
+
+  // Discover additional statically written internal paths.
+  const literalPath =
+    /["'`]((?:\/)[a-zA-Z0-9._~!$&'()*+,;=:@%/-]*)["'`]/g;
+
+  let match;
+
+  while ((match = literalPath.exec(text)) !== null) {
+    add(urls, match[1], "link");
+  }
+
+  if (
+    /\b(?:Route|routes)\b/.test(text) &&
+    !/\bpath\s*[:=]/.test(text)
+  ) {
+    stats.warnings.push(
+      `Review possible route file: ${path.relative(ROOT, file)}`,
+    );
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Data-Driven Route Discovery                                                */
+/* -------------------------------------------------------------------------- */
+
+function extractSlugs(source) {
+  const result = new Set();
+
   const regex =
     /\bslug\s*:\s*(["'`])([^"'`]+)\1/g;
 
   let match;
 
-  while ((match = regex.exec(section)) !== null) {
+  while ((match = regex.exec(source)) !== null) {
     const slug = match[2].trim();
 
-    if (slug) {
-      slugs.push(slug);
+    if (
+      slug &&
+      !slug.startsWith("/") &&
+      !slug.includes("..") &&
+      !/[?#\\]/.test(slug)
+    ) {
+      result.add(slug);
     }
   }
 
-  return [...new Set(slugs)];
+  return [...result];
 }
 
-/*
-|--------------------------------------------------------------------------
-| Location Extraction
-|--------------------------------------------------------------------------
-| Assumes location objects have flat properties.
-| Example:
-| {
-|   slug: "india-maharashtra-navi-mumbai",
-|   country: "India",
-|   state: "Maharashtra",
-|   city: "Navi Mumbai"
-| }
-|--------------------------------------------------------------------------
-*/
+function getSection(source, startMarker, endMarker = null) {
+  const start = source.indexOf(startMarker);
 
-function extractLocationEntries(section) {
-  const entries = [];
+  if (start < 0) return "";
+
+  const contentStart = start + startMarker.length;
+
+  if (!endMarker) {
+    return source.slice(contentStart);
+  }
+
+  const end = source.indexOf(endMarker, contentStart);
+
+  return source.slice(
+    contentStart,
+    end < 0 ? undefined : end,
+  );
+}
+
+function addDataRoutes(urls) {
+  const dataDir = path.join(ROOT, "src", "data");
+
+  function readData(fileName) {
+    const filePath = path.join(dataDir, fileName);
+
+    return fs.existsSync(filePath)
+      ? fs.readFileSync(filePath, "utf8")
+      : "";
+  }
+
+  const mock = readData("mockData.ts");
+  const extended = readData("extendedData.ts");
+
+  const groups = [
+    [
+      extended,
+      "export const ALL_22_SERVICES",
+      "export const ALL_21_INDUSTRIES",
+      "/services",
+    ],
+    [
+      extended,
+      "export const ALL_21_INDUSTRIES",
+      null,
+      "/industries",
+    ],
+    [
+      mock,
+      "export const VERIFIED_PORTFOLIO",
+      "export const CORE_SERVICES",
+      "/portfolio",
+    ],
+    [
+      mock,
+      "export const CORE_SOLUTIONS",
+      "export const CORE_INDUSTRIES",
+      "/solutions",
+    ],
+    [
+      mock,
+      "export const INSIGHTS_ARTICLES",
+      "export const LOCATIONS_DATA",
+      "/insights",
+    ],
+  ];
+
+  for (const [source, start, end, prefix] of groups) {
+    if (!source) continue;
+
+    const section = getSection(source, start, end);
+
+    for (const slug of extractSlugs(section)) {
+      add(urls, `${prefix}/${slug}`, "data");
+    }
+  }
+
+  // Build location URLs from location records.
+  const locationSection = getSection(
+    mock,
+    "export const LOCATIONS_DATA",
+    "export const CHATBOT_KNOWLEDGE_BASE",
+  );
+
   const objectRegex = /\{([^{}]*)\}/g;
 
   let objectMatch;
 
-  while ((objectMatch = objectRegex.exec(section)) !== null) {
+  while ((objectMatch = objectRegex.exec(locationSection)) !== null) {
     const objectBody = objectMatch[1];
 
-    const getValue = (key) => {
-      const escapedKey = key.replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
-
+    function getValue(key) {
       const regex = new RegExp(
-        `\\b${escapedKey}\\s*:\\s*(["'\`])([^"'\\\`]+)\\1`
+        `\\b${key}\\s*:\\s*(["'\x60])([^"'\x60]+)\\1`,
       );
 
       return objectBody.match(regex)?.[2]?.trim() || "";
-    };
+    }
 
     const slug = getValue("slug");
 
-    if (!slug) {
-      continue;
+    if (!slug) continue;
+
+    let country = getValue("country");
+    let state = getValue("state");
+    let city = getValue("city");
+
+    if (!country || !state || !city) {
+      const parts = slug.split("-").filter(Boolean);
+
+      country ||= parts[0] || "";
+      state ||= parts[1] || "";
+      city ||= parts.slice(2).join("-") || "";
     }
 
-    entries.push({
-      slug,
-      country: getValue("country"),
-      state: getValue("state"),
-      city: getValue("city"),
-    });
+    if (country && state && city) {
+      add(
+        urls,
+        `/locations/${country}/${state}/${city}`,
+        "data",
+      );
+    } else {
+      stats.warnings.push(
+        `Could not construct location URL from slug: ${slug}`,
+      );
+    }
   }
-
-  return entries;
 }
 
-/*
-|--------------------------------------------------------------------------
-| URL Helpers
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* Existing Sitemap Merge                                                     */
+/* -------------------------------------------------------------------------- */
 
-function normalizeSegment(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function validateSlug(slug, label = "slug") {
+function addExisting(urls) {
   if (
-    typeof slug !== "string" ||
-    !slug.trim() ||
-    slug.startsWith("/") ||
-    slug.includes("..") ||
-    /[?#\\]/.test(slug)
+    !INCLUDE_EXISTING ||
+    !fs.existsSync(OUTPUT)
   ) {
-    throw new Error(`Invalid ${label}: ${slug}`);
+    return;
   }
 
-  return slug
-    .split("/")
-    .map((segment) => {
-      const normalized = normalizeSegment(segment);
+  const xml = fs.readFileSync(OUTPUT, "utf8");
+  const regex = /<loc>\s*([^<]+?)\s*<\/loc>/gi;
 
-      if (!normalized) {
-        throw new Error(`Invalid ${label}: ${slug}`);
-      }
+  let match;
 
-      return normalized;
-    })
-    .join("/");
+  while ((match = regex.exec(xml)) !== null) {
+    stats.existing++;
+
+    const value = match[1]
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'");
+
+    add(urls, value, "existing");
+  }
 }
 
-function normalizePath(url) {
-  if (typeof url !== "string" || !url.startsWith("/")) {
-    throw new Error(`Invalid sitemap path: ${url}`);
-  }
-
-  if (url.includes("?") || url.includes("#") || url.includes("\\")) {
-    throw new Error(`Query strings and fragments are not allowed: ${url}`);
-  }
-
-  const normalized = url
-    .replace(/\/+/g, "/")
-    .replace(/\/+$/, "");
-
-  return normalized || "/";
-}
-
-/*
-|--------------------------------------------------------------------------
-| Location URLs
-|--------------------------------------------------------------------------
-*/
-
-function locationUrl(location) {
-  let country = normalizeSegment(location.country);
-  let state = normalizeSegment(location.state);
-  let city = normalizeSegment(location.city);
-
-  /*
-   * Fallback for existing slugs structured as:
-   * country-state-city
-   *
-   * Example:
-   * india-maharashtra-navi-mumbai-panvel
-   * becomes:
-   * /locations/india/maharashtra/navi-mumbai-panvel
-   */
-
-  if (!country || !state || !city) {
-    const parts = location.slug
-      .split("-")
-      .filter(Boolean);
-
-    country = country || parts[0] || "";
-    state = state || parts[1] || "";
-    city = city || parts.slice(2).join("-") || "";
-  }
-
-  if (!country || !state || !city) {
-    throw new Error(
-      `Invalid location data for slug: ${location.slug}`
-    );
-  }
-
-  return (
-    `/locations/${normalizeSegment(country)}` +
-    `/${normalizeSegment(state)}` +
-    `/${normalizeSegment(city)}`
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| Read Data
-|--------------------------------------------------------------------------
-*/
-
-const mockData = readFile("mockData.ts");
-const extendedData = readFile("extendedData.ts");
-
-/*
-|--------------------------------------------------------------------------
-| Services
-|--------------------------------------------------------------------------
-*/
-
-const servicesSection = extractBetween(
-  extendedData,
-  "export const ALL_22_SERVICES: ServiceItem[] = [",
-  "export const ALL_21_INDUSTRIES: IndustryItem[] = ["
-);
-
-const serviceSlugs = extractSlugs(servicesSection);
-
-/*
-|--------------------------------------------------------------------------
-| Industries
-|--------------------------------------------------------------------------
-*/
-
-const industriesSection = extractBetween(
-  extendedData,
-  "export const ALL_21_INDUSTRIES: IndustryItem[] = ["
-);
-
-const industrySlugs = extractSlugs(industriesSection);
-
-/*
-|--------------------------------------------------------------------------
-| Portfolio
-|--------------------------------------------------------------------------
-*/
-
-const portfolioSection = extractBetween(
-  mockData,
-  "export const VERIFIED_PORTFOLIO: PortfolioItem[] = [",
-  "export const CORE_SERVICES: ServiceItem[] = ALL_22_SERVICES;"
-);
-
-const portfolioSlugs = extractSlugs(portfolioSection);
-
-/*
-|--------------------------------------------------------------------------
-| Solutions
-|--------------------------------------------------------------------------
-*/
-
-const solutionsSection = extractBetween(
-  mockData,
-  "export const CORE_SOLUTIONS: SolutionItem[] = [",
-  "export const CORE_INDUSTRIES: IndustryItem[] = ALL_21_INDUSTRIES;"
-);
-
-const solutionSlugs = extractSlugs(solutionsSection);
-
-/*
-|--------------------------------------------------------------------------
-| Insights
-|--------------------------------------------------------------------------
-*/
-
-const insightsSection = extractBetween(
-  mockData,
-  "export const INSIGHTS_ARTICLES: InsightArticle[] = [",
-  "export const LOCATIONS_DATA: LocationItem[] = ["
-);
-
-const insightSlugs = extractSlugs(insightsSection);
-
-/*
-|--------------------------------------------------------------------------
-| Locations
-|--------------------------------------------------------------------------
-*/
-
-const locationsSection = extractBetween(
-  mockData,
-  "export const LOCATIONS_DATA: LocationItem[] = [",
-  "export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = ["
-);
-
-const locations = extractLocationEntries(locationsSection);
-
-/*
-|--------------------------------------------------------------------------
-| Static Public Routes
-|--------------------------------------------------------------------------
-| Keep aligned with src/routes.tsx.
-| Admin, wildcard and API routes are excluded.
-|--------------------------------------------------------------------------
-*/
-
-const staticRoutes = [
-  "/",
-  "/about",
-  "/services",
-  "/solutions",
-  "/industries",
-  "/portfolio",
-  "/technology",
-  "/ai",
-  "/cloud",
-  "/cybersecurity",
-  "/erp-crm",
-  "/mobile-app-development",
-  "/web-development",
-  "/insights",
-  "/gallery",
-  "/locations",
-  "/contact",
-  "/get-a-quote",
-  "/careers",
-  "/faq",
-  "/privacy-policy",
-  "/terms",
-  "/terms-of-service",
-  "/disclaimer",
-  "/refund-policy",
-  "/cookie-policy",
-  "/sitemap",
-];
-
-/*
-|--------------------------------------------------------------------------
-| Dynamic Routes
-|--------------------------------------------------------------------------
-*/
-
-const serviceRoutes = serviceSlugs.map(
-  (slug) => `/services/${validateSlug(slug, "service slug")}`
-);
-
-const solutionRoutes = solutionSlugs.map(
-  (slug) => `/solutions/${validateSlug(slug, "solution slug")}`
-);
-
-const industryRoutes = industrySlugs.map(
-  (slug) => `/industries/${validateSlug(slug, "industry slug")}`
-);
-
-const portfolioRoutes = portfolioSlugs.map(
-  (slug) => `/portfolio/${validateSlug(slug, "portfolio slug")}`
-);
-
-const insightRoutes = insightSlugs.map(
-  (slug) => `/insights/${validateSlug(slug, "insight slug")}`
-);
-
-const locationRoutes = locations.map(locationUrl);
-
-/*
-|--------------------------------------------------------------------------
-| Final URL Set
-|--------------------------------------------------------------------------
-*/
-
-const allRoutes = [
-  ...staticRoutes,
-  ...serviceRoutes,
-  ...solutionRoutes,
-  ...industryRoutes,
-  ...portfolioRoutes,
-  ...insightRoutes,
-  ...locationRoutes,
-];
-
-const uniqueUrls = [
-  ...new Set(allRoutes.map(normalizePath)),
-].sort((a, b) => {
-  if (a === "/") return -1;
-  if (b === "/") return 1;
-
-  return a.localeCompare(b);
-});
-
-/*
-|--------------------------------------------------------------------------
-| XML Generation
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* Sitemap XML                                                                */
+/* -------------------------------------------------------------------------- */
 
 function escapeXml(value) {
   return String(value)
@@ -438,59 +542,206 @@ function escapeXml(value) {
     .replace(/'/g, "&apos;");
 }
 
-const xmlEntries = uniqueUrls
-  .map((url) => {
-    const loc = `${SITE_URL}${url}`;
+function getPriority(route) {
+  if (route === "/") return "1.0";
+
+  if (
+    /^\/(services|solutions|industries|portfolio|insights|locations)$/.test(
+      route,
+    )
+  ) {
+    return "0.8";
+  }
+
+  if (
+    /^\/(services|solutions|industries|portfolio|insights|locations)\//.test(
+      route,
+    )
+  ) {
+    return "0.7";
+  }
+
+  if (
+    /^\/(privacy-policy|terms|terms-of-service|cookie-policy|disclaimer|refund-policy)$/.test(
+      route,
+    )
+  ) {
+    return "0.3";
+  }
+
+  return "0.6";
+}
+
+function buildXml(urls) {
+  const entries = urls.map((route) => {
+    const fields = [
+      `    <loc>${escapeXml(SITE_URL + route)}</loc>`,
+    ];
+
+    if (ADD_LASTMOD) {
+      fields.push(`    <lastmod>${TODAY}</lastmod>`);
+    }
+
+    const changeFrequency =
+      route === "/" || route === "/insights"
+        ? "weekly"
+        : "monthly";
+
+    fields.push(
+      `    <changefreq>${changeFrequency}</changefreq>`,
+    );
+
+    fields.push(
+      `    <priority>${getPriority(route)}</priority>`,
+    );
 
     return [
       "  <url>",
-      `    <loc>${escapeXml(loc)}</loc>`,
+      ...fields,
       "  </url>",
     ].join("\n");
-  })
-  .join("\n");
+  });
 
-const sitemap = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  xmlEntries,
-  "</urlset>",
-  "",
-].join("\n");
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...entries,
+    "</urlset>",
+    "",
+  ].join("\n");
+}
 
-/*
-|--------------------------------------------------------------------------
-| Write Sitemap
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* Main                                                                       */
+/* -------------------------------------------------------------------------- */
 
-fs.mkdirSync(path.dirname(OUTPUT_FILE), {
-  recursive: true,
-});
+function main() {
+  if (!fs.existsSync(ROOT)) {
+    throw new Error(`Project root not found: ${ROOT}`);
+  }
 
-fs.writeFileSync(OUTPUT_FILE, sitemap, "utf8");
+  const urls = new Set();
 
-/*
-|--------------------------------------------------------------------------
-| Summary
-|--------------------------------------------------------------------------
-*/
+  for (const directory of SCAN_DIRS) {
+    for (const file of walk(directory)) {
+      stats.files++;
 
-console.log("");
-console.log("========================================");
-console.log(" ADYANTA SITEMAP GENERATOR");
-console.log("========================================");
-console.log(`Services    : ${serviceSlugs.length}`);
-console.log(`Solutions   : ${solutionSlugs.length}`);
-console.log(`Industries  : ${industrySlugs.length}`);
-console.log(`Portfolio   : ${portfolioSlugs.length}`);
-console.log(`Insights    : ${insightSlugs.length}`);
-console.log(`Locations   : ${locationRoutes.length}`);
-console.log(`Static      : ${staticRoutes.length}`);
-console.log("----------------------------------------");
-console.log(`TOTAL URLs  : ${uniqueUrls.length}`);
-console.log("----------------------------------------");
-console.log(`Output      : ${OUTPUT_FILE}`);
-console.log(`Site URL    : ${SITE_URL}`);
-console.log("========================================");
-console.log("");
+      try {
+        const source = fs.readFileSync(file, "utf8");
+
+        scanSource(source, file, urls);
+      } catch (error) {
+        stats.warnings.push(
+          `Failed to scan ${file}: ${error.message}`,
+        );
+      }
+    }
+  }
+
+  addDataRoutes(urls);
+  addExisting(urls);
+
+  // Important public pages: fallback in case they are not linked in source.
+  const baseline = [
+    "/",
+    "/about",
+    "/services",
+    "/solutions",
+    "/industries",
+    "/portfolio",
+    "/technology",
+    "/ai",
+    "/cloud",
+    "/cybersecurity",
+    "/erp-crm",
+    "/mobile-app-development",
+    "/web-development",
+    "/insights",
+    "/gallery",
+    "/locations",
+    "/contact",
+    "/get-a-quote",
+    "/careers",
+    "/faq",
+    "/privacy-policy",
+    "/terms",
+    "/terms-of-service",
+    "/disclaimer",
+    "/refund-policy",
+    "/cookie-policy",
+    "/sitemap",
+  ];
+
+  for (const route of baseline) {
+    add(urls, route, "route");
+  }
+
+  const sortedUrls = [...urls].sort((a, b) => {
+    if (a === "/") return -1;
+    if (b === "/") return 1;
+
+    return a.localeCompare(b);
+  });
+
+  fs.mkdirSync(path.dirname(OUTPUT), {
+    recursive: true,
+  });
+
+  const temporaryFile = `${OUTPUT}.tmp`;
+
+  fs.writeFileSync(
+    temporaryFile,
+    buildXml(sortedUrls),
+    "utf8",
+  );
+
+  // Replace the old sitemap only after the new file is written.
+  fs.renameSync(temporaryFile, OUTPUT);
+
+  console.log("");
+  console.log("==============================================");
+  console.log(" ADYANTA ADVANCED SITEMAP GENERATOR");
+  console.log("==============================================");
+  console.log(`Site URL              : ${SITE_URL}`);
+  console.log(`Source files scanned  : ${stats.files}`);
+  console.log(`Route declarations    : ${stats.routes}`);
+  console.log(`Frontend links        : ${stats.links}`);
+  console.log(`Data-driven routes    : ${stats.data}`);
+  console.log(`Existing sitemap URLs : ${stats.existing}`);
+  console.log(`Excluded candidates   : ${stats.excluded}`);
+  console.log(`Duplicate candidates  : ${stats.duplicates}`);
+  console.log("----------------------------------------------");
+  console.log(`TOTAL UNIQUE URLS     : ${sortedUrls.length}`);
+  console.log(`Output                : ${OUTPUT}`);
+  console.log("==============================================");
+
+  if (stats.warnings.length) {
+    console.log("");
+    console.log("Warnings (review if relevant):");
+
+    for (
+      const warning of [...new Set(stats.warnings)].slice(0, 40)
+    ) {
+      console.log(` - ${warning}`);
+    }
+
+    if (stats.warnings.length > 40) {
+      console.log(
+        ` - ...and ${stats.warnings.length - 40} more`,
+      );
+    }
+  }
+
+  console.log("");
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(
+    "\nSitemap generation failed:",
+    error?.stack || error,
+  );
+
+  process.exitCode = 1;
+}
