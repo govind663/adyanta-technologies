@@ -65,7 +65,7 @@ import NotFound from '@/pages/NotFound';
 // Admin CMS, CRM and analytics pages
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminVisitorAnalyticsPage } from '@/pages/admin/AdminVisitorAnalyticsPage';
+import AdminVisitorAnalyticsPage from '@/pages/admin/AdminVisitorAnalyticsPage';
 import { AdminLeadsPage } from '@/pages/admin/AdminLeadsPage';
 import { AdminContentPage } from '@/pages/admin/AdminContentPage';
 import { AdminChatbotKbPage } from '@/pages/admin/AdminChatbotKbPage';

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type AnalyticsStats = {
   total_visitors?: number;
@@ -89,7 +90,10 @@ function formatNumber(value: unknown): string {
 }
 
 function formatDuration(value: unknown): string {
-  const seconds = Math.max(0, Math.floor(Number(value) || 0));
+  const parsedSeconds = Number(value);
+  const seconds = Number.isFinite(parsedSeconds)
+    ? Math.max(0, Math.floor(parsedSeconds))
+    : 0;
 
   if (seconds < 60) {
     return `${seconds}s`;
@@ -120,12 +124,21 @@ function formatDate(value?: string | null): string {
   if (Number.isNaN(date.getTime())) return "—";
 
   return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "short",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
 }
 
 function formatPercent(value: unknown): string {
@@ -359,7 +372,7 @@ function SectionCard({
 }: {
   title: string;
   subtitle?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -493,7 +506,7 @@ function DataTable({
   isEmpty,
 }: {
   headers: string[];
-  children: React.ReactNode;
+  children: ReactNode;
   empty: string;
   isEmpty: boolean;
 }) {
@@ -522,6 +535,7 @@ function DataTable({
 
 export default function AdminVisitorAnalyticsPage() {
   const [dateRange, setDateRange] = useState("7");
+  const [refreshKey, setRefreshKey] = useState(0);
   const [stats, setStats] = useState<AnalyticsStats>({});
   const [sessions, setSessions] = useState<AnalyticsSession[]>([]);
   const [events, setEvents] = useState<AnalyticsEvent[]>([]);
@@ -535,69 +549,22 @@ export default function AdminVisitorAnalyticsPage() {
 
     if (dateRange !== "all") {
       const days = Math.max(1, Number(dateRange) || 7);
-      const start = new Date();
+      const end = new Date();
+      const start = new Date(end);
 
       start.setDate(start.getDate() - (days - 1));
       start.setHours(0, 0, 0, 0);
 
-      params.set("start_date", start.toISOString().slice(0, 10));
-      params.set("end_date", new Date().toISOString().slice(0, 10));
+      params.set("start_date", formatLocalDate(start));
+      params.set("end_date", formatLocalDate(end));
     }
 
     const query = params.toString();
-
     return query ? `?${query}` : "";
   }, [dateRange]);
 
-  const loadAnalytics = useCallback(async () => {
-    const controller = new AbortController();
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const [
-        statsResponse,
-        sessionsResponse,
-        eventsResponse,
-        pagesResponse,
-      ] = await Promise.all([
-        apiGet<DashboardResponse>(
-          `${API_BASE}/stats${queryString}`,
-          controller.signal,
-        ),
-        apiGet<PaginatedResponse<AnalyticsSession>>(
-          `${API_BASE}/sessions${queryString}`,
-          controller.signal,
-        ),
-        apiGet<PaginatedResponse<AnalyticsEvent>>(
-          `${API_BASE}/events${queryString}`,
-          controller.signal,
-        ),
-        apiGet<PaginatedResponse<AnalyticsPage>>(
-          `${API_BASE}/pages${queryString}`,
-          controller.signal,
-        ),
-      ]);
-
-      setStats(getStats(statsResponse));
-      setSessions(getRows<AnalyticsSession>(sessionsResponse));
-      setEvents(getRows<AnalyticsEvent>(eventsResponse));
-      setPages(getRows<AnalyticsPage>(pagesResponse));
-      setLastUpdated(new Date());
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") {
-        return;
-      }
-
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
-
-    return () => controller.abort();
-  }, [queryString]);
-
+  // One effect owns all loading so date changes, refresh, and retry share
+  // the same request/cancellation path and cannot start duplicate fetches.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -606,29 +573,27 @@ export default function AdminVisitorAnalyticsPage() {
       setError("");
 
       try {
-        const [
-          statsResponse,
-          sessionsResponse,
-          eventsResponse,
-          pagesResponse,
-        ] = await Promise.all([
-          apiGet<DashboardResponse>(
-            `${API_BASE}/stats${queryString}`,
-            controller.signal,
-          ),
-          apiGet<PaginatedResponse<AnalyticsSession>>(
-            `${API_BASE}/sessions${queryString}`,
-            controller.signal,
-          ),
-          apiGet<PaginatedResponse<AnalyticsEvent>>(
-            `${API_BASE}/events${queryString}`,
-            controller.signal,
-          ),
-          apiGet<PaginatedResponse<AnalyticsPage>>(
-            `${API_BASE}/pages${queryString}`,
-            controller.signal,
-          ),
-        ]);
+        const [statsResponse, sessionsResponse, eventsResponse, pagesResponse] =
+          await Promise.all([
+            apiGet<DashboardResponse>(
+              `${API_BASE}/stats${queryString}`,
+              controller.signal,
+            ),
+            apiGet<PaginatedResponse<AnalyticsSession>>(
+              `${API_BASE}/sessions${queryString}`,
+              controller.signal,
+            ),
+            apiGet<PaginatedResponse<AnalyticsEvent>>(
+              `${API_BASE}/events${queryString}`,
+              controller.signal,
+            ),
+            apiGet<PaginatedResponse<AnalyticsPage>>(
+              `${API_BASE}/pages${queryString}`,
+              controller.signal,
+            ),
+          ]);
+
+        if (controller.signal.aborted) return;
 
         setStats(getStats(statsResponse));
         setSessions(getRows<AnalyticsSession>(sessionsResponse));
@@ -636,10 +601,7 @@ export default function AdminVisitorAnalyticsPage() {
         setPages(getRows<AnalyticsPage>(pagesResponse));
         setLastUpdated(new Date());
       } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") {
-          return;
-        }
-
+        if (controller.signal.aborted) return;
         setError(getErrorMessage(err));
       } finally {
         if (!controller.signal.aborted) {
@@ -649,9 +611,8 @@ export default function AdminVisitorAnalyticsPage() {
     }
 
     void load();
-
     return () => controller.abort();
-  }, [queryString]);
+  }, [queryString, refreshKey]);
 
   const totalVisitors = getMetric(stats, [
     "unique_visitors",
@@ -690,15 +651,19 @@ export default function AdminVisitorAnalyticsPage() {
   const conversionRate = getMetric(stats, ["conversion_rate"]);
 
   const deviceBreakdown = (
-    stats.device_breakdown ?? stats.devices ?? []
+    Array.isArray(stats.device_breakdown)
+      ? stats.device_breakdown
+      : Array.isArray(stats.devices)
+        ? stats.devices
+        : []
   ) as Array<Record<string, unknown>>;
 
   const trafficSources = (
-    stats.traffic_sources ?? []
+    Array.isArray(stats.traffic_sources) ? stats.traffic_sources : []
   ) as Array<Record<string, unknown>>;
 
   const topPages = (
-    stats.top_pages?.length
+    Array.isArray(stats.top_pages) && stats.top_pages.length > 0
       ? stats.top_pages
       : pages.map((page) => ({
           page_path: page.page_path ?? page.page_url ?? "Unknown",
@@ -711,7 +676,11 @@ export default function AdminVisitorAnalyticsPage() {
   ) as Array<Record<string, unknown>>;
 
   const dailyStats = (
-    stats.daily_stats ?? stats.daily ?? []
+    Array.isArray(stats.daily_stats)
+      ? stats.daily_stats
+      : Array.isArray(stats.daily)
+        ? stats.daily
+        : []
   ) as Array<Record<string, unknown>>;
 
   const sessionRows = sessions.slice(0, 10);
@@ -751,7 +720,7 @@ export default function AdminVisitorAnalyticsPage() {
 
             <button
               type="button"
-              onClick={() => void loadAnalytics()}
+              onClick={() => setRefreshKey((key) => key + 1)}
               disabled={loading}
               className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -762,7 +731,7 @@ export default function AdminVisitorAnalyticsPage() {
 
         {lastUpdated && !loading && !error && (
           <p className="text-xs text-slate-500">
-            Last updated: {lastUpdated.toLocaleTimeString("en-IN")}
+            Last updated: {lastUpdated.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}
           </p>
         )}
 
@@ -780,7 +749,7 @@ export default function AdminVisitorAnalyticsPage() {
 
             <button
               type="button"
-              onClick={() => void loadAnalytics()}
+              onClick={() => setRefreshKey((key) => key + 1)}
               className="mt-3 rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-100"
             >
               Try again
@@ -1032,7 +1001,7 @@ export default function AdminVisitorAnalyticsPage() {
                 </td>
 
                 <td className="px-3 py-4">
-                  {Boolean(event.is_conversion) ? (
+                  {event.is_conversion === true || event.is_conversion === 1 ? (
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                       {event.conversion_type ?? "Yes"}
                     </span>

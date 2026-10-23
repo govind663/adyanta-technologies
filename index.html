@@ -1,12 +1,149 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+
+<!doctype html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- ========================================
+         ADYANTA TECHNOLOGIES - BRANDING & SEO
+    ========================================= -->
+
+    <title>ADYANTA Technologies Pvt. Ltd. | From Origin to Infinity</title>
+
+    <meta
+      name="description"
+      content="ADYANTA Technologies Pvt. Ltd. — From Origin to Infinity. Explore our technology solutions, digital services, and business capabilities."
+    />
+
+    <meta name="author" content="ADYANTA Technologies Pvt. Ltd." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- ========================================
+         CANONICAL URL
+    ========================================= -->
+
+    <link
+      id="canonical-url"
+      rel="canonical"
+      href="https://adyanta.shivshaktiequipments.com/"
+    />
+
+    <!-- ========================================
+         SOCIAL SHARING - OPEN GRAPH
+    ========================================= -->
+
+    <meta
+      property="og:title"
+      content="ADYANTA Technologies Pvt. Ltd. | From Origin to Infinity"
+    />
+
+    <meta
+      property="og:description"
+      content="Discover ADYANTA Technologies Pvt. Ltd. and our technology solutions and digital business services."
+    />
+
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:site_name"
+      content="ADYANTA Technologies Pvt. Ltd."
+    />
+    <meta property="og:locale" content="en_IN" />
+
+    <meta
+      id="og-url"
+      property="og:url"
+      content="https://adyanta.shivshaktiequipments.com/"
+    />
+
+    <!-- ========================================
+         DYNAMIC CANONICAL URL
+         Removes query parameters and fragments.
+    ========================================= -->
+
+    <script>
+      (function () {
+        var productionOrigin =
+          "https://adyanta.shivshaktiequipments.com";
+
+        var currentUrl = new URL(window.location.href);
+
+        // Keep canonical URLs on the official production domain.
+        if (currentUrl.origin !== productionOrigin) {
+          return;
+        }
+
+        // Remove tracking parameters and URL fragments.
+        currentUrl.search = "";
+        currentUrl.hash = "";
+
+        // Normalize trailing slashes, except on the homepage.
+        if (currentUrl.pathname !== "/") {
+          currentUrl.pathname = currentUrl.pathname.replace(/\/+$/, "");
+        }
+
+        var canonical = document.getElementById("canonical-url");
+        var ogUrl = document.getElementById("og-url");
+
+        if (canonical) {
+          canonical.href = currentUrl.href;
+        }
+
+        if (ogUrl) {
+          ogUrl.content = currentUrl.href;
+        }
+      })();
+    </script>
+
+    <!-- ========================================
+         GOOGLE FONTS
+    ========================================= -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- ========================================
+         GOOGLE ANALYTICS 4
+         Measurement ID: G-WVSZCBE5B4
+    ========================================= -->
+
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-WVSZCBE5B4"
+    ></script>
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+
+      gtag("js", new Date());
+
+      gtag("config", "G-WVSZCBE5B4");
+    </script>
   </head>
-  <body>
+
+  <body class="bg-background text-foreground antialiased selection:bg-amber-500/30">
+    <!-- React Application Root -->
     <div id="root"></div>
+
+    <!-- React + Vite Entry Point -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
