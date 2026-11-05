@@ -83,7 +83,7 @@ const getLogoUrl = (): string => {
     return `${getSiteUrl()}/images/logo/logo-dark.svg`;
   }
 
-  return `${PRODUCTION_URL}/assets/images/logo-mark.png`;
+  return `${PRODUCTION_URL}/assets/images/logo-dark.png`;
 };
 
 /**

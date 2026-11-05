@@ -203,7 +203,7 @@ export const ContactPage: React.FC = () => {
         url: `${SITE_URL}/`,
         telephone: COMPANY_INFO.phone,
         email: COMPANY_INFO.email,
-        logo: `${SITE_URL}/assets/images/logo-mark.png`,
+        logo: `${SITE_URL}/assets/images/logo-dark.png`,
       },
       {
         "@type": "LocalBusiness",
@@ -215,7 +215,7 @@ export const ContactPage: React.FC = () => {
           "ADYANTA Technologies provides custom software development, web and mobile applications, enterprise solutions, ERP, CRM, AI automation, cloud, DevOps, cybersecurity and digital transformation services.",
         telephone: COMPANY_INFO.phone,
         email: COMPANY_INFO.email,
-        image: `${SITE_URL}/assets/images/logo-mark.png`,
+        image: `${SITE_URL}/assets/images/logo-dark.png`,
         address: {
           "@type": "PostalAddress",
           streetAddress: "Mansarover Complex, Sector-34, Kamothe",
@@ -310,7 +310,7 @@ export const ContactPage: React.FC = () => {
         description="Contact ADYANTA Technologies Pvt. Ltd. in Kamothe, Navi Mumbai for custom software, websites, mobile apps, ERP, CRM, AI automation, cloud, cybersecurity and digital transformation."
         canonicalPath="/contact"
         type="website"
-        ogImage={`${SITE_URL}/assets/images/logo-mark.png`}
+        ogImage={`${SITE_URL}/assets/images/logo-dark.png`}
         ogImageAlt="ADYANTA Technologies Pvt. Ltd. - From Origin to Infinity"
       />
 

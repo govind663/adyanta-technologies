@@ -1,58 +1,161 @@
+
+# ============================================================================
+# ADYANTA TECHNOLOGIES PVT. LTD.
+# Laravel Public Directory Configuration
+# Location: project-root/public/.htaccess
+# Apache 2.4+
+# ============================================================================
+
+Options -Indexes -MultiViews
+
+DirectoryIndex index.php
+
 <IfModule mod_rewrite.c>
-
-    # ---------------------------------------------------------
-    # Disable MultiViews and directory listing
-    # ---------------------------------------------------------
-    <IfModule mod_negotiation.c>
-        Options -MultiViews -Indexes
-    </IfModule>
-
     RewriteEngine On
+    RewriteBase /
 
-    # ---------------------------------------------------------
-    # Preserve Authorization header
-    # Required for Bearer/API authentication
-    # ---------------------------------------------------------
+    # 1. Preserve Authorization header for Sanctum / Bearer tokens
+
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # ---------------------------------------------------------
-    # Preserve X-XSRF-TOKEN header
-    # ---------------------------------------------------------
-    RewriteCond %{HTTP:x-xsrf-token} .
+    # 2. Preserve XSRF token
+
+    RewriteCond %{HTTP:X-XSRF-TOKEN} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-TOKEN}]
 
-    # ---------------------------------------------------------
-    # Remove trailing slash from non-directories
-    # ---------------------------------------------------------
+    # 3. Protect hidden files except .well-known
+
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,END,NC]
+    RewriteRule ^\.well-known(?:/|$) - [END]
+
+    # 4. Block executable files inside uploaded storage
+
+    RewriteRule ^storage/.*\.(?:php[0-9]*|phtml|phar|cgi|pl|py|sh)(?:/|$) - [F,END,NC]
+
+    # 5. Laravel front controller
+    # Existing files and directories are served directly.
+    # All other requests go to Laravel index.php.
+
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
-
-    # ---------------------------------------------------------
-    # Existing files/directories
-    # ---------------------------------------------------------
-    RewriteCond %{REQUEST_FILENAME} -d [OR]
-    RewriteCond %{REQUEST_FILENAME} -f
-    RewriteRule ^ - [L]
-
-    # ---------------------------------------------------------
-    # Laravel Front Controller
-    # ---------------------------------------------------------
-    RewriteRule ^ index.php [L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [END]
 
 </IfModule>
 
-# -------------------------------------------------------------
-# Disable directory listing
-# -------------------------------------------------------------
-Options -Indexes
+# ============================================================================
+# ACCESS CONTROL
+# ============================================================================
 
-# -------------------------------------------------------------
-# Security Headers
-# -------------------------------------------------------------
+<IfModule mod_authz_core.c>
+
+    <FilesMatch "(?i)^(?:\.env(?:\..*)?|composer\.(?:json|lock)|package(?:-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|phpunit\.xml(?:\.dist)?|vite\.config\.(?:js|ts)|tsconfig(?:\.[^.]+)?\.json|artisan|\.htaccess|\.htpasswd)$">
+        Require all denied
+    </FilesMatch>
+
+    <FilesMatch "(?i)\.(?:map|sql|sqlite|db|log|bak|old|orig|save|swp|tmp|dump|tar|gz|zip)$">
+        Require all denied
+    </FilesMatch>
+
+</IfModule>
+
+# ============================================================================
+# API / PRIVATE ROUTE FLAGS
+# ============================================================================
+
+<IfModule mod_setenvif.c>
+
+    SetEnvIfNoCase Request_URI "^/api(?:/|$)" ADYANTA_API_REQUEST=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
+
+    SetEnvIfNoCase Request_URI "^/(?:admin|dashboard|account)(?:/|$)" ADYANTA_PRIVATE_ROUTE=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
+
+</IfModule>
+
+# ============================================================================
+# SECURITY RESPONSE HEADERS
+# ============================================================================
+
 <IfModule mod_headers.c>
+
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+
+    Header always set X-Robots-Tag "noindex, nofollow" env=ADYANTA_NO_INDEX
+
+    Header always set Cache-Control "no-store, private" env=ADYANTA_NO_CACHE
+
+    # HTML revalidation
+
+    <FilesMatch "(?i)\.html?$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    # CSS / JS
+
+    <FilesMatch "(?i)\.(?:css|js|mjs)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+
+    # Images / fonts
+
+    <FilesMatch "(?i)\.(?:svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+
+    # Content-hashed assets
+
+    <FilesMatch "(?i)[.-][a-z0-9_-]{8,}\.(?:css|js|mjs|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Robots and sitemap
+
+    <FilesMatch "(?i)^(?:robots\.txt|sitemap(?:-[^/]+)?\.xml)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+
 </IfModule>
+
+# ============================================================================
+# STATIC FILE EXPIRATION
+# ============================================================================
+
+<IfModule mod_expires.c>
+
+    ExpiresActive On
+
+    ExpiresByType text/html "access plus 0 seconds"
+
+    ExpiresByType text/css "access plus 1 day"
+    ExpiresByType text/javascript "access plus 1 day"
+    ExpiresByType application/javascript "access plus 1 day"
+
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/avif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+
+    ExpiresByType font/woff "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 30 days"
+    ExpiresByType application/font-woff "access plus 30 days"
+
+</IfModule>
+
+# ============================================================================
+# GZIP COMPRESSION
+# ============================================================================
+
+<IfModule mod_deflate.c>
+
+    AddOutputFilterByType DEFLATE text/plain text/html text/css text/xml text/javascript application/javascript application/x-javascript application/json application/ld+json application/xml image/svg+xml
+
+</IfModule>
+
+# ============================================================================
+# END — ADYANTA LARAVEL PUBLIC CONFIGURATION
+# ============================================================================

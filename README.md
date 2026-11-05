@@ -2,7 +2,7 @@
 
 <a href="https://adyanta.shivshaktiequipments.com/">
   <img
-    src="https://adyanta.shivshaktiequipments.com/assets/images/logo-mark.png"
+    src="https://adyanta.shivshaktiequipments.com/assets/images/logo-dark.png"
     alt="ADYANTA Technologies"
     width="120"
   />

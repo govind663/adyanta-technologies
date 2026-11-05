@@ -105,7 +105,7 @@ export const FaqPage: React.FC = () => {
         description={FAQ_DESCRIPTION}
         canonicalPath="/faq"
         type="website"
-        ogImage="/assets/images/logo-mark.png"
+        ogImage="/assets/images/logo-dark.png"
         ogImageAlt="ADYANTA Technologies - From Origin to Infinity"
       />
 
