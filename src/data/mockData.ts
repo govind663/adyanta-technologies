@@ -19,8 +19,8 @@ import {
 /* -------------------------------------------------------------------------- */
 
 const COMPANY_LOGO_URL = import.meta.env.DEV
-  ? "/images/logo/logo-dark.svg"
-  : "https://adyanta.shivshaktiequipments.com/assets/images/logo-mark.png";
+  ? "/images/logo/Adyanta Logo Water Assembly Animation.gif"
+  : "https://drive.google.com/file/d/1EK_mTySVHv_JHD3uz-28LIechkg1D_db/view?usp=sharing";
 
 export const COMPANY_INFO = {
   name: "ADYANTA Technologies Pvt. Ltd.",

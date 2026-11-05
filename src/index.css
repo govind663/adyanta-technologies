@@ -275,33 +275,70 @@
   }
 
   .text-gradient-saffron {
-    background: linear-gradient(
-      135deg,
-      #f59e0b 0%,
-      #e87517 100%
-    );
+    background: linear-gradient(135deg, #f59e0b 0%, #e87517 100%);
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .bg-navy-gradient {
-    background: linear-gradient(
-      145deg,
-      #071a3d 0%,
-      #0b2a5b 100%
-    );
+    background: linear-gradient(145deg, #071a3d 0%, #0b2a5b 100%);
   }
 
   .bg-saffron-gradient {
-    background: linear-gradient(
-      135deg,
-      #f59e0b 0%,
-      #e87517 100%
-    );
+    background: linear-gradient(135deg, #f59e0b 0%, #e87517 100%);
   }
 
   .border-saffron-subtle {
     border-color: rgba(245, 158, 11, 0.25);
+  }
+
+  /* ADYANTA social media icon animation */
+  .social-float {
+    animation: adyantaSocialFloat 3s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .social-float:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .social-float:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  .social-float:nth-child(4) {
+    animation-delay: 0.6s;
+  }
+
+  .social-float:nth-child(5) {
+    animation-delay: 0.8s;
+  }
+}
+
+@keyframes adyantaSocialFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .social-float {
+    animation: none !important;
+    will-change: auto;
   }
 }

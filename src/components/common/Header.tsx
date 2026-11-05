@@ -264,14 +264,14 @@ export const Header = () => {
               |
             </span>
 
-            <Link
+            {/* <Link
               to="/admin/login"
               className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
               aria-label="Administrator CMS login"
             >
               {renderNavIcon(NAV_ICONS.admin, "h-3.5 w-3.5")}
               <span>Admin CMS</span>
-            </Link>
+            </Link> */}
           </div>
         </div>
       </div>

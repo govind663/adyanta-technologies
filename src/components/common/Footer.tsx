@@ -164,7 +164,7 @@ export const Footer: React.FC = () => {
                   height={64}
                   loading="lazy"
                   decoding="async"
-                  className="h-16 w-16 rounded-lg bg-white/10 p-1 object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="rounded-lg bg-white/10 p-1 object-contain transition-transform duration-300 group-hover:scale-105"
                   onError={(event) => {
                     console.error(
                       "Unable to load ADYANTA logo:",
