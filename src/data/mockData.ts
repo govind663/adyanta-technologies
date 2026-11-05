@@ -17,9 +17,15 @@ import {
 /* -------------------------------------------------------------------------- */
 /* COMPANY INFORMATION                                                        */
 /* -------------------------------------------------------------------------- */
+/**
+ * Content records are inputs for page components. Search titles, meta
+ * descriptions, canonical URLs, robots directives, visible headings, JSON-LD,
+ * sitemaps, and indexability must also be implemented and validated at the
+ * rendered-route level. Do not assume this data file alone changes rankings.
+ */
 
 const COMPANY_LOGO_URL = import.meta.env.DEV
-  ? "/images/logo/Adyanta Logo Water Assembly Animation.gif"
+  ? "/images/logo/logo-icon.svg"
   : "https://drive.google.com/file/d/1EK_mTySVHv_JHD3uz-28LIechkg1D_db/view?usp=sharing";
 
 export const COMPANY_INFO = {
@@ -51,10 +57,45 @@ export const COMPANY_INFO = {
   },
 
   mission:
-    "Empowering enterprises, government organizations, municipal bodies, and forward-thinking businesses with secure digital platforms, e-governance systems, custom software, AI automation, cloud infrastructure, and scalable software architectures.",
+    "ADYANTA Technologies helps public-sector organizations, municipal bodies, manufacturers, infrastructure companies, and growing businesses solve operational challenges through custom software development, e-governance platforms, enterprise web and mobile applications, ERP and CRM systems, workflow automation, AI-enabled solutions, secure integrations, and cloud engineering. Each engagement begins with understanding the business process and defining a practical technology solution.",
 
   vision:
-    "To bridge strong engineering foundations with scalable digital possibilities by delivering secure, measurable, and future-ready technology solutions from origin to infinity.",
+    "To become a trusted technology engineering partner for organizations building dependable digital services and modern business operations. ADYANTA's vision is to connect strong engineering foundations with useful, secure, and maintainable digital products — from origin to infinity.",
+};
+
+/**
+ * Editorial entity profile for company/about content and AI-assisted discovery.
+ * Render only the fields that are relevant to the page; keep them consistent
+ * with the visible company information and verified business records.
+ */
+export const COMPANY_ENTITY_PROFILE = {
+  entityName: "ADYANTA Technologies Pvt. Ltd.",
+  alternateName: "ADYANTA Technologies",
+  tagline: "FROM ORIGIN TO INFINITY",
+  entityDescription:
+    "ADYANTA Technologies Pvt. Ltd. is a software engineering and technology solutions company headquartered in Kamothe, Panvel, Maharashtra, India. Its listed capabilities cover custom software development, enterprise web applications, mobile app development, Laravel and PHP engineering, ERP and CRM platforms, HRMS, e-governance systems, AI solutions, workflow automation, API integration, cloud and DevOps, cybersecurity, and application modernization.",
+  primaryAudience: [
+    "Municipal corporations and public-sector organizations",
+    "Manufacturers, process-equipment companies, and EPC businesses",
+    "Real-estate and infrastructure organizations",
+    "SMEs, growing businesses, and enterprise teams",
+    "Technology startups and product companies",
+  ],
+  primaryMarkets: [
+    "Panvel and Navi Mumbai",
+    "Mumbai Metropolitan Region and Maharashtra",
+    "Pan-India remote project delivery",
+    "International remote engagements where scope and availability are confirmed",
+  ],
+  positioning:
+    "Business-first technology engineering: understand the workflow, define the architecture, build the right digital system, integrate it with approved tools, and support a maintainable release.",
+  differentiators: [
+    "Business workflow discovery before solution design",
+    "Custom platforms shaped around departments, roles, approvals, and data",
+    "Public-sector, municipal, industrial, and enterprise use-case experience represented in the supplied portfolio",
+    "Practical integration, security, testing, deployment, and documentation considerations",
+    "Phased delivery options based on project scope and operational priorities",
+  ],
 };
 
 /* -------------------------------------------------------------------------- */
@@ -66,9 +107,10 @@ export const COMPANY_INFO = {
  * by project detail pages, navigation, related content, and SEO metadata.
  *
  * Note:
- * The verified flags below reflect the supplied data. Confirm each project,
- * client relationship, and live URL before using these flags as public proof
- * of independent verification.
+ * The verified flags are preserved from the supplied source data; this file
+ * does not independently audit client relationships, project delivery, current
+ * ownership, integrations, or live URLs. Obtain client approval and verify each
+ * claim before presenting it as independent proof or publishing sensitive detail.
  */
 
 export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
@@ -88,13 +130,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Accessible Web Design",
     ],
     shortSummary:
-      "Municipal web portal for civic information, municipal notices, tender publications, departmental information, and digital public resources.",
+      "Municipal information and e-governance portal for civic notices, public information, tender publications, department directories, and digital access to municipal resources.",
     businessProblem:
-      "Citizens and administrative teams needed a centralized digital platform for civic communications, public notices, tender information, departmental information, and online access to municipal resources.",
+      "Municipal information can be distributed across departments, notices, documents, and separate communication channels. Citizens and businesses need a clear place to find current civic information, while authorized staff need a manageable publishing process for notices, tenders, and departmental content.",
     projectObjective:
-      "Develop a centralized, secure, accessible, and scalable municipal web platform supporting transparent public information delivery and digital citizen engagement.",
+      "Create a centralized municipal web presence that organizes civic information and supports accessible public communication, structured content publishing, tender discovery, and departmental information across desktop and mobile devices.",
     solutionDelivered:
-      "E-governance CMS concept covering role-based publishing permissions, multilingual content publishing, tender archive management, departmental directories, citizen communication workflows, and responsive interfaces.",
+      "The portfolio record describes a municipal portal built around a content-management workflow, role-based publishing permissions, multilingual content publishing, tender archive management, departmental directories, citizen communication workflows, and responsive public-facing pages. The implementation details shown here should be read alongside the live project and the responsible organization’s own information.",
     modules: [
       "Civic Notice Board",
       "E-Tender Repository",
@@ -103,7 +145,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Accessible UI/UX",
     ],
     workflow:
-      "Authorized municipal officer creates content -> Designated authority reviews and approves it -> Content is published immediately or on schedule -> Citizens access the information through responsive web interfaces.",
+      "Authorized municipal officer prepares a notice or public-information update -> Designated reviewer checks the content -> Approved material is published or scheduled -> Citizens and businesses browse notices, tender information, and department resources through the public portal.",
     integrations: [
       "Municipal Document Repository",
       "Public Notice Archive",
@@ -130,13 +172,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Document Verification",
     ],
     shortSummary:
-      "Digital Fire NOC workflow covering building-plan submission, document scrutiny, fire safety inspection, departmental review, application tracking, and certificate issuance.",
+      "Fire NOC application-management system covering building-plan submissions, supporting documents, scrutiny, inspection scheduling, departmental review, application tracking, and certificate workflows.",
     businessProblem:
-      "Manual building-plan inspection, paper-based Fire NOC submissions, fragmented document verification, and limited application visibility could create delays for architects, developers, property owners, and departmental teams.",
+      "Fire safety approval processes involve drawings, supporting documents, fee details, scrutiny, inspections, and decisions by authorized personnel. Paper-heavy or disconnected steps can make it harder for applicants to understand application status and for departments to coordinate reviews.",
     projectObjective:
-      "Digitize the Fire NOC lifecycle from online architect submission and document scrutiny through field inspection, departmental approval, and certificate issuance.",
+      "Digitize the stated Fire NOC lifecycle so applicants and departmental users can move through document submission, scrutiny, inspection, review, and certificate processing with clearer status visibility and traceable administrative actions.",
     solutionDelivered:
-      "Digital Fire NOC workflow covering structured application processing, document uploads, fee calculation, inspection scheduling, officer review, audit trails, and certificate generation.",
+      "The project record describes a Laravel-based workflow with structured applications, drawing and document uploads, fee calculation, inspection scheduling, officer review, audit trails, and certificate generation. The listed modules include architect plan upload, scrutiny and inspection, fee calculation, digital certificate generation, and application history.",
     modules: [
       "Architect Plan Upload",
       "Scrutiny & Inspection Workflow",
@@ -145,7 +187,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Application Audit Trail",
     ],
     workflow:
-      "Architect submits building drawings and supporting documents -> Department assigns an inspection officer -> Inspection findings are recorded -> Authorized officer reviews the application -> Approved Fire NOC is issued.",
+      "Architect or applicant submits building plans and required documents -> Department reviews the submission and assigns the relevant inspection step -> Inspection findings are recorded -> Authorized personnel evaluate the application -> The application proceeds to approval, clarification, or rejection under the applicable departmental process.",
     integrations: [
       "Payment Gateway",
       "SMS Alert Engine",
@@ -171,13 +213,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Direct Benefit Transfer Pipeline",
     ],
     shortSummary:
-      "Citizen-facing disability welfare registration and financial assistance platform for online applications, document verification, municipal review, and benefit tracking.",
+      "Citizen-facing disability welfare application portal for registration, document submission, verification, municipal review, beneficiary records, grievance support, and benefit-status tracking.",
     businessProblem:
-      "Persons with disabilities and their families may face physical visits, manual documentation, queues, and limited application visibility when applying for municipal welfare assistance.",
+      "Welfare applicants and their families may face repeated visits, physical paperwork, and uncertainty about application progress. Municipal teams also need a consistent way to review submitted records, coordinate field verification, and maintain beneficiary information with appropriate access controls.",
     projectObjective:
-      "Create an accessible, mobile-first welfare application platform supporting registration, document verification, field review, municipal approval, and benefit tracking.",
+      "Provide an accessible, mobile-first digital workflow for eligible applicants and municipal staff, covering registration, supporting documents, verification, departmental review, and status visibility.",
     solutionDelivered:
-      "Bilingual citizen welfare portal covering accessible registration, document submission, verification workflows, beneficiary tracking, grievance support, and administrative dashboards.",
+      "The supplied project record describes a bilingual citizen portal with accessible registration, document uploads, verification stages, beneficiary tracking, grievance support, and administrative dashboards. Listed modules include UDID-related verification, scheme selection, bank-detail submission, field-verification views, and disbursement-status tracking.",
     modules: [
       "UDID Verification",
       "Welfare Scheme Selector",
@@ -186,7 +228,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Disbursement Tracking",
     ],
     workflow:
-      "Beneficiary submits registration and supporting information -> Ward officer verifies documents -> Application moves through departmental review -> Authorized committee processes the sanction -> Benefit status is tracked digitally.",
+      "Applicant submits registration details and required documents -> Authorized ward or departmental personnel review the records -> Field verification and any clarification are handled through the configured workflow -> The authorized body processes the application -> The applicant's status is updated according to the portal's permitted process.",
     integrations: [
       "Aadhaar Validation",
       "Bank Account Verification Service",
@@ -211,13 +253,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "QR Verification",
     ],
     shortSummary:
-      "Online marriage registration workflow supporting application submission, appointment scheduling, witness document verification, statutory processing, and certificate management.",
+      "Online marriage-registration workflow for applicant and witness information, supporting documents, preliminary scrutiny, appointment scheduling, notice-period tracking, registrar review, and certificate management.",
     businessProblem:
-      "Applicants and witnesses may need repeated physical visits for document submission, verification, appointment coordination, and certificate collection.",
+      "Marriage registration involves information from applicants and witnesses, document checks, appointment coordination, statutory steps, and record maintenance. Poorly coordinated submissions can lead to avoidable follow-up and uncertainty about the next required action.",
     projectObjective:
-      "Move eligible registration activities online while providing structured document verification, appointment scheduling, application tracking, and certificate generation.",
+      "Organize eligible registration activities in a digital workflow that guides applicants through submission while helping authorized municipal staff review documents, schedule registrar activity, and manage records.",
     solutionDelivered:
-      "Digital marriage registration workflow covering applicant and witness document management, preliminary scrutiny, registrar scheduling, notice-period tracking, and QR-verifiable certificates.",
+      "The project record describes a Laravel and MySQL registration platform with a secure document repository, applicant and witness document handling, preliminary scrutiny, registrar scheduling, notice-period tracking, and QR-verifiable certificate functionality, subject to the applicable statutory process.",
     modules: [
       "Applicant & Witness Document Vault",
       "Registrar Appointment Scheduler",
@@ -225,7 +267,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "QR-Coded Certificate Generator",
     ],
     workflow:
-      "Applicant submits marriage registration information -> Supporting documents are reviewed -> Registrar appointment is scheduled -> Statutory verification is completed -> Certificate is issued according to the applicable process.",
+      "Applicant enters registration details and witness information -> Supporting documents are submitted for preliminary review -> The registrar appointment and notice-period steps are managed as required -> Authorized verification is completed -> The record and certificate are made available according to the applicable process and access permissions.",
     integrations: [
       "SMS Gateway",
       "Municipal Public Record Registry",
@@ -250,13 +292,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Role-Based Access Control",
     ],
     shortSummary:
-      "Digital marriage permission and registration workflow for online applications, statutory documentation, verification, objection handling, registrar processing, and record management.",
+      "Municipal marriage-permission and registration workflow for online declarations, affidavits, supporting records, objection-period handling, registrar verification, and digital certificate records.",
     businessProblem:
-      "Municipal registry teams needed a standardized digital workflow for processing marriage applications, affidavits, supporting documents, objections, and official records.",
+      "Registry teams handle declarations, affidavits, supporting documents, objections, hearings, and official records. A structured digital process can make application stages and authorized actions easier to manage across applicants, ward-level staff, and registrar functions.",
     projectObjective:
-      "Create a structured civil registration platform supporting application tracking, administrative reporting, ward-level processing, and digital record management.",
+      "Provide a consistent online application and administrative workflow for the stated civil-registration process, including status tracking, document scrutiny, objection handling, registrar review, and controlled record access.",
     solutionDelivered:
-      "Registration portal concept with guided application stages, objection tracking, registrar verification, role-based administrative access, and a digital certificate repository.",
+      "The supplied project record describes a Laravel-based registration workflow with guided application stages, document handling, objection tracking, registrar verification, role-based administrative access, and a digital certificate repository. The record identifies these as the platform's stated modules and workflow capabilities.",
     modules: [
       "Online Application Wizard",
       "Objection Period Workflow",
@@ -264,7 +306,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Digital Certificate Repository",
     ],
     workflow:
-      "Citizen submits an online declaration -> Supporting documents undergo verification -> Registrar reviews the application or conducts the required hearing -> Official record is finalized -> Certificate is stored and made available according to permissions.",
+      "Applicant submits the declaration and supporting records -> Authorized staff review the documents -> Any objection or hearing stage is handled under the applicable rules -> The registrar completes the required verification -> The finalized record and certificate are managed through role-controlled access.",
     integrations: [
       "Government Document Locker Integration",
       "SMS Alerts",
@@ -289,13 +331,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Geo-tagging",
     ],
     shortSummary:
-      "Digital festival and pandal registration workflow for event applications, multi-agency reviews, civic permissions, and coordinated event clearance.",
+      "Digital festival and pandal application workflow for event details, location information, multi-department reviews, safety-related checks, and coordinated civic clearance processing.",
     businessProblem:
-      "Festival organizers require coordination across municipal departments and relevant agencies for permissions, safety reviews, traffic considerations, and event-related clearances.",
+      "Festival and pandal applications can require coordination between organizers, ward-level personnel, municipal teams, fire services, traffic authorities, and other relevant agencies. Disconnected communication makes it difficult to see which department has reviewed an application and what action remains.",
     projectObjective:
-      "Create a centralized digital workflow consolidating festival registration and multi-agency reviews into a structured administrative system.",
+      "Create a centralized application and review workflow that organizes festival information and supports coordinated routing among the relevant municipal and agency stakeholders.",
     solutionDelivered:
-      "Unified application workflow connecting ward officers, fire services, traffic authorities, and relevant departments through coordinated digital reviews.",
+      "The project record describes a React and Laravel API-based application workflow with a single-window submission, multi-agency review, consolidated NOC stages, geo-tagging, and an emergency-response registry. Actual approval requirements remain governed by the responsible authorities.",
     modules: [
       "Single-Window Application",
       "Multi-Agency Review",
@@ -303,7 +345,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Emergency Response Registry",
     ],
     workflow:
-      "Organizer submits event and pandal information -> Relevant departments conduct reviews -> Safety and administrative requirements are checked -> The application proceeds through the applicable approval workflow.",
+      "Organizer submits event and pandal information, including the relevant location details -> The application is routed to the required reviewing departments -> Authorized teams record their checks or requests for clarification -> The application progresses through the applicable clearance process -> The final status is recorded for the organizer and administrators.",
     integrations: [
       "Police Ward Mapping",
       "Fire Safety Validation Module",
@@ -328,13 +370,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "SEO Infrastructure",
     ],
     shortSummary:
-      "B2B industrial engineering platform presenting filtration, drying, reaction, and process equipment for chemical, pharmaceutical, and industrial applications.",
+      "Industrial B2B website and technical catalogue presenting process equipment, engineering applications, product specifications, project information, and enquiry pathways for industrial buyers.",
     businessProblem:
-      "Complex equipment specifications and engineering capabilities need clear digital presentation for procurement professionals, plant engineers, EPC contractors, and B2B buyers.",
+      "Industrial buyers and engineering teams need more than a general company brochure. They often evaluate equipment by application, technical specification, operating requirement, documentation, and supplier capability before initiating a procurement or engineering enquiry.",
     projectObjective:
-      "Build an industrial platform presenting equipment specifications, technical information, engineering capabilities, certifications, project references, and RFQ pathways.",
+      "Organize the company's equipment and engineering information into a searchable digital catalogue that helps engineers, procurement teams, EPC contractors, and industrial buyers assess relevant offerings and submit a structured request for quotation.",
     solutionDelivered:
-      "B2B engineering platform covering structured product catalogues, technical specification pages, engineering content, certification information, project details, and enquiry workflows.",
+      "The project record describes a React-based industrial platform with structured equipment catalogue pages, engineering specification content, technical information, certification and project-reference sections, and RFQ enquiry workflows connected to the stated engineering enquiry process.",
     modules: [
       "Equipment Catalogue",
       "Engineering Specification Sheets",
@@ -342,7 +384,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Project Gallery",
     ],
     workflow:
-      "Engineering or procurement user reviews equipment specifications -> Selects technical requirements -> Submits an RFQ -> Sales engineering team receives and processes the enquiry.",
+      "Engineer or procurement visitor explores the relevant equipment category -> Reviews available application and specification information -> Identifies the technical requirement -> Submits an RFQ or enquiry -> The enquiry is routed to the responsible sales or engineering contact for follow-up.",
     integrations: [
       "Engineering Inquiry CRM",
       "Technical Asset Delivery CDN",
@@ -367,13 +409,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Automated Renewal Alerts",
     ],
     shortSummary:
-      "Digital municipal dog registration and licensing workflow covering pet-owner registration, vaccination documentation, veterinary review, license issuance, and renewal tracking.",
+      "Municipal dog-registration and licensing workflow for pet-owner details, vaccination documents, microchip information, veterinary review, license records, and renewal reminders.",
     businessProblem:
-      "Municipal veterinary teams need structured digital records for domestic dogs, vaccination documentation, pet-owner information, licensing, and renewals.",
+      "Municipal veterinary teams need organized records for pet owners, domestic dogs, vaccination information, identification details, licensing, and renewals. Paper records and fragmented updates can make it difficult to retrieve current information during administrative review.",
     projectObjective:
-      "Implement a centralized pet registration and licensing system that improves municipal record management and digital renewal workflows.",
+      "Centralize the stated dog-registration process through an online submission and municipal review workflow, with structured pet records and a digital licensing and renewal process.",
     solutionDelivered:
-      "Pet registration portal covering pet profiles, vaccination document submission, microchip information, veterinary review, digital licensing, and renewal reminders.",
+      "The portfolio record describes a Laravel and MySQL application with pet profiles, vaccination-certificate uploads, microchip information, veterinary-officer review, digital license generation, municipal record management, and renewal notifications.",
     modules: [
       "Vaccination Certificate Upload",
       "Microchip Information",
@@ -381,7 +423,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Veterinary Officer Review",
     ],
     workflow:
-      "Pet owner registers the pet and uploads vaccination documentation -> Veterinary officer reviews the information -> Application is approved -> Municipal license is issued with renewal tracking.",
+      "Pet owner submits the dog's profile and supporting vaccination information -> Authorized veterinary personnel review the submitted details -> Any required clarification is handled -> The registration is processed under the municipal workflow -> License and renewal information are maintained in the system.",
     integrations: [
       "Municipal Licensing Ledger",
       "SMS Notification System",
@@ -405,13 +447,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Vaccination Document Validation",
     ],
     shortSummary:
-      "Municipal cat registration and licensing workflow covering pet profiles, vaccination records, document verification, veterinary review, and license issuance.",
+      "Municipal cat-registration and licensing workflow for pet profiles, owner details, vaccination documentation, veterinary review, and digital license records.",
     businessProblem:
-      "Municipal veterinary teams require structured records for domestic cats, pet ownership information, vaccination records, and licensing.",
+      "A municipal cat-licensing process requires consistent pet and owner information, supporting veterinary documents, verification, and accessible records for future reference. A structured workflow helps separate applicant submissions from authorized municipal review.",
     projectObjective:
-      "Provide an accessible registration workflow for pet owners and a structured verification and record-management system for municipal teams.",
+      "Provide a clear digital registration journey for pet owners and an organized record-verification process for the municipal veterinary team.",
     solutionDelivered:
-      "Registration workflow with pet profile management, digital document submission, vaccination verification, officer review, and municipal license generation.",
+      "The supplied project record describes a Laravel and MySQL workflow for pet-profile creation, veterinary-document submission, vaccination information review, civic-officer verification, and digital license access, with the listed payment and notification integration points subject to the live system configuration.",
     modules: [
       "Pet Profile Registry",
       "Veterinary Document Vault",
@@ -419,7 +461,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Digital License Download",
     ],
     workflow:
-      "Pet owner submits the cat's profile and supporting veterinary information -> Municipal officer reviews documentation -> Registration is approved -> Digital license is generated.",
+      "Pet owner enters the cat's profile and owner information -> Supporting veterinary documents are submitted -> Authorized municipal personnel review the record -> The registration is processed -> The digital license record is made available according to the system's access rules.",
     integrations: [
       "Civic Veterinary Registry",
       "Payment & Fee Gateway",
@@ -444,13 +486,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "High-Security Hosting",
     ],
     shortSummary:
-      "Corporate digital platform presenting data center construction, electrical infrastructure, cleanroom engineering, MEP capabilities, and critical infrastructure expertise.",
+      "Corporate website for data-center construction and critical-infrastructure engineering, presenting data halls, electrical systems, precision cooling, MEP capabilities, and enterprise consultation pathways.",
     businessProblem:
-      "Enterprise technology and data center audiences need a professional digital platform communicating complex engineering capabilities, infrastructure standards, and project expertise.",
+      "Data-center owners, enterprise technology teams, and infrastructure stakeholders assess complex engineering capability across building services, electrical infrastructure, cooling, cleanroom environments, and mission-critical delivery. A generic corporate site may not communicate these specialist service areas clearly.",
     projectObjective:
-      "Present data center construction capabilities, critical infrastructure engineering, reliability-focused delivery, technical expertise, and project capabilities through a high-performance corporate platform.",
+      "Create a structured corporate platform that explains the company's data-center and critical-infrastructure capabilities, organizes technical service information, and provides a direct path for qualified project enquiries.",
     solutionDelivered:
-      "Corporate infrastructure portal showcasing data hall engineering, electrical systems, precision cooling, mission-critical construction capabilities, and executive enquiry workflows.",
+      "The portfolio record describes a React and TypeScript corporate platform presenting data-hall engineering, electrical infrastructure, precision cooling, MEP and cleanroom-related capabilities, project information, and executive enquiry workflows.",
     modules: [
       "Infrastructure Capability Matrix",
       "Mission-Critical Engineering Showcase",
@@ -458,7 +500,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Executive Contact Form",
     ],
     workflow:
-      "Enterprise visitor reviews infrastructure capabilities -> Explores relevant engineering services -> Submits a technical consultation request -> Inquiry is routed to the appropriate team.",
+      "Enterprise visitor identifies a relevant infrastructure requirement -> Reviews the corresponding capability and service information -> Explores supporting project or technical content -> Submits a consultation enquiry -> The request is directed to the appropriate business contact.",
     integrations: [
       "Executive Sales Pipeline",
       "Confidential Inquiry Routing",
@@ -483,13 +525,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Virtual Walkthrough Integration",
     ],
     shortSummary:
-      "Real estate digital platform presenting residential and commercial developments, redevelopment projects, project details, RERA information, locations, and lead-generation workflows.",
+      "Real-estate project discovery website presenting residential and commercial developments, redevelopment information, amenities, locations, RERA-related details, and buyer enquiry journeys.",
     businessProblem:
-      "Property marketing needs a structured digital experience for communicating architecture, amenities, project documentation, compliance information, and buyer enquiries.",
+      "Property buyers and investors need to compare project information, location, amenities, design, and relevant regulatory disclosures before requesting a site visit. Real-estate businesses also need a consistent method to capture and route project-specific enquiries.",
     projectObjective:
-      "Create a property discovery platform supporting project exploration, architectural presentation, location information, compliance content, site-visit requests, and lead capture.",
+      "Organize property and development information into a project-focused digital experience that supports discovery, location research, compliance-information access, and site-visit or sales enquiries.",
     solutionDelivered:
-      "Property discovery platform featuring project galleries, site information, project details, compliance content, lead capture, and site-visit enquiry workflows.",
+      "The supplied project record describes a React and Laravel CMS-based platform with property showcases, project galleries, location information, RERA-related content, construction-progress information, lead capture, and CRM-oriented enquiry routing.",
     modules: [
       "Property Showcase",
       "RERA Information",
@@ -497,7 +539,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Construction Progress Information",
     ],
     workflow:
-      "Prospective buyer explores project information -> Reviews amenities and location -> Initiates an enquiry or site visit -> Lead is routed to the real estate sales team.",
+      "Visitor discovers a residential or commercial project -> Reviews project details, amenities, location, and available disclosures -> Chooses to enquire or request a site visit -> The enquiry is routed to the relevant real-estate sales team for follow-up.",
     integrations: [
       "Real Estate CRM Integration",
       "Interactive Map Layer",
@@ -522,13 +564,13 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Editorial Design System",
     ],
     shortSummary:
-      "Corporate interiors and architecture portfolio platform presenting commercial interiors, executive workplaces, boardrooms, design capabilities, project photography, and consultation enquiries.",
+      "Corporate portfolio website for workplace interiors and commercial architecture, presenting completed-work imagery, design capabilities, materials, sector experience, and consultation enquiries.",
     businessProblem:
-      "The company needs a digital presence that communicates corporate interiors, architecture, craftsmanship, workplace design, and its project portfolio.",
+      "Corporate clients evaluating workplace interiors and commercial architecture need to understand a firm's design approach, project range, material choices, craftsmanship, and sector relevance before initiating a consultation.",
     projectObjective:
-      "Deliver a polished digital portfolio presenting commercial architecture, workplace interiors, materials, craftsmanship, projects, and consultation pathways.",
+      "Build an editorial-style digital portfolio that communicates the firm's commercial interior and architecture capabilities, organizes project imagery, and makes consultation enquiries easy to initiate.",
     solutionDelivered:
-      "Corporate architecture showcase with curated project galleries, material narratives, sector information, design storytelling, and consultation enquiry workflows.",
+      "The project record describes a React and TypeScript showcase with curated architectural galleries, material and craftsmanship narratives, client-sector information, high-resolution image delivery, and a consultation enquiry workflow.",
     modules: [
       "Architectural Gallery",
       "Material & Craftsmanship Narratives",
@@ -536,7 +578,7 @@ export const VERIFIED_PORTFOLIO: PortfolioItem[] = [
       "Consultation Enquiry Workflow",
     ],
     workflow:
-      "Visitor reviews the project portfolio -> Explores relevant sectors and design capabilities -> Submits a consultation or project enquiry -> The enquiry is routed to the design team.",
+      "Prospective client explores the portfolio -> Reviews projects and relevant service or sector information -> Identifies a suitable design requirement -> Submits a consultation enquiry -> The request is routed to the appropriate design contact.",
     integrations: [
       "High-Resolution Image Delivery",
       "Client Inquiry Management",
@@ -564,14 +606,14 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
     title: "E-Governance & Citizen Service Platforms",
     category: "Public Sector Technology",
     overview:
-      "E-governance platforms, statutory portals, citizen service systems, welfare application workflows, regulatory licensing systems, and municipal digital services for government departments and public-sector organizations.",
+      "ADYANTA's e-governance solution category covers citizen-service portals, municipal application systems, statutory registration workflows, welfare application platforms, regulatory licensing, public information portals, and departmental dashboards. These systems are designed around the actual service journey: citizen submission, document scrutiny, role-based departmental review, authorized decisions, status communication, and controlled record management.",
     businessImpact: [
       "Digital delivery of citizen services through centralized online workflows",
       "Application tracking and structured departmental processing",
       "Audit trails that support accountability and operational governance",
     ],
     architecture:
-      "Multi-role workflow architecture with citizen self-service interfaces, departmental dashboards, document verification, approval workflows, notifications, certificate generation, and administrative reporting.",
+      "A typical solution can combine a public-facing citizen interface, authenticated departmental workspaces, configurable application states, document upload and review, role-based authorization, notifications, audit history, reports, and integrations with approved payment, identity, messaging, or document systems. The deployment model and security controls must be agreed with the responsible organization.",
     modules: [
       "Citizen Registration",
       "Document Verification",
@@ -591,13 +633,13 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
       "Role-Based Authorization",
     ],
     targetAudience:
-      "Municipal corporations, Smart City SPVs, welfare boards, state urban development authorities, government departments, and public-sector organizations.",
+      "Municipal corporations, urban local bodies, Smart City SPVs, welfare boards, urban development authorities, government departments, public-sector organizations, and implementation partners assessing citizen-facing digital services.",
     faqs: [
       {
         question:
-          "Can an e-governance portal integrate with existing municipal accounting and government systems?",
+          "Can an e-governance portal connect with existing municipal or government systems?",
         answer:
-          "Yes. The platform can be designed with secure APIs and integration layers for municipal ERP systems, payment gateways, SMS providers, document repositories, authentication services, and other approved systems. Feasibility depends on the availability and permissions of the relevant APIs.",
+          "Yes, where the relevant system exposes an approved API or another authorized data-exchange method. An integration assessment should confirm authentication, data ownership, field mapping, consent or legal basis where applicable, rate limits, failure handling, audit requirements, and the authority responsible for each system.",
       },
     ],
   },
@@ -608,14 +650,14 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
     title: "Business Process & Workflow Automation",
     category: "Enterprise Transformation",
     overview:
-      "Digital workflow systems that help replace manual email chains, spreadsheet approvals, paper files, repetitive administrative tasks, and disconnected business processes with configurable online workflows.",
+      "ADYANTA's business process automation solutions digitize repeatable work that currently moves through paper files, spreadsheets, email chains, disconnected applications, or manual follow-ups. Common workflows include internal requests, purchase approvals, document reviews, employee processes, service tickets, task assignments, escalations, and cross-department handovers.",
     businessImpact: [
       "Structured multi-stage approval and operational workflows",
       "Centralized visibility into tasks, approvals, and process bottlenecks",
       "Improved accountability through role-based permissions and activity logs",
     ],
     architecture:
-      "Workflow architecture with configurable transition rules, approval matrices, escalation policies, notifications, role-based task management, document generation, and business reporting.",
+      "A workflow application can model process stages, role and department ownership, approval matrices, conditional transitions, delegation, SLA timers, reminders, escalation rules, supporting documents, audit events, dashboards, and integrations. Automation should preserve necessary human approvals and provide exception handling when a task is incomplete, rejected, delayed, or fails to synchronize.",
     modules: [
       "Workflow Configuration",
       "Role-Based Task Inbox",
@@ -635,13 +677,13 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
       "Audit Logging",
     ],
     targetAudience:
-      "Growing enterprises, manufacturing units, EPC contractors, professional service firms, logistics companies, and organizations seeking business process automation.",
+      "SMEs, enterprise operations teams, manufacturers, EPC contractors, professional service firms, logistics businesses, multi-branch organizations, and departments seeking traceable digital workflows.",
     faqs: [
       {
         question:
-          "Can approval workflows change when our organizational hierarchy changes?",
+          "Can a business workflow keep human approvals while automating routine steps?",
         answer:
-          "Yes. Approval matrices, user roles, delegation rules, escalation policies, and workflow stages can be designed as configurable business rules so authorized administrators can adapt processes without rebuilding the entire application.",
+          "Yes. A workflow can automatically create tasks, route records, send reminders, validate required information, and escalate overdue items while pausing for decisions by authorized people. Approval roles, delegation, rejection paths, and audit history should reflect the organization's approved process.",
       },
     ],
   },
@@ -652,14 +694,14 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
     title: "Industrial B2B Commerce & Technical RFQ Systems",
     category: "Industrial Technology",
     overview:
-      "Technical B2B websites, industrial product catalogues, engineering specification systems, configurable RFQ platforms, technical document libraries, and lead workflows for manufacturers and engineering companies.",
+      "ADYANTA's industrial B2B and RFQ solution category helps manufacturers and engineering businesses present complex products in a structured digital catalogue and convert qualified technical interest into organized enquiries. It can include equipment categories, application information, technical specifications, datasheets, drawings, comparison filters, product enquiries, and request-for-quotation workflows.",
     businessImpact: [
       "Structured capture of engineering and procurement enquiries",
       "Technical specification discovery for industrial products",
       "A clearer transition from product discovery to RFQ submission",
     ],
     architecture:
-      "Technical catalogue frontend connected to product data, specification APIs, technical document repositories, configurable RFQ workflows, CRM routing, and analytics.",
+      "A solution can connect a responsive catalogue interface with product and specification records, technical-document storage, enquiry forms, RFQ routing, CRM or sales workflows, and analytics. Access to confidential drawings or customer-specific documents can be controlled by authentication, enquiry status, role, or other approved business rules.",
     modules: [
       "Technical Specification Filters",
       "Drawing & Datasheet Library",
@@ -678,13 +720,13 @@ export const CORE_SOLUTIONS: SolutionItem[] = [
       "Controlled Technical Document Access",
     ],
     targetAudience:
-      "Process equipment manufacturers, chemical machinery exporters, pharmaceutical equipment companies, EPC contractors, industrial suppliers, and precision engineering firms.",
+      "Process-equipment manufacturers, chemical and pharmaceutical machinery businesses, industrial suppliers, EPC contractors, exporters, procurement teams, and precision-engineering companies.",
     faqs: [
       {
         question:
-          "Can engineers access CAD drawings, datasheets, and technical documents after submitting an enquiry?",
+          "Can an industrial website capture technical RFQs instead of only general contact enquiries?",
         answer:
-          "Yes. Technical assets can be organized in controlled document libraries. Access can depend on enquiry submission, authentication, user roles, or other approved business rules. Specific CAD formats and integrations depend on project requirements.",
+          "Yes. An RFQ journey can collect product or equipment selection, application details, capacity or specification requirements, drawings, supporting documents, and contact information, then route the enquiry to the appropriate sales or engineering team. The exact fields depend on the company's products and qualification process.",
       },
     ],
   },
@@ -701,58 +743,89 @@ export const INSIGHTS_ARTICLES: InsightArticle[] = [
     id: "art-1",
     slug: "building-sovereign-e-governance-systems-india",
     title:
-      "Architecting Resilient Citizen Portals: Lessons from Municipal Deployments",
+      "How to Plan a Reliable Municipal E-Governance Portal in India",
     category: "E-Governance",
     author: "ADYANTA Engineering Team",
     publishedDate: "2025-02-15",
-    readTime: "6 min read",
+    readTime: "4 min read",
     summary:
-      "An engineering overview of availability, data protection, accessibility, multilingual UX, document workflows, and scalable citizen service platforms for municipal e-governance systems in India.",
-    content: `Municipal citizen platforms need to balance reliability, accessibility, security, and operational simplicity.
+      "A practical architecture guide for municipal e-governance portals in India, covering citizen journeys, application states, multilingual accessibility, document workflows, departmental approvals, security, integrations, monitoring, and operational ownership.",
+    content: `Municipal e-governance software is more than a website with online forms. A useful citizen-service platform connects the public journey to the work performed by the responsible department. Applicants need understandable instructions and status updates; authorized officers need queues, document review, decisions, and records that can be traced.
 
-Citizens may use these platforms for public notices, fire safety applications, statutory registrations, welfare schemes, licensing, certificates, and other municipal services. A well-designed e-governance platform therefore needs to support citizen usability and departmental operations.
+For a municipal corporation or urban local body planning a portal, the first design question should be: which service journey is being digitized, and who is accountable at each stage?
 
-### 1. Planning for Variable Traffic
+### 1. Map the service before choosing the technology
 
-Municipal portals can experience sudden traffic increases during public notice publication, application deadlines, welfare schemes, registrations, and other time-sensitive activities.
+Start with the existing service rules, forms, required documents, fees, statutory timelines, responsible roles, exceptions, and approval authorities. Map the journey from initial enquiry and application submission to scrutiny, field verification where applicable, clarification, decision, payment, certificate, or closure.
 
-Laravel applications can be combined with optimized database queries, caching, queue workers, load balancing, monitoring, and appropriate infrastructure scaling to support changing traffic conditions.
+This discovery work helps prevent a common implementation problem: moving a paper form online without redesigning the departmental process behind it.
 
-The correct design depends on workload measurements, traffic patterns, infrastructure capacity, and recovery requirements.
+### 2. Give citizens a clear application journey
 
-### 2. Protecting Sensitive Records
+A citizen-facing portal should explain eligibility, required information, supported document formats, fees where applicable, expected next steps, and how to seek help. Forms should be usable on mobile devices and should preserve entered information safely when the workflow requires it.
 
-Government and enterprise applications may process identity documents, certificates, applications, personal information, and administrative records.
+Application tracking should use meaningful states. For example, “Submitted”, “Under document review”, “Clarification required”, “Inspection scheduled”, and “Decision recorded” communicate more than a generic “Pending” label. Actual statuses must match the department's approved process.
 
-Role-based access control, secure authentication, encrypted storage, controlled document access, audit logging, backup policies, and secure deployment practices help reduce unauthorized access and improve accountability.
+### 3. Design departmental roles and approvals
 
-Security controls should be selected according to the sensitivity of the data and the applicable organizational requirements.
+A municipal platform may involve applicants, help-desk staff, ward officers, inspectors, department reviewers, registrars, finance users, and administrators. Each role should see only the records and actions required for their responsibility.
 
-### 3. Accessible and Multilingual Interfaces
+Approval matrices, reassignment, delegation, rejection reasons, escalation rules, and audit logs should be defined before development. Sensitive actions such as changing applicant details or issuing a certificate should have suitable authorization and traceability.
 
-Public digital services should work across different devices, connection conditions, digital literacy levels, and language requirements.
+### 4. Treat documents and personal data carefully
 
-Responsive interfaces, clear forms, accessible controls, multilingual content, readable typography, and predictable navigation help make citizen applications easier to use.
+Applications may contain identity documents, addresses, bank information, certificates, drawings, or other sensitive records. Secure upload validation, access restrictions, encryption where supported, retention rules, backups, and protected download links should be designed according to the data and the organization's policies.
 
-Accessibility should be evaluated through appropriate testing rather than assumed from responsive design alone.
+A document repository should also consider file type and size limits, malware scanning where required, version history, and the ability to identify which reviewer accessed or acted on a record.
 
-### 4. Workflow Visibility
+### 5. Plan integrations as operational dependencies
 
-Digital transformation is not simply the replacement of paper forms with online forms.
+Payment gateways, SMS or email providers, identity checks, document repositories, and existing municipal systems may be part of a workflow. Before promising an integration, confirm that the system owner can provide an approved interface, credentials, documentation, test environment, and permission for the intended use.
 
-Effective e-governance systems also need departmental queues, application states, role-based task assignment, escalation rules, notifications, reporting, and activity histories so that administrators can understand the status of an application.
+Integration design should include retries, duplicate prevention, failure alerts, reconciliation, and a manual recovery path. A payment or notification failure should not leave an application in an ambiguous state.
 
-### 5. Integrations and Operational Ownership
+### 6. Build for real traffic and operational continuity
 
-Integrations with payment gateways, messaging services, identity verification systems, and document repositories should be designed around approved access, documented interfaces, failure handling, and audit requirements.
+Traffic can change around application deadlines, public notices, scheme announcements, and other time-sensitive events. Capacity planning should use expected workloads and measured performance, not assumptions about unlimited scalability.
 
-Operational planning should also cover backups, monitoring, incident response, maintenance, and ownership of the deployed system.`,
+Caching, database indexing, background queues, optimized media, monitoring, backup verification, and recovery procedures can support reliability when selected for the actual workload. Load testing should cover important user journeys, not only the home page.
+
+### 7. Make accessibility and language part of acceptance testing
+
+Use clear labels, readable content, keyboard-operable controls, visible validation messages, appropriate contrast, and responsive layouts. Where multiple languages are required, translations should be reviewed for legal and administrative accuracy. Test with representative devices, network conditions, and users.
+
+### 8. Define ownership after launch
+
+A production portal needs named responsibility for content publishing, user access, security updates, backups, support escalation, incident response, and changes to service rules. A deployment handover should include architecture notes, administrator guidance, release procedures, and an agreed support model.
+
+### A practical starting checklist
+
+- Select one service with a clearly defined process owner.
+- Document the official process, roles, documents, and exceptions.
+- Agree on application statuses and citizen-facing messages.
+- Confirm integration permissions and data responsibilities.
+- Define security, retention, accessibility, and hosting requirements.
+- Pilot the workflow with representative users before wider rollout.
+
+ADYANTA Technologies' supplied portfolio includes municipal information, Fire NOC, welfare application, civil registration, and festival/pandal workflow examples. Organizations evaluating a similar initiative should review the relevant project information, confirm the responsible authority's requirements, and begin with a focused discovery session rather than assuming that every municipality follows the same process.`,
     faqs: [
       {
         question:
           "What is one of the most important design factors for municipal e-governance applications?",
         answer:
           "A municipal platform should combine a clear citizen experience with reliable backend workflows, secure document handling, role-based access, application tracking, and operational visibility for departmental users.",
+      },
+      {
+        question:
+          "What should a municipal corporation define before commissioning a citizen-service portal?",
+        answer:
+          "It should document the service owner, eligibility and submission rules, required documents, fees if applicable, statutory stages, approval roles, exception paths, integrations, data responsibilities, accessibility needs, hosting constraints, and post-launch operational ownership.",
+      },
+      {
+        question:
+          "Can a municipal portal be delivered in phases?",
+        answer:
+          "Yes. A phased plan can begin with one well-defined service or information workflow, validate the operating model with the responsible department, and then extend to additional services after dependencies, security, and user feedback have been reviewed.",
       },
     ],
     relatedServices: [
@@ -774,44 +847,64 @@ Operational planning should also cover backups, monitoring, incident response, m
     id: "art-2",
     slug: "zero-hallucination-enterprise-ai-chatbots",
     title:
-      "Grounded Enterprise AI: Building Reliable Corporate Chat Assistants",
+      "How to Build a Grounded AI Chatbot for Business Websites",
     category: "Artificial Intelligence",
     author: "ADYANTA AI Research Group",
     publishedDate: "2025-01-28",
-    readTime: "5 min read",
+    readTime: "4 min read",
     summary:
-      "How businesses can build grounded AI assistants using approved company knowledge, retrieval-based architectures, controlled responses, lead qualification, and human handoff workflows.",
-    content: `Enterprise AI assistants should be designed around trustworthy business information rather than unrestricted content generation.
+      "A practical guide to business AI chatbots that answer from approved company information, handle uncertainty, qualify enquiries, protect customer data, and route complex requests to a human team.",
+    content: `A business chatbot is useful only when its answers are relevant, understandable, and grounded in information the organization is prepared to stand behind. A polished chat interface cannot compensate for outdated service details, invented prices, or unsupported claims.
 
-For software companies, manufacturers, service organizations, and B2B businesses, an AI assistant may answer questions about services, products, documentation, project processes, support information, or commercial enquiries.
+For a corporate website, the goal should be to help a visitor find approved information and take the next useful step—not to make the assistant answer every question at any cost.
 
-### 1. Grounded Retrieval
+### 1. Choose the chatbot's business purpose
 
-A corporate AI assistant should retrieve relevant information from approved business content before generating a response.
+Define the primary job before selecting a model. Common objectives include answering service questions, explaining product information, finding documentation, qualifying project enquiries, directing support requests, and helping existing customers reach the correct team.
 
-Retrieval-augmented generation (RAG), structured knowledge bases, source-controlled documents, response boundaries, and explicit uncertainty handling can help reduce unsupported answers.
+Write down the questions the assistant is allowed to answer and the actions it is allowed to perform. Pricing commitments, legal advice, delivery guarantees, security statements, and contractual decisions should have clear human-review boundaries.
 
-When information is unavailable, the assistant should communicate the limitation and provide an appropriate human contact pathway rather than inventing an answer.
+### 2. Prepare an approved knowledge source
 
-### 2. Clear Response Boundaries
+Organize current service pages, product catalogues, FAQs, policies, support instructions, project descriptions, and contact information. Assign an owner to each source and define how updates reach the chatbot.
 
-AI responses should distinguish approved facts from generated explanations.
+Avoid feeding the assistant conflicting drafts, outdated brochures, duplicate pages, or internal notes that are not approved for public use. Each document should have a clear title, date or version where appropriate, audience, and permission level.
 
-Important commercial, technical, legal, or operational information should be checked against trusted sources. The system should avoid promising capabilities, delivery dates, prices, integrations, or certifications that have not been confirmed.
+### 3. Retrieve relevant information before answering
 
-### 3. Turning Enquiries Into Action
+Retrieval-augmented generation (RAG) can search an approved knowledge collection and provide relevant passages to a language model when responding. Retrieval quality depends on document clarity, chunking choices, metadata, access controls, query design, and evaluation.
 
-An AI chatbot can identify useful enquiry information.
+The response should stay within the evidence returned by the knowledge source. If there is no sufficiently relevant source, the assistant should say it does not have confirmed information and offer a suitable human contact path.
 
-When a visitor asks about software development scope, timelines, integrations, pricing, ERP systems, mobile applications, or automation, the assistant can collect structured requirements and provide a human sales handoff.
+### 4. Make uncertainty and escalation explicit
 
-Personal information should only be collected when necessary and handled according to the organization's privacy and security requirements.
+Do not promise “zero hallucinations”. Any generative system can make mistakes. Reduce risk through grounded retrieval, restricted tools, approved response templates, source-aware evaluation, confidence or relevance thresholds where appropriate, and human review for high-impact questions.
 
-### 4. Connecting AI With Business Systems
+Test questions that are ambiguous, outdated, adversarial, or outside the company's services. The expected result may be a clarification question or a refusal to guess—not a fabricated answer.
 
-AI becomes more useful when connected to approved workflows.
+### 5. Convert useful conversations into qualified enquiries
 
-Depending on requirements, an assistant can connect with CRM systems, lead management, knowledge bases, document repositories, support workflows, analytics, messaging services, and internal applications through controlled APIs.`,
+When a visitor wants to discuss a project, collect only the information necessary for an initial handoff, such as organization, business email or phone, type of solution, problem to solve, expected users, key integrations, and preferred contact method.
+
+Explain why the information is requested and how it will be used. Do not request sensitive credentials or unnecessary personal data in a general website chat. Send the enquiry to an authorized CRM or lead-management workflow only through approved integrations.
+
+### 6. Connect the assistant to business systems safely
+
+A chatbot may connect to a CRM, product catalogue, support system, document repository, or scheduling service through controlled APIs. Use least-privilege credentials, server-side validation, access checks, rate limits, logging, and clear confirmation before consequential actions.
+
+The assistant must not expose private customer records merely because a user asks for them. Authentication and authorization should be enforced by the connected application, not delegated to the language model.
+
+### 7. Evaluate the experience continuously
+
+Build a test set from real, approved customer questions. Evaluate factual correctness, source relevance, completeness, refusal behavior, language quality, escalation accuracy, latency, and privacy handling. Review failed conversations and update the underlying knowledge rather than repeatedly changing prompts to hide data-quality problems.
+
+Track useful measures such as questions resolved with an approved answer, qualified enquiries, successful human handoffs, unanswered topics, and user feedback. Interpret metrics in context; a high containment rate is not useful if answers are inaccurate.
+
+### 8. Plan for maintenance and ownership
+
+Assign responsibility for knowledge updates, model and prompt changes, API credentials, incident review, privacy requests, and chatbot availability. Version important prompts and knowledge sources so a release can be reviewed and rolled back.
+
+ADYANTA Technologies' listed AI chatbot capabilities include approved knowledge retrieval, response boundaries, lead capture, multilingual experiences, and human handoff. The right implementation depends on the organization's data, integrations, risk level, and support process.`,
     faqs: [
       {
         question:
@@ -819,9 +912,21 @@ Depending on requirements, an assistant can connect with CRM systems, lead manag
         answer:
           "A grounded architecture can restrict responses to approved business knowledge, retrieve relevant source material before generation, define clear response boundaries, validate important information, and route uncertain requests to human support.",
       },
+      {
+        question:
+          "Should a business chatbot give a price estimate when no approved price list exists?",
+        answer:
+          "No. It should explain that pricing depends on confirmed scope and route the visitor to an authorized sales contact or quotation process rather than inventing a price.",
+      },
+      {
+        question:
+          "What information should a website AI chatbot use to answer service questions?",
+        answer:
+          "It should use current, approved service descriptions, FAQs, product or technical documents, policies, and contact information, with source ownership and update procedures. Private internal material should remain access-controlled.",
+      },
     ],
     relatedServices: [
-      "ai-development-chatbots",
+      "ai-chatbots",
       "web-development",
     ],
     tags: [
@@ -839,56 +944,84 @@ Depending on requirements, an assistant can connect with CRM systems, lead manag
     id: "art-3",
     slug: "modern-laravel-13-enterprise-best-practices",
     title:
-      "Laravel & Modern PHP for Enterprise Applications: Architecture Best Practices",
+      "Laravel Architecture for Enterprise Software: A Practical Engineering Guide",
     category: "Backend Engineering",
     author: "ADYANTA Backend Architecture Group",
     publishedDate: "2025-01-10",
-    readTime: "7 min read",
+    readTime: "4 min read",
     summary:
-      "A practical guide to Laravel and PHP application architecture covering service layers, validation, queues, database optimization, security, APIs, and maintainable backend engineering.",
-    content: `Laravel and modern PHP can provide a structured foundation for business applications, APIs, administrative platforms, ERP systems, CRM applications, e-governance systems, and workflow automation products.
+      "A practical guide to building maintainable Laravel business applications, covering application boundaries, database design, authorization, queues, APIs, integrations, testing, deployment, and operational support.",
+    content: `Laravel can provide a productive foundation for business portals, administrative applications, ERP and CRM modules, e-governance workflows, APIs, and SaaS products. Enterprise readiness, however, does not come from a framework choice alone. It comes from clear business rules, secure access, reliable data handling, disciplined testing, and an operating model that fits the application.
 
-### 1. Clear Application Boundaries
+### 1. Understand the business domain first
 
-Separating HTTP routing, validation, authorization, and business logic helps keep applications maintainable.
+Before creating controllers or database tables, identify the main business entities, their relationships, lifecycle states, ownership, approval rules, and reporting needs. A duty, order, application, invoice, or service request often has business rules that should not be scattered across route handlers and view templates.
 
-Form Requests can handle validation and authorization while service layers and domain-oriented components encapsulate reusable business operations.
+Document important state transitions and exceptional paths. For example, define who can submit, review, approve, reject, cancel, reopen, or export a record and under what conditions.
 
-The right level of abstraction depends on application complexity. Additional layers should improve clarity and testability rather than introduce unnecessary indirection.
+### 2. Keep application responsibilities clear
 
-### 2. Background Queues
+Laravel applications can use routes and controllers for HTTP coordination, Form Requests for validation and request authorization, policies or gates for access decisions, services or domain classes for reusable business operations, jobs for background work, and events where decoupled reactions are useful.
 
-Tasks such as PDF generation, bulk notifications, document processing, imports, exports, scheduled reports, and third-party API operations may be moved into background queues.
+The architecture should be proportional to the product. A modular monolith can be easier to operate than microservices for many business systems. Add abstractions when they make business behavior clearer, easier to test, or safer to change.
 
-This can keep user-facing requests responsive while dedicated workers process longer-running operations.
+### 3. Design the database around integrity
 
-Queue retries, idempotency, failure handling, monitoring, and dead-letter or failed-job procedures should be considered where appropriate.
+Use appropriate column types, constraints, indexes, foreign keys, unique rules, and transaction boundaries. Consider soft deletion, audit history, tenant boundaries, and retention requirements only where the business process requires them.
 
-### 3. Database Performance
+Measure slow queries and inspect query plans before adding indexes or caches. Use pagination for large datasets, avoid unnecessary eager loading, select only required columns, and protect write operations with transactions when several records must change together.
 
-Enterprise applications depend on effective database design.
+### 4. Separate authentication from authorization
 
-Indexes, efficient relationships, query optimization, pagination, caching, proper transaction handling, and monitoring become increasingly important as data grows.
+A logged-in user should not automatically gain access to every record. Apply server-side policies and query scoping so users can view or change only the resources permitted by their role, department, organization, or tenant.
 
-Performance changes should be guided by query analysis and representative workload testing.
+Validate every input on the server. Protect file uploads, administrative endpoints, exports, password-reset flows, sessions, and API credentials. Use rate limiting and logging where appropriate, and keep secrets out of source control.
 
-### 4. Security and Access Control
+### 5. Use queues for work that should not block requests
 
-Authentication alone is not sufficient for enterprise systems.
+PDF generation, bulk messaging, imports, exports, image processing, and external API operations may be suitable for queues. Define retry behavior, timeouts, idempotency, failure monitoring, and a recovery process before moving critical work into the background.
 
-Role-based authorization, permission management, secure session handling, validation, CSRF protection where applicable, rate limiting, secure file handling, logging, and regular dependency updates should be considered throughout the application lifecycle.
+A queue is not automatically reliable simply because a job can be dispatched. Operations teams need visibility into failed jobs, worker health, queue depth, and repeated failures.
 
-### 5. Testing and Deployment
+### 6. Design APIs as contracts
 
-Automated tests, environment-specific configuration, controlled migrations, deployment checks, backups, monitoring, and rollback procedures help make releases more predictable.
+Document endpoint purpose, authentication, authorization, validation, request and response formats, pagination, error handling, versioning, and rate limits. Use stable resource identifiers and avoid exposing internal database structures unnecessarily.
 
-The final architecture should be selected according to application requirements, team capabilities, workload, and operational constraints.`,
+For webhooks and external integrations, verify the sender, validate payloads, prevent duplicate processing where necessary, log relevant events, and define a reconciliation path for failed deliveries.
+
+### 7. Test the workflows that matter
+
+Unit tests are useful for focused business rules, while feature and integration tests can validate permissions, endpoints, database transactions, notifications, and complete user journeys. Include negative tests: unauthorized users, invalid status changes, duplicate submissions, missing documents, failed integrations, and concurrency-sensitive operations.
+
+Use representative test data and avoid putting real customer records or secrets in development fixtures.
+
+### 8. Treat deployment as part of engineering
+
+Production readiness includes environment configuration, dependency review, database migrations, asset builds, storage permissions, HTTPS, scheduled tasks, queue workers, backups, monitoring, error reporting, and a rollback or recovery plan. Test the deployment process in a staging environment that resembles production.
+
+### 9. Keep the system maintainable after launch
+
+Document environment variables, scheduled commands, integrations, deployment steps, data retention, backup restoration, administrator tasks, and support escalation. Assign ownership for framework updates, dependency security, monitoring, and future changes.
+
+ADYANTA Technologies' listed backend engineering services include Laravel and PHP development, API engineering, custom business applications, workflow automation, and application modernization. A suitable architecture should be selected through discovery and validated against the application's real workload and operating requirements.`,
     faqs: [
       {
         question:
           "Can Laravel be used for large enterprise applications?",
         answer:
           "Yes. Laravel can support enterprise applications when the architecture is designed around appropriate database performance, caching, queues, security, infrastructure capacity, testing, monitoring, and maintainable application boundaries.",
+      },
+      {
+        question:
+          "Is microservices architecture necessary for every Laravel enterprise application?",
+        answer:
+          "No. A well-structured modular monolith is often a practical starting point. Microservices should be considered when independent deployment, scaling, team ownership, or isolation needs justify the operational cost of distributed systems.",
+      },
+      {
+        question:
+          "What should be included in a Laravel production handover?",
+        answer:
+          "A handover should document deployment and rollback steps, environment configuration, database migrations, storage, queues, scheduled tasks, backups and restoration, monitoring, integrations, administrator tasks, and support ownership.",
       },
     ],
     relatedServices: [
@@ -935,13 +1068,13 @@ export const LOCATIONS_DATA: LocationItem[] = [
     address:
       "239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India",
     description:
-      "Corporate headquarters and primary engineering location of ADYANTA Technologies Pvt. Ltd., serving software development, enterprise applications, e-governance, AI automation, cloud, cybersecurity, and digital transformation projects.",
+      "ADYANTA Technologies Pvt. Ltd.'s listed corporate headquarters and primary engineering location is in Kamothe, Panvel, Maharashtra. The location supports company coordination for custom software development, enterprise applications, e-governance platforms, web and mobile projects, AI automation, cloud engineering, API integration, and digital transformation engagements.",
     isHQ: true,
     phone: "+91 90047 63926",
     email: "adyantatechnologiespvtltd@gmail.com",
     operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
     coverageNote:
-      "Corporate headquarters serving clients across Navi Mumbai, Panvel, Mumbai Metropolitan Region, Maharashtra, India, and international markets.",
+      "Physical headquarters in Kamothe, Panvel, serving project enquiries from Panvel, Navi Mumbai, the Mumbai Metropolitan Region, Maharashtra, and other locations through agreed delivery arrangements.",
     isPhysicalOffice: true,
   },
 
@@ -959,13 +1092,13 @@ export const LOCATIONS_DATA: LocationItem[] = [
       "Service coverage across Kamothe, Panvel, Navi Mumbai, Mumbai Metropolitan Region, and surrounding Maharashtra business hubs",
     address: "Panvel & Mumbai Metropolitan Region, Maharashtra, India",
     description:
-      "Regional service coverage for businesses, municipal organizations, public-sector projects, industrial companies, and enterprise technology requirements across Panvel, Navi Mumbai, Mumbai, and Maharashtra.",
+      "Regional service coverage for organizations in Panvel, Navi Mumbai, Mumbai, and the wider Maharashtra market. This record represents a service area, not a separate branch or staffed office. Project discussions can cover enterprise software, municipal and public-sector workflows, industrial platforms, corporate websites, mobile apps, and business automation.",
     isHQ: false,
     phone: "+91 90047 63926",
     email: "adyantatechnologiespvtltd@gmail.com",
     operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
     coverageNote:
-      "Regional delivery coverage for e-governance, enterprise software, industrial digital platforms, web development, automation, and digital transformation projects.",
+      "Service-area record only; the listed physical headquarters remains in Kamothe, Panvel. On-site visits or remote delivery should be agreed according to project location and scope.",
     isPhysicalOffice: false,
   },
 
@@ -982,13 +1115,13 @@ export const LOCATIONS_DATA: LocationItem[] = [
     addressLine: "Virtual Client Delivery & Remote Engineering Network",
     address: "Pan-India Corporate & Public Sector Delivery Network",
     description:
-      "Remote software engineering and technology delivery for organizations across Indian states and Union Territories, including businesses, public-sector organizations, startups, manufacturers, and growing enterprises.",
+      "Pan-India remote project delivery for businesses, public-sector organizations, manufacturers, startups, and enterprise teams. The listed service areas include custom software, enterprise web and mobile applications, ERP, CRM, e-governance platforms, AI automation, workflow systems, integrations, cloud, and application modernization.",
     isHQ: false,
     phone: "+91 90047 63926",
     email: "adyantatechnologiespvtltd@gmail.com",
     operatingHours: "Mon–Sat, 09:00 AM–07:00 PM IST",
     coverageNote:
-      "Serving organizations across India with custom software development, web and mobile applications, ERP, CRM, AI automation, cloud, cybersecurity, API integration, and digital transformation services.",
+      "Remote delivery across India subject to project fit, implementation capacity, required on-site activities, and an agreed engagement plan. This is not a claim of physical offices in every state or Union Territory.",
     isPhysicalOffice: false,
   },
 
@@ -1006,14 +1139,14 @@ export const LOCATIONS_DATA: LocationItem[] = [
       "Remote Client Delivery & International Technical Consulting",
     address: "Remote International Technical Services",
     description:
-      "Remote software engineering, enterprise application development, cloud modernization, web development, and technical consulting services for North American businesses and organizations.",
+      "International remote-service coverage record for North American organizations considering custom software engineering, enterprise web applications, API integrations, application modernization, cloud-related work, or technical consulting. Engagement availability, timezone overlap, contracting, and delivery arrangements should be confirmed for each enquiry.",
     isHQ: false,
     phone: "+91 90047 63926",
     email: "adyantatechnologiespvtltd@gmail.com",
     operatingHours:
       "Mon–Sat, 09:00 AM–07:00 PM IST (Flexible Timezone Overlap)",
     coverageNote:
-      "International remote delivery for custom software engineering, dedicated development requirements, enterprise web applications, cloud modernization, and technology consulting.",
+      "Remote international service coverage only; this record does not represent a United States office, local branch, or staffed address.",
     isPhysicalOffice: false,
   },
 
@@ -1030,14 +1163,14 @@ export const LOCATIONS_DATA: LocationItem[] = [
     addressLine: "Remote Client Delivery & Regional Consulting",
     address: "Remote GCC & Middle East Technical Services",
     description:
-      "Remote technology services for UAE and GCC businesses covering enterprise websites, software platforms, real estate digital solutions, ERP systems, automation, and B2B technology requirements.",
+      "International remote-service coverage record for UAE and GCC organizations considering enterprise websites, custom business software, real-estate digital platforms, ERP workflows, B2B systems, and automation. Scope, timezone coordination, integrations, and delivery arrangements are confirmed during project discovery.",
     isHQ: false,
     phone: "+91 90047 63926",
     email: "adyantatechnologiespvtltd@gmail.com",
     operatingHours:
       "Mon–Sat, 09:00 AM–07:00 PM IST (Flexible Timezone Overlap)",
     coverageNote:
-      "Remote enterprise web development, custom software, real estate technology platforms, ERP, business automation, and digital transformation services for Middle East organizations.",
+      "Remote international service coverage only; this record does not represent a UAE or GCC office, local branch, or staffed address.",
     isPhysicalOffice: false,
   },
 ];
@@ -1055,20 +1188,27 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "who are you",
       "company name",
       "what is adyanta",
+      "adyanta technologies",
+      "software company in panvel",
+      "software development company in panvel",
       "where is office",
-      "address",
+      "office address",
       "headquarters",
       "location",
       "kamothe",
       "panvel",
       "navi mumbai",
+      "mumbai",
+      "maharashtra",
       "sector 34",
       "mansarovar station road",
+      "company profile",
+      "about adyanta",
       "tagline",
-      "origin",
+      "from origin to infinity",
     ],
     answer:
-      'ADYANTA Technologies Pvt. Ltd. is a software engineering and technology solutions company headquartered at 239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India. Its stated service areas include custom software development, web development, mobile applications, ERP, CRM, HRMS, AI automation, e-governance platforms, cloud and DevOps, cybersecurity, API integrations, and digital transformation. The company tagline is "FROM ORIGIN TO INFINITY".',
+      "ADYANTA Technologies Pvt. Ltd. is a software engineering and technology solutions company with its listed corporate headquarters in Kamothe, Panvel, Maharashtra, India. Its stated service areas include custom software and enterprise application development, corporate websites, web and mobile applications, Laravel and PHP engineering, ERP, CRM, HRMS, e-governance platforms, AI solutions, workflow automation, API integration, cloud and DevOps, cybersecurity, and application modernization. The company tagline is “FROM ORIGIN TO INFINITY”. For current contact details, use the contact information published on the website.",
     verified: true,
   },
 
@@ -1083,15 +1223,18 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "call",
       "email",
       "working hours",
+      "office hours",
       "timing",
       "when open",
       "whatsapp",
       "contact",
       "support",
       "reach",
+      "get in touch",
+      "contact adyanta",
     ],
     answer:
-      "You can contact ADYANTA Technologies Pvt. Ltd. by phone or WhatsApp at +91 90047 63926 or by email at adyantatechnologiespvtltd@gmail.com. The listed corporate office hours are Monday through Saturday, 09:00 AM to 07:00 PM IST. The supplied office address is 239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India.",
+      "The supplied company contact details list +91 90047 63926 for phone and WhatsApp and adyantatechnologiespvtltd@gmail.com for email. The listed corporate office hours are Monday to Saturday, 09:00 AM to 07:00 PM India Standard Time. The listed headquarters address is 239P+6MX, Mansarovar Station Rd, Sector 34, Kamothe, Panvel, Maharashtra 410209, India. Visitors should confirm current availability before travelling.",
     verified: true,
   },
 
@@ -1106,6 +1249,7 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "work",
       "case studies",
       "case study",
+      "project examples",
       "panvel",
       "pmc",
       "umc",
@@ -1118,12 +1262,15 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "damian",
       "fire noc",
       "marriage registration",
-      "pandal",
+      "pandal registration",
       "dog license",
       "cat license",
+      "industrial website",
+      "data center website",
+      "real estate website",
     ],
     answer:
-      "The supplied portfolio lists 12 government, municipal, industrial, infrastructure, real-estate, and corporate projects: Panvel Municipal Corporation Main Portal; PMC Fire Brigade NOC Application; UMC Disability Welfare Scheme Portal; UMC Marriage Registration Portal; PMC Marriage Registration Portal; UMC Festival/Pandal Registration; Shiv Shakkti Process Equipment; PMC Dog License Portal; PMC Cat License Portal; Jett4 Data Center Construction Solutions; Bhairaav Group Builders & Developers; and Damian Corporate. Project details and client relationships should be confirmed before presenting them as independently verified case studies.",
+      "The supplied ADYANTA portfolio contains 12 project records across municipal and public-sector portals, industrial B2B platforms, critical infrastructure, real estate, and corporate websites. Named records include the Panvel Municipal Corporation Main Portal; PMC Fire Brigade NOC Application; UMC Disability Welfare Scheme Portal; UMC and PMC marriage-registration workflows; UMC festival/pandal registration; Shiv Shakkti Process Equipment; PMC dog and cat licensing portals; Jett4 data-center construction website; Bhairaav Group website; and Damian Corporate. Each project page should be reviewed for its stated scope and live URL. Client relationships, project permissions, integrations, and claims of independent verification must be confirmed with the responsible parties before publication.",
     verified: true,
   },
 
@@ -1133,6 +1280,8 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
     topic: "Services & Technology Stacks",
     keywords: [
       "services",
+      "what services",
+      "software services",
       "technologies",
       "react",
       "typescript",
@@ -1150,12 +1299,18 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "crm",
       "hrms",
       "web development",
+      "website development",
       "software development",
       "api",
       "automation",
+      "e-governance",
+      "saas",
+      "legacy modernization",
+      "custom software",
+      "business intelligence",
     ],
     answer:
-      "ADYANTA's listed capabilities include custom software development, corporate web development, Laravel and PHP development, React and TypeScript development, Android and iOS applications, AI chatbots and automation, ERP and CRM systems, HRMS platforms, e-governance software, cloud and DevOps, cybersecurity, API development and integration, business process automation, SEO, SaaS platforms, data and business intelligence, and application support. Specific capabilities and delivery scope should be confirmed against the relevant service offering.",
+      "ADYANTA's supplied service catalogue covers custom software development, Laravel and PHP engineering, React and TypeScript frontend development, enterprise websites and web applications, Android and iOS applications, ERP, CRM, HRMS, SaaS platforms, AI and machine-learning solutions, AI chatbots, workflow automation, API development, systems integration, cloud and DevOps, technical SEO, and legacy application modernization. The separate industry catalogue maps these capabilities to public-sector, manufacturing, real estate, logistics, healthcare, education, professional services, and other business contexts. The final solution, technology stack, integrations, and delivery scope are determined during requirement discovery.",
     verified: true,
   },
 
@@ -1177,9 +1332,14 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
       "app cost",
       "erp cost",
       "crm cost",
+      "project estimate",
+      "development charges",
+      "payment terms",
+      "timeline",
+      "how to get quote",
     ],
     answer:
-      "Project investment depends on functional scope, number of modules, UI/UX requirements, integrations, architecture, security requirements, hosting infrastructure, deployment model, and timeline. The supplied company information describes a requirement-based proposal approach rather than one fixed price for every project. Visitors can use the Get a Quote form or contact the team with their requirements to request an estimate.",
+      "ADYANTA does not list one universal price for every software or website project in the supplied company information. Project investment is assessed from the required modules, user roles, workflows, design scope, integrations, data migration, security needs, hosting and deployment model, testing, documentation, support expectations, and delivery milestones. To request a project estimate, share the business problem, intended users, key features, existing systems, preferred timeline, and an indicative budget through the website's Get a Quote form or the listed company contact channels. A formal estimate should follow requirement clarification.",
     verified: true,
   },
 ];
@@ -1196,101 +1356,13 @@ export const CHATBOT_KNOWLEDGE_BASE: ChatbotKnowledgeItem[] = [
  * appropriate authorization, retention, and privacy controls.
  */
 
-export const INITIAL_LEADS: LeadItem[] = [
-  {
-    id: "lead-101",
-    name: "Rajesh Sharma",
-    company: "Apex Industrial Piping Ltd.",
-    email: "r.sharma@apexindustrial.in",
-    mobile: "+91 98201 44552",
-    country: "India",
-    state: "Maharashtra",
-    city: "Pune",
-    service: "Custom Software Development",
-    industry: "Manufacturing & Engineering",
-    requirement:
-      "Needs an automated shop-floor inventory and B2B quotation tool to streamline plant order processing.",
-    budget: "₹5,00,000 - ₹10,00,000",
-    timeline: "2 - 3 Months",
-    source: "Get Quote",
-    pageUrl: "/get-a-quote",
-    status: "Qualified",
-    priority: "High",
-    assignedUser: "Sales Lead",
-    notes:
-      "Initial requirements discussed. A demonstration of similar ERP and workflow modules is planned.",
-    createdAt: "2025-02-18T10:30:00Z",
-    updatedAt: "2025-02-19T14:00:00Z",
-  },
+export const INITIAL_LEADS: LeadItem[] = [];
 
-  {
-    id: "lead-102",
-    name: "Anjali Deshmukh",
-    company: "Urban Infrastructure SPV",
-    email: "anjali@urbaninfra.org",
-    mobile: "+91 91672 88319",
-    country: "India",
-    state: "Maharashtra",
-    city: "Navi Mumbai",
-    service: "Corporate Web Development",
-    industry: "Municipal & Public Sector",
-    requirement:
-      "Enquiry about a civic grievance tracking portal inspired by municipal e-governance implementations.",
-    budget: "₹10,00,000+",
-    timeline: "3 - 6 Months",
-    source: "Contact",
-    pageUrl: "/contact",
-    status: "Contacted",
-    priority: "Urgent",
-    assignedUser: "Technical Director",
-    notes:
-      "The enquiry references municipal e-governance and Fire NOC workflows. Awaiting the RFP document.",
-    createdAt: "2025-02-20T09:15:00Z",
-    updatedAt: "2025-02-20T11:45:00Z",
-  },
-
-  {
-    id: "lead-103",
-    name: "Vikram Mehta",
-    company: "Mehta Logistics Network",
-    email: "vikram@mehtalogistics.com",
-    mobile: "+91 98920 11920",
-    country: "India",
-    state: "Gujarat",
-    city: "Ahmedabad",
-    service: "Mobile App Development",
-    industry: "Logistics & Supply Chain",
-    requirement:
-      "Cross-platform driver dispatch and proof-of-delivery mobile application with offline support.",
-    budget: "₹3,00,000 - ₹5,00,000",
-    timeline: "1 - 2 Months",
-    source: "AI Chatbot",
-    pageUrl: "/services/mobile-app-development",
-    status: "New",
-    priority: "Medium",
-    assignedUser: "Unassigned",
-    notes: "Captured via AI chatbot during an after-hours enquiry.",
-    transcript: [
-      {
-        sender: "user",
-        text: "Do you build offline-capable Android apps for drivers?",
-        time: "21:04",
-      },
-      {
-        sender: "assistant",
-        text: "ADYANTA's listed mobile development capabilities include React Native and offline-capable workflows. Exact implementation depends on requirements.",
-        time: "21:04",
-      },
-      {
-        sender: "user",
-        text: "I want to speak with someone regarding pricing and timeline.",
-        time: "21:05",
-      },
-    ],
-    createdAt: "2025-02-22T21:06:00Z",
-    updatedAt: "2025-02-22T21:06:00Z",
-  },
-];
+/**
+ * Production lead data must be fetched from an authenticated backend.
+ * Never publish sample identities, personal contact details, budgets, or
+ * enquiry transcripts in a public client-side bundle.
+ */
 
 /* -------------------------------------------------------------------------- */
 /* BLOG COMPATIBILITY                                                         */
@@ -1400,4 +1472,67 @@ export const FAQ_ITEMS = [
     answer:
       "Cloud and DevOps requirements may include application deployment, server configuration, CI/CD workflows, database management, backups, monitoring, caching, queue workers, security hardening, performance optimization, SSL configuration, scaling, and infrastructure support according to project requirements.",
   },
+  {
+    id: "faq-11",
+    category: "Enterprise Software & ERP",
+    question:
+      "Can ADYANTA develop a custom ERP system around our existing departments and approval processes?",
+    answer:
+      "Yes. ADYANTA's listed custom software and ERP capabilities can be scoped around the organization's departments, inventory or operational records, approval matrix, user roles, reports, and integrations. The project should begin with process mapping and a prioritized module plan so the software reflects the actual operating model.",
+  },
+
+  {
+    id: "faq-12",
+    category: "CRM & Business Automation",
+    question:
+      "Can ADYANTA connect website enquiries with a CRM and automate follow-ups?",
+    answer:
+      "A CRM workflow can collect enquiries from approved website forms or integrations, assign ownership, record activity, schedule follow-ups, and report on pipeline stages. Available integration methods, communication permissions, and the organization's sales rules should be confirmed during discovery.",
+  },
+
+  {
+    id: "faq-13",
+    category: "Industrial B2B & RFQ",
+    question:
+      "Can ADYANTA build an industrial website with technical catalogues, datasheets, and RFQ forms?",
+    answer:
+      "Yes. The supplied portfolio includes an industrial B2B platform for process equipment. A similar project can organize product categories, engineering specifications, datasheets, technical documents, application information, and structured RFQ forms that route enquiries to the relevant sales or engineering team.",
+  },
+
+  {
+    id: "faq-14",
+    category: "Project Portfolio & Experience",
+    question:
+      "What types of projects are represented in ADYANTA's supplied portfolio?",
+    answer:
+      "The supplied portfolio includes municipal information and service portals, Fire NOC and civil-registration workflows, a disability welfare application portal, festival/pandal registration, pet licensing workflows, an industrial equipment catalogue, a data-center construction corporate site, a real-estate platform, and a corporate interiors portfolio. Individual project claims and client permissions should be confirmed before using them as public proof.",
+  },
+
+  {
+    id: "faq-15",
+    category: "Service Coverage",
+    question:
+      "Does ADYANTA have offices across India, the United States, or the UAE?",
+    answer:
+      "The supplied location records identify the physical headquarters in Kamothe, Panvel, Maharashtra. Other entries describe service coverage or remote international delivery and are explicitly marked as non-physical locations. They should not be presented as staffed offices or local branches.",
+  },
+
+  {
+    id: "faq-16",
+    category: "Project Discovery & Delivery",
+    question:
+      "What information should a business prepare before requesting a software development proposal?",
+    answer:
+      "Prepare a short description of the business problem, intended users, current process, required modules, approval roles, existing software or APIs, data migration needs, security or hosting constraints, target launch window, and indicative budget. ADYANTA can use these details to clarify scope, technical dependencies, milestones, and a suitable proposal.",
+  },
+
+  {
+    id: "faq-17",
+    category: "Search & Website Development",
+    question:
+      "Can ADYANTA build a website with technical SEO and structured content from the beginning?",
+    answer:
+      "ADYANTA's listed web development and technical SEO services cover information architecture, semantic page structure, metadata, canonical URLs, internal linking, crawlability, structured data support, media optimization, performance, and analytics readiness. Search visibility still depends on the quality and usefulness of the published pages, technical implementation, competition, and ongoing site performance; rankings cannot be guaranteed.",
+  },
+
 ];

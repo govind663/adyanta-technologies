@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -18,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 import { COMPANY_INFO } from "@/data/mockData";
@@ -26,6 +25,7 @@ import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
+const COMPANY_NAME = "ADYANTA Technologies Pvt. Ltd.";
 
 const BUSINESS_ADDRESS =
   "Mansarover Complex, Kamothe, Sector-34, Navi Mumbai, Maharashtra, India";
@@ -188,71 +188,136 @@ export const ContactPage: React.FC = () => {
     }
   };
 
+  /**
+   * Contact-page business structured data.
+   * PageMeta manages document metadata; this JSON-LD block
+   * preserves the LocalBusiness schema previously passed to SeoHead.
+   */
   const businessSchema = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/contact#localbusiness`,
-    name: "ADYANTA Technologies Pvt. Ltd.",
-    alternateName: "ADYANTA Technologies",
-    url: SITE_URL,
-    description:
-      "ADYANTA Technologies provides custom software development, web and mobile applications, enterprise solutions, ERP, CRM, AI automation, cloud, DevOps, cybersecurity and digital transformation services.",
-    telephone: COMPANY_INFO.phone,
-    email: COMPANY_INFO.email,
-    image:
-      `${SITE_URL}/assets/images/logo-mark.png`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Mansarover Complex, Sector-34, Kamothe",
-      addressLocality: "Navi Mumbai",
-      addressRegion: "Maharashtra",
-      postalCode: "410209",
-      addressCountry: "IN",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: BUSINESS_LATITUDE,
-      longitude: BUSINESS_LONGITUDE,
-    },
-    areaServed: [
-      { "@type": "City", name: "Navi Mumbai" },
-      { "@type": "City", name: "Mumbai" },
-      { "@type": "State", name: "Maharashtra" },
-      { "@type": "Country", name: "India" },
-    ],
-    openingHoursSpecification: [
+    "@graph": [
       {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: COMPANY_NAME,
+        url: `${SITE_URL}/`,
+        telephone: COMPANY_INFO.phone,
+        email: COMPANY_INFO.email,
+        logo: `${SITE_URL}/assets/images/logo-mark.png`,
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": `${SITE_URL}/#localbusiness`,
+        name: COMPANY_NAME,
+        alternateName: "ADYANTA Technologies",
+        url: `${SITE_URL}/`,
+        description:
+          "ADYANTA Technologies provides custom software development, web and mobile applications, enterprise solutions, ERP, CRM, AI automation, cloud, DevOps, cybersecurity and digital transformation services.",
+        telephone: COMPANY_INFO.phone,
+        email: COMPANY_INFO.email,
+        image: `${SITE_URL}/assets/images/logo-mark.png`,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Mansarover Complex, Sector-34, Kamothe",
+          addressLocality: "Navi Mumbai",
+          addressRegion: "Maharashtra",
+          postalCode: "410209",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: BUSINESS_LATITUDE,
+          longitude: BUSINESS_LONGITUDE,
+        },
+        areaServed: [
+          { "@type": "City", name: "Navi Mumbai" },
+          { "@type": "City", name: "Mumbai" },
+          { "@type": "State", name: "Maharashtra" },
+          { "@type": "Country", name: "India" },
         ],
-        opens: "09:00",
-        closes: "19:00",
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+            ],
+            opens: "09:00",
+            closes: "19:00",
+          },
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: COMPANY_INFO.phone,
+          email: COMPANY_INFO.email,
+          contactType: "customer service",
+          areaServed: "IN",
+          availableLanguage: ["English", "Hindi", "Marathi"],
+        },
+        parentOrganization: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        sameAs: [
+          "https://www.linkedin.com/company/adyanta-technologies",
+          "https://www.facebook.com/adyantatechnologies",
+          "https://www.instagram.com/adyantatechnologies",
+          "https://twitter.com/adyantatech",
+          "https://www.youtube.com/@adyantatechnologies",
+        ],
+      },
+      {
+        "@type": "ContactPage",
+        "@id": `${SITE_URL}/contact#webpage`,
+        url: `${SITE_URL}/contact`,
+        name: "Contact ADYANTA Technologies",
+        isPartOf: {
+          "@id": `${SITE_URL}/#website`,
+        },
+        about: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        mainEntity: {
+          "@id": `${SITE_URL}/#localbusiness`,
+        },
+        inLanguage: "en-IN",
       },
     ],
-    contactPoint: {
-      "@type": "ContactPoint",
-      telephone: COMPANY_INFO.phone,
-      email: COMPANY_INFO.email,
-      contactType: "customer service",
-      areaServed: "IN",
-      availableLanguage: ["English", "Hindi", "Marathi"],
-    },
-    sameAs: [COMPANY_INFO.whatsappUrl].filter(Boolean),
   };
+
+  const businessSchemaJson = JSON.stringify(businessSchema).replace(
+    /[<>&\u2028\u2029]/g,
+    (character) => {
+      const replacements: Record<string, string> = {
+        "<": "\\u003c",
+        ">": "\\u003e",
+        "&": "\\u0026",
+        "\u2028": "\\u2028",
+        "\u2029": "\\u2029",
+      };
+
+      return replacements[character];
+    },
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SeoHead
-        title="Contact ADYANTA Technologies | Software Company in Navi Mumbai"
+      <PageMeta
+        title="Contact ADYANTA Technologies"
         description="Contact ADYANTA Technologies Pvt. Ltd. in Kamothe, Navi Mumbai for custom software, websites, mobile apps, ERP, CRM, AI automation, cloud, cybersecurity and digital transformation."
         canonicalPath="/contact"
-        schemaData={businessSchema}
+        type="website"
+        ogImage={`${SITE_URL}/assets/images/logo-mark.png`}
+        ogImageAlt="ADYANTA Technologies Pvt. Ltd. - From Origin to Infinity"
+      />
+
+      <script
+        id="adyanta-contact-business-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: businessSchemaJson }}
       />
 
       <BreadcrumbHero

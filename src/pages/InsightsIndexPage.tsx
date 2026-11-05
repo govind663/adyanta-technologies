@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { BLOG_ARTICLES } from "@/data/mockData";
 
@@ -82,6 +82,21 @@ export const InsightsIndexPage: React.FC = () => {
   const activeCategory = categories.includes(categoryParam)
     ? categoryParam
     : "All";
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      All: BLOG_ARTICLES.length,
+    };
+
+    BLOG_ARTICLES.forEach((article) => {
+      const category = article.category?.trim();
+      if (category) {
+        counts[category] = (counts[category] ?? 0) + 1;
+      }
+    });
+
+    return counts;
+  }, []);
 
   const normalizedSearch = normalizeSearch(searchQuery);
 
@@ -301,23 +316,6 @@ export const InsightsIndexPage: React.FC = () => {
           url: getArticleCanonicalUrl(article.slug),
         })),
       },
-      breadcrumb: {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Insights",
-            item: `${SITE_URL}/insights`,
-          },
-        ],
-      },
     }),
     [],
   );
@@ -329,11 +327,19 @@ export const InsightsIndexPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title={PAGE_TITLE}
+      <PageMeta
+        title="Insights & Engineering Articles"
         description={PAGE_DESCRIPTION}
         canonicalPath="/insights"
-        schemaData={articleSchema}
+        type="website"
+        ogImage="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1920&auto=format&fit=crop"
+        ogImageAlt="ADYANTA Technologies engineering insights and articles"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main id="main-content">
@@ -497,7 +503,8 @@ export const InsightsIndexPage: React.FC = () => {
 
                 <div
                   className="flex flex-wrap gap-2"
-                  aria-label="Article categories"
+                  role="group"
+                  aria-label="Filter articles by category"
                 >
                   {categories.map((category) => {
                     const isActive = activeCategory === category;
@@ -514,7 +521,17 @@ export const InsightsIndexPage: React.FC = () => {
                         }`}
                         aria-pressed={isActive}
                       >
-                        {category}
+                        <span>{category}</span>
+                        <span
+                          className={`ml-1 inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                            isActive
+                              ? "bg-[#071A3D]/10 text-[#071A3D]"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                          aria-label={`${categoryCounts[category] ?? 0} articles`}
+                        >
+                          {categoryCounts[category] ?? 0}
+                        </span>
                       </button>
                     );
                   })}
@@ -625,12 +642,19 @@ export const InsightsIndexPage: React.FC = () => {
                       </div>
 
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-5">
-                        <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <CalendarDays
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <time>{article.publishedDate}</time>
+                        <div className="min-w-0 space-y-1.5">
+                          <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <CalendarDays
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <time>{article.publishedDate}</time>
+                          </div>
+                          {article.author && (
+                            <p className="truncate text-[11px] text-muted-foreground">
+                              By <span className="font-medium text-foreground/80">{article.author}</span>
+                            </p>
+                          )}
                         </div>
 
                         <Link
@@ -947,3 +971,5 @@ export const InsightsIndexPage: React.FC = () => {
     </div>
   );
 };
+
+export default InsightsIndexPage;

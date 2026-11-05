@@ -20,7 +20,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { VERIFIED_PORTFOLIO } from "@/data/mockData";
 
@@ -295,11 +295,17 @@ export const PortfolioIndexPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="Software Development Portfolio & Case Studies | Adyanta"
-        description="Explore Adyanta Technologies software development projects, web applications, integrations and engineering capabilities. Discuss a project or technology partnership with our team."
+      <PageMeta
+        title="Software Development Portfolio & Case Studies"
+        description="Explore ADYANTA Technologies software development projects, web applications, integrations and engineering capabilities. Discuss a project or technology partnership with our team."
         canonicalPath="/portfolio"
-        schemaData={portfolioSchema}
+        type="website"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(portfolioSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main>
@@ -364,7 +370,7 @@ export const PortfolioIndexPage: React.FC = () => {
 
                     <Button
                       asChild
-                      className="mt-1 bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
+                      className="mt-1 bg-amber-500 font-semibold text-[#071A3D] shadow-sm transition-colors hover:bg-amber-600"
                     >
                       <Link to="/contact">
                         Discuss a Partnership
@@ -398,6 +404,7 @@ export const PortfolioIndexPage: React.FC = () => {
                     variant="ghost"
                     size="sm"
                     onClick={clearFilters}
+                    className="rounded-md bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     <X
                       className="mr-2 h-4 w-4"
@@ -441,7 +448,7 @@ export const PortfolioIndexPage: React.FC = () => {
                         onClick={() =>
                           updateUrl({ q: "", page: 1 })
                         }
-                        className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        className="absolute right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-slate-100 text-muted-foreground transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-slate-800 dark:hover:bg-slate-700"
                         aria-label="Clear search"
                       >
                         <X
@@ -615,7 +622,7 @@ export const PortfolioIndexPage: React.FC = () => {
                         <div className="mt-auto space-y-3 pt-6">
                           <Button
                             asChild
-                            className="w-full justify-between bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
+                            className="w-full justify-between bg-amber-500 font-semibold text-[#071A3D] shadow-sm transition-colors hover:bg-amber-600"
                           >
                             <Link
                               to={`/portfolio/${item.slug}`}
@@ -672,13 +679,14 @@ export const PortfolioIndexPage: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={clearFilters}
+                    className="border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                   >
                     Reset Filters
                   </Button>
 
                   <Button
                     asChild
-                    className="bg-amber-500 text-[#071A3D] hover:bg-amber-600"
+                    className="bg-amber-500 text-[#071A3D] shadow-sm transition-colors hover:bg-amber-600"
                   >
                     <Link to="/contact">
                       Discuss Your Project
@@ -705,6 +713,7 @@ export const PortfolioIndexPage: React.FC = () => {
                   disabled={currentPage <= 1}
                   onClick={() => goToPage(currentPage - 1)}
                   aria-label="Previous page"
+                  className="border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                 >
                   <ChevronLeft
                     className="mr-1 h-4 w-4"
@@ -732,7 +741,7 @@ export const PortfolioIndexPage: React.FC = () => {
                     className={
                       page === currentPage
                         ? "bg-amber-500 font-bold text-[#071A3D] hover:bg-amber-600"
-                        : ""
+                        : "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                     }
                   >
                     {page}
@@ -746,6 +755,7 @@ export const PortfolioIndexPage: React.FC = () => {
                   disabled={currentPage >= totalPages}
                   onClick={() => goToPage(currentPage + 1)}
                   aria-label="Next page"
+                  className="border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
                 >
                   Next
                   <ChevronRight
@@ -829,7 +839,7 @@ export const PortfolioIndexPage: React.FC = () => {
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button
                   asChild
-                  className="bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600"
+                  className="bg-amber-500 font-semibold text-[#071A3D] shadow-sm transition-colors hover:bg-amber-600"
                 >
                   <Link to="/contact">
                     Start a Conversation
@@ -840,7 +850,11 @@ export const PortfolioIndexPage: React.FC = () => {
                   </Link>
                 </Button>
 
-                <Button asChild variant="outline">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
                   <Link to="/services">
                     Explore Services
                     <ArrowUpRight

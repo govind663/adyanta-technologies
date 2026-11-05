@@ -16,7 +16,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { CORE_INDUSTRIES } from "@/data/mockData";
 
@@ -28,6 +28,19 @@ const focusRing =
 
 const eyebrowClass =
   "text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400";
+
+const serializeJsonLd = (value: unknown): string =>
+  JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => {
+    const replacements: Record<string, string> = {
+      "<": "\\u003c",
+      ">": "\\u003e",
+      "&": "\\u0026",
+      "\u2028": "\\u2028",
+      "\u2029": "\\u2029",
+    };
+
+    return replacements[character] ?? character;
+  });
 
 export const IndustriesIndexPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -296,11 +309,19 @@ export const IndustriesIndexPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="Industry Practices & Domain-Specific Software Solutions"
-        description="Explore ADYANTA Technologies industry-focused software solutions for government, manufacturing, healthcare, finance, logistics, retail, education, real estate and other business sectors."
+      <PageMeta
+        title="Industries We Serve"
+        description="Explore industry-focused software solutions from ADYANTA Technologies for government, manufacturing, healthcare, finance, logistics, retail, education, real estate and growing businesses."
         canonicalPath="/industries"
-        schemaData={industrySchema}
+        type="website"
+        ogImageAlt="ADYANTA Technologies industry software solutions"
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(industrySchema),
+        }}
       />
 
       <main id="main-content">
@@ -396,8 +417,8 @@ export const IndustriesIndexPage: React.FC = () => {
                     id="industry-search-help"
                     className="text-xs leading-5 text-muted-foreground"
                   >
-                    Search names, categories, descriptions,
-                    opportunities and challenges.
+                    Search industry names, sectors, business opportunities
+                    or common challenges. Results update as you type.
                   </p>
                 </div>
 
@@ -436,6 +457,13 @@ export const IndustriesIndexPage: React.FC = () => {
                           aria-pressed={isActive}
                         >
                           {category}
+                          <span className="ml-1 rounded-full bg-black/5 px-1.5 py-0.5 text-[10px] dark:bg-white/10">
+                            {category === "All"
+                              ? CORE_INDUSTRIES.length
+                              : CORE_INDUSTRIES.filter(
+                                  (industry) => industry.category === category,
+                                ).length}
+                          </span>
                         </button>
                       );
                     })}

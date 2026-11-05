@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { BLOG_ARTICLES } from "@/data/mockData";
 
@@ -202,7 +202,6 @@ export const InsightDetailPage: React.FC = () => {
     ...(publishedDate
       ? {
           datePublished: publishedDate,
-          dateModified: publishedDate,
         }
       : {}),
     inLanguage: "en-IN",
@@ -338,7 +337,7 @@ export const InsightDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={shareOnWhatsApp}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-emerald-500/10 hover:text-emerald-600"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-emerald-500/10 hover:text-emerald-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               role="menuitem"
             >
               <MessageCircle
@@ -351,7 +350,7 @@ export const InsightDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={shareOnFacebook}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-blue-500/10 hover:text-blue-600"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-blue-500/10 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               role="menuitem"
             >
               <Facebook
@@ -364,7 +363,7 @@ export const InsightDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={shareOnLinkedIn}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-blue-500/10 hover:text-blue-700"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-blue-500/10 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               role="menuitem"
             >
               <Linkedin
@@ -377,7 +376,7 @@ export const InsightDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={shareOnX}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               role="menuitem"
             >
               <XIcon className="h-4 w-4" aria-hidden="true" />
@@ -387,7 +386,7 @@ export const InsightDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={shareOnTelegram}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-sky-500/10 hover:text-sky-600"
+              className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-xs font-semibold text-foreground transition-colors hover:bg-sky-500/10 hover:text-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               role="menuitem"
             >
               <Send
@@ -426,12 +425,21 @@ export const InsightDetailPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title={`${article.title} | ADYANTA Insights`}
+      <PageMeta
+        title={`${article.title} | ADYANTA Insights | ${COMPANY_NAME}`}
         description={article.excerpt}
         canonicalPath={`/insights/${article.slug}`}
         type="article"
-        schemaData={articleSchema}
+        author={article.author}
+        publishedTime={publishedDate}
+        ogImage={HERO_IMAGE}
+        ogImageAlt={`${article.title} - ADYANTA Technologies Insights`}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main className="flex-1">
@@ -550,7 +558,7 @@ export const InsightDetailPage: React.FC = () => {
               {articleBody.length > 0 ? (
                 <div
                   itemProp="articleBody"
-                  className="prose prose-neutral mt-8 max-w-none dark:prose-invert"
+                  className="prose prose-neutral mt-8 max-w-none prose-headings:scroll-mt-24 prose-headings:font-display prose-headings:tracking-tight prose-p:leading-8 prose-a:font-semibold prose-a:text-amber-700 prose-a:underline-offset-4 dark:prose-invert dark:prose-a:text-amber-400"
                 >
                   {articleBody.map((section, index) => (
                     <section

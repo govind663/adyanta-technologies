@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -25,13 +24,18 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 import { CORE_SOLUTIONS } from "@/data/mockData";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 const ITEMS_PER_PAGE = 6;
+
+const PAGE_TITLE = "Business & Enterprise Software Solutions";
+
+const PAGE_DESCRIPTION =
+  "Explore business-focused software solutions from ADYANTA Technologies, including workflow automation, e-governance, industrial platforms, enterprise applications and digital transformation. Discuss your business requirements with our team.";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&auto=format&fit=crop";
@@ -296,9 +300,8 @@ export const SolutionsIndexPage: React.FC = () => {
       "@type": "CollectionPage",
       "@id": `${SITE_URL}/solutions#collection`,
       url: `${SITE_URL}/solutions`,
-      name: "Business & Enterprise Solutions | ADYANTA Technologies",
-      description:
-        "Explore ADYANTA Technologies solution frameworks for business systems, workflow automation, e-governance, industrial platforms and digital transformation.",
+      name: PAGE_TITLE,
+      description: PAGE_DESCRIPTION,
       isPartOf: {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
@@ -329,11 +332,19 @@ export const SolutionsIndexPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="Business & Enterprise Solutions | ADYANTA Technologies"
-        description="Explore business-focused software solution frameworks from ADYANTA Technologies for workflow automation, e-governance, industrial platforms, business applications and digital transformation."
+      <PageMeta
+        title={PAGE_TITLE}
+        description={PAGE_DESCRIPTION}
         canonicalPath="/solutions"
-        schemaData={solutionsSchema}
+        type="website"
+        ogImageAlt="Business and enterprise software solutions by ADYANTA Technologies"
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(solutionsSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main id="main-content" className="flex-1">
@@ -703,7 +714,7 @@ export const SolutionsIndexPage: React.FC = () => {
                       <div className="border-t border-border bg-muted/20 p-4 sm:px-6">
                         <Link
                           to={`/solutions/${solution.slug}`}
-                          className={`inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-amber-500 hover:bg-amber-500 hover:text-[#071A3D] ${focusRing}`}
+                          className={`inline-flex min-h-10 w-full items-center justify-between gap-3 rounded-lg border border-amber-500/70 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-foreground transition-all duration-200 hover:border-amber-500 hover:bg-amber-500 hover:text-[#071A3D] ${focusRing}`}
                         >
                           <span>Explore Solution</span>
                           <ArrowRight
@@ -1060,3 +1071,5 @@ export const SolutionsIndexPage: React.FC = () => {
     </div>
   );
 };
+
+export default SolutionsIndexPage;

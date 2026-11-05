@@ -6,7 +6,6 @@ import {
   // CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Code2,
   Filter,
   Search,
   X,
@@ -14,7 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { CORE_SERVICES } from "@/data/mockData";
 
@@ -22,10 +21,10 @@ const SITE_URL = "https://adyanta.shivshaktiequipments.com";
 const ITEMS_PER_PAGE = 6;
 
 const PAGE_TITLE =
-  "Software Development & IT Consulting Services | ADYANTA Technologies";
+  "Business Software Development & IT Services";
 
 const PAGE_DESCRIPTION =
-  "Explore ADYANTA Technologies' software engineering services, including custom software, web and mobile applications, enterprise systems, AI automation, cloud, DevOps and digital transformation.";
+  "Explore business-focused software development and IT services from ADYANTA Technologies: custom web applications, CRM, ERP, eCommerce, API integrations, workflow automation, Laravel development and ongoing technical support. Discuss your project with our team.";
 
 const normalizeText = (value: string) =>
   value.trim().toLocaleLowerCase();
@@ -68,11 +67,19 @@ const getServiceSearchText = (service: (typeof CORE_SERVICES)[number]) =>
     .toLocaleLowerCase();
 
 const ServiceIcon = () => (
-  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10">
-    <Code2
-      className="h-5 w-5 text-amber-600 dark:text-amber-400"
-      aria-hidden="true"
-    />
+  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-500/25 bg-gradient-to-br from-amber-500/15 to-orange-500/5 text-amber-600 shadow-sm dark:text-amber-400">
+    <svg
+      viewBox="0 0 48 48"
+      className="h-8 w-8"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="ADYANTA software services icon"
+    >
+      <path d="M24 5.5 39.5 14.25V32L24 41 8.5 32V14.25L24 5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M16 19.5 11.5 24 16 28.5M32 19.5 36.5 24 32 28.5M27.5 17 20.5 31" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="3" fill="#F59E0B" />
+    </svg>
   </div>
 );
 
@@ -235,16 +242,23 @@ export const ServicesIndexPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SeoHead
+      <PageMeta
         title={PAGE_TITLE}
         description={PAGE_DESCRIPTION}
         canonicalPath="/services"
-        schemaData={servicesSchema}
+        type="website"
+        ogImageAlt="ADYANTA Technologies business software development and IT services"
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(servicesSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <BreadcrumbHero
         title="Software Development & IT Services"
-        subtitle="Explore software engineering, enterprise applications, web platforms, automation and technology consulting capabilities for your next project."
+        subtitle="Practical software solutions for business growth — from websites and custom web applications to CRM, ERP, integrations and workflow automation. Tell us what your business needs to improve."
         badge={`${CORE_SERVICES.length} Service Categories & Offerings`}
         breadcrumbs={[{ label: "Services" }]}
         bgImage="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1920&auto=format&fit=crop"
@@ -394,14 +408,14 @@ export const ServicesIndexPage: React.FC = () => {
                 id="services-grid-heading"
                 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
               >
-                Software Engineering & Digital Solutions
+                Software Solutions That Support Real Business Operations
               </h2>
 
               <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
-                Explore the service areas relevant to your business
-                requirements, technical environment and delivery goals.
-                Open an individual service page to learn more about its
-                scope and technologies.
+                Find a development partner for your next website, internal
+                business system, customer portal or process automation
+                initiative. Review each service to understand its scope,
+                technologies and potential business applications.
               </p>
             </header>
 
@@ -608,24 +622,24 @@ export const ServicesIndexPage: React.FC = () => {
 
               <div className="mt-5 space-y-4 text-sm leading-7 text-muted-foreground">
                 <p>
-                  ADYANTA Technologies offers software engineering and
-                  technology consulting capabilities for organizations
-                  seeking custom applications, workflow improvements,
-                  platform modernization and system integrations.
+                  ADYANTA Technologies helps businesses plan and build
+                  practical digital systems — including customer-facing
+                  websites, internal business applications, CRM and ERP
+                  platforms, portals and custom workflow solutions.
                 </p>
 
                 <p>
-                  Depending on the service and project scope, engagements
-                  may include web applications, enterprise platforms,
-                  APIs, automation, mobile solutions, cloud infrastructure
-                  and ongoing technical support.
+                  Depending on your requirements, a project may include
+                  Laravel and PHP development, React interfaces, API
+                  integrations, reporting dashboards, process automation,
+                  cloud deployment and ongoing application support.
                 </p>
 
                 <p>
-                  Each project should begin with a clear understanding of
-                  its business objectives, functional requirements,
-                  technical constraints, delivery timeline and budget.
-                  This helps establish an appropriate scope before
+                  We begin by understanding the business problem, users,
+                  existing tools, required integrations, timeline and
+                  budget. This discovery-led approach helps define a
+                  realistic scope and clear deliverables before
                   implementation begins.
                 </p>
               </div>
@@ -638,8 +652,8 @@ export const ServicesIndexPage: React.FC = () => {
                 </h3>
 
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Learn more about our technology areas, project
-                  experience and engagement options.
+                  Share your business challenge and receive a focused
+                  discussion about scope, approach and next steps.
                 </p>
 
                 <nav
@@ -651,6 +665,7 @@ export const ServicesIndexPage: React.FC = () => {
                     { label: "Industries We Serve", to: "/industries" },
                     { label: "Portfolio & Projects", to: "/portfolio" },
                     { label: "Request a Project Quote", to: "/get-a-quote" },
+                    { label: "Talk to Our Team", to: "/contact" },
                   ].map((item) => (
                     <Link
                       key={item.to}
@@ -678,13 +693,13 @@ export const ServicesIndexPage: React.FC = () => {
             </p>
 
             <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Have a Project to Discuss?
+              Have a Business Challenge to Solve?
             </h2>
 
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-              Share your business objectives, technical requirements and
-              expected timeline. Start a conversation about the right
-              software engineering approach for your organization.
+              Tell us what you want to build, improve or automate. ADYANTA
+              Technologies can discuss the requirements, suitable
+              technical approach, project scope and next steps with you.
             </p>
 
             <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
@@ -692,7 +707,7 @@ export const ServicesIndexPage: React.FC = () => {
                 to="/get-a-quote"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
-                Request a Project Quote
+                Discuss Your Project
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
 

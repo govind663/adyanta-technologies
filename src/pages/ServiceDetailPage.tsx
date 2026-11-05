@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 import {
@@ -62,6 +62,23 @@ const normalizeText = (value: string) =>
 
 const getDigits = (value: string) =>
   value.replace(/\D/g, "");
+
+const ServiceCapabilityMark = () => (
+  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent text-amber-600 shadow-sm dark:text-amber-400">
+    <svg
+      viewBox="0 0 48 48"
+      className="h-9 w-9"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="ADYANTA service capability icon"
+    >
+      <path d="M24 5.5 39.5 14.25V32L24 41 8.5 32V14.25L24 5.5Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M16 19.5 11.5 24 16 28.5M32 19.5 36.5 24 32 28.5M27.5 17 20.5 31" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="3" fill="#F59E0B" />
+    </svg>
+  </div>
+);
 
 export const ServiceDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -292,13 +309,21 @@ export const ServiceDetailPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SeoHead
-        title={`${service.title} Services | ADYANTA Technologies`}
-        description={`${service.shortDesc} Explore ${service.title} capabilities, technologies, delivery process, project deliverables and consultation options from ADYANTA Technologies Pvt. Ltd.`}
+      <PageMeta
+        title={`${service.title} for Businesses`}
+        description={`${service.shortDesc || service.overview} ADYANTA Technologies helps businesses plan and deliver ${service.title.toLowerCase()} solutions with clear scope, suitable technologies and project-focused support. Discuss your requirements.`}
         canonicalPath={`/services/${service.slug}`}
         type="service"
-        schemaData={serviceSchema}
+        ogImageAlt={`${service.title} services by ADYANTA Technologies`}
       />
+      {serviceSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
 
       <BreadcrumbHero
         title={service.title}
@@ -330,9 +355,11 @@ export const ServiceDetailPage: React.FC = () => {
                   aria-labelledby="service-overview-heading"
                   className="scroll-mt-24 space-y-5"
                 >
-                  <div>
+                  <div className="flex items-start gap-4">
+                    <ServiceCapabilityMark />
+                    <div className="min-w-0">
                     <p className={eyebrowClassName}>
-                      Service Overview
+                      Business-Focused Service
                     </p>
 
                     <h1
@@ -341,6 +368,7 @@ export const ServiceDetailPage: React.FC = () => {
                     >
                       {service.title}
                     </h1>
+                    </div>
                   </div>
 
                   <p className="max-w-4xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
@@ -781,8 +809,9 @@ export const ServiceDetailPage: React.FC = () => {
                       </h2>
 
                       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        Tell us about your requirements so the team
-                        can understand your project needs.
+                        Share your business goal, current challenge and
+                        expected outcome. Our team can review the details
+                        and discuss a suitable next step.
                       </p>
                     </div>
 
@@ -916,7 +945,7 @@ export const ServiceDetailPage: React.FC = () => {
                           </>
                         ) : (
                           <>
-                            Send Service Inquiry
+                            Discuss This Service
                             <ArrowRight
                               className="ml-2 h-4 w-4"
                               aria-hidden="true"
@@ -1290,9 +1319,9 @@ export const ServiceDetailPage: React.FC = () => {
             </h2>
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
-              Share your business requirements with ADYANTA
-              Technologies to discuss the appropriate architecture,
-              technology stack, delivery approach and project scope.
+              Tell us what your business needs to build, improve or
+              automate. Discuss requirements, project scope, suitable
+              technologies and a practical delivery approach with ADYANTA.
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

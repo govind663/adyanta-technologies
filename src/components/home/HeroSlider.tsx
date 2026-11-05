@@ -1,17 +1,24 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  Sparkles,
-  Layers,
-  Cpu,
+  CloudCog,
+  Code2,
   Globe2,
-  CheckCircle2,
+  Landmark,
+  Layers,
+  MessageCircle,
+  Pause,
+  Play,
+  ShieldCheck,
+  // ShoppingCart,
+  Smartphone,
+  Sparkles,
+  Target,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { SeoHead } from "@/components/common/SeoHead";
 import { COMPANY_INFO } from "@/data/mockData";
 
@@ -20,269 +27,394 @@ export interface SlideData {
   tagline: string;
   title: string;
   highlightText: string;
-  subtitle: string;
   description: string;
   primaryCtaText: string;
   primaryCtaLink: string;
   secondaryCtaText: string;
   secondaryCtaLink: string;
   badgeIcon: React.ReactNode;
-  bgGradient: string;
-  stats: { label: string; value: string }[];
+  backgroundImage: string;
+  backgroundImageSrcSet: string;
+  services: string[];
+  customerOutcome: string;
 }
 
+const imageUrl = (photoId: string, width: number) =>
+  `https://images.unsplash.com/${photoId}?auto=format&fit=crop&w=${width}&q=68`;
+
+const imageSrcSet = (photoId: string) =>
+  [640, 960, 1280, 1600, 1920]
+    .map((width) => `${imageUrl(photoId, width)} ${width}w`)
+    .join(", ");
+
+const buildSlide = (
+  slide: Omit<SlideData, "primaryCtaText" | "primaryCtaLink" | "backgroundImage" | "backgroundImageSrcSet"> & {
+    photoId: string;
+  },
+): SlideData => ({
+  ...slide,
+  primaryCtaText: "Get a Project Quote",
+  primaryCtaLink: "/get-a-quote",
+  backgroundImage: imageUrl(slide.photoId, 1920),
+  backgroundImageSrcSet: imageSrcSet(slide.photoId),
+});
+
+/**
+ * Conversion-focused homepage hero for ADYANTA Technologies.
+ * - One active full-width photograph at a time
+ * - Responsive CDN image variants to reduce mobile downloads
+ * - Clear project-enquiry CTA on every slide
+ * - Service-specific supporting links and WhatsApp contact
+ * - Autoplay pauses on hover, keyboard focus, reduced-motion preference,
+ *   hidden browser tabs, and while the hero is outside the viewport
+ */
 export const HERO_SLIDES: SlideData[] = [
-  {
+  buildSlide({
     id: 1,
-    tagline: "FROM ORIGIN TO INFINITY",
-    title: "Technology From Origin to Infinity",
-    highlightText: "Build Smarter. Transform Faster. Scale Further.",
-    subtitle: "From foundational technology to scalable digital ecosystems.",
+    tagline: "TECHNOLOGY PARTNER FOR GROWING BUSINESSES",
+    title: "Turn Your Business Goals into Digital Results",
+    highlightText: "Websites · Custom Software · Business Automation",
     description:
-      "ADYANTA Technologies Pvt. Ltd. delivers custom software, enterprise applications, AI automation, digital transformation, and scalable technology solutions for businesses, institutions, and organizations across India and global markets.",
-    primaryCtaText: "Explore Solutions",
-    primaryCtaLink: "/solutions",
-    secondaryCtaText: "Request Consultation",
-    secondaryCtaLink: "/get-a-quote",
-    badgeIcon: <ShieldCheck className="w-4 h-4 text-amber-400" />,
-    bgGradient: "from-[#071A3D] via-[#0B2A5B] to-[#071A3D]",
-    stats: [
-      { label: "Verified Public Deployments", value: "12 Live" },
-      { label: "Engineering Integrity", value: "100% Sovereign" },
-      { label: "Support & Uptime Focus", value: "24/7 SLA" },
+      "From building a professional online presence to simplifying daily operations, ADYANTA creates practical digital solutions around the way your business works.",
+    secondaryCtaText: "Explore Our Services",
+    secondaryCtaLink: "/services",
+    badgeIcon: <Target className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1497366754035-f200968a6e72",
+    services: [
+      "Business Websites",
+      "Custom Web Applications",
+      "ERP · CRM · HRMS",
+      "AI & Workflow Automation",
     ],
-  },
-  {
+    customerOutcome:
+      "One technology partner for your website, software and business process needs.",
+  }),
+  buildSlide({
     id: 2,
-    tagline: "HIGH-PERFORMANCE ENGINEERING",
-    title: "Custom Software Built Around Your Business",
-    highlightText: "Workflow automation to enterprise platforms.",
-    subtitle:
-      "Purpose-built software architectures designed around your business processes.",
+    tagline: "WEBSITES THAT WORK FOR YOUR BUSINESS",
+    title: "Build Trust and Make It Easier to Generate Enquiries",
+    highlightText: "Professional websites designed around your customers.",
     description:
-      "Build reliable web applications, mobile solutions, workflow automation systems, and enterprise platforms using modern technologies including Laravel, React, APIs, databases, and cloud infrastructure.",
-    primaryCtaText: "Explore Custom Software",
-    primaryCtaLink: "/services/custom-software-development",
-    secondaryCtaText: "View Case Studies",
+      "Present your services clearly with responsive corporate websites, focused landing pages, enquiry forms, content management and SEO-ready foundations that make it easier for prospects to contact you.",
+    secondaryCtaText: "View Our Portfolio",
     secondaryCtaLink: "/portfolio",
-    badgeIcon: <Layers className="w-4 h-4 text-amber-400" />,
-    bgGradient: "from-[#040F24] via-[#071A3D] to-[#0B2A5B]",
-    stats: [
-      { label: "Enterprise Agility", value: "Agile 2-Wk" },
-      { label: "Stack Rigor", value: "Laravel & React" },
-      { label: "Data Model", value: "ACID Compliant" },
+    badgeIcon: <Globe2 className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1498050108023-c5249f4df085",
+    services: [
+      "Corporate & Service Websites",
+      "Landing Pages & Lead Forms",
+      "SEO-Ready Website Structure",
+      "Website Revamp & Maintenance",
     ],
-  },
-  {
+    customerOutcome:
+      "Give potential customers a clear reason and an easy way to contact your business.",
+  }),
+  buildSlide({
     id: 3,
-    tagline: "GROUNDED INTELLIGENCE",
-    title: "AI That Works With Your Business",
-    highlightText: "AI automation, intelligent chatbots and data solutions.",
-    subtitle:
-      "Practical AI systems connected to your business knowledge and workflows.",
+    tagline: "CUSTOM SOFTWARE & DIGITAL COMMERCE",
+    title: "Replace Manual Work with Software That Fits Your Process",
+    highlightText: "Laravel · PHP · React · eCommerce · Mobile Experiences",
     description:
-      "Deploy AI-powered chatbots, intelligent workflow automation, document processing, business assistants, and data solutions designed around your organization's information and operational requirements.",
-    primaryCtaText: "Discover AI Solutions",
-    primaryCtaLink: "/ai",
-    secondaryCtaText: "Try AI Chatbot",
-    secondaryCtaLink: "#ai-chatbot-teaser",
-    badgeIcon: <Sparkles className="w-4 h-4 text-amber-400" />,
-    bgGradient: "from-[#0B2A5B] via-[#071A3D] to-[#040F24]",
-    stats: [
-      { label: "Grounded Retrieval", value: "Knowledge Based" },
-      { label: "WhatsApp Bridge", value: "Instant Handoff" },
-      { label: "Automation", value: "Workflow Ready" },
+      "Build customer portals, internal tools and online stores with the features your operations need—from product catalogues and payment integration to dashboards, APIs and custom workflows.",
+    secondaryCtaText: "Explore Software Projects",
+    secondaryCtaLink: "/portfolio",
+    badgeIcon: <Code2 className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1556742049-0cfed4f6a45d",
+    services: [
+      "Laravel & PHP Development",
+      "React Web Applications",
+      "eCommerce & Payment Gateway",
+      "Mobile-Friendly Portals",
     ],
-  },
-  {
+    customerOutcome:
+      "Replace disconnected tools with a digital experience built for your workflow.",
+  }),
+  buildSlide({
     id: 4,
-    tagline: "OPERATIONAL EXCELLENCE",
-    title: "Enterprise Technology. Real Business Outcomes.",
-    highlightText: "ERP, CRM, HRMS, portals and integrations.",
-    subtitle:
-      "Connected digital systems replacing fragmented manual processes.",
+    tagline: "ERP · CRM · HRMS · BUSINESS PORTALS",
+    title: "Bring Your Business Operations into One Connected System",
+    highlightText: "Manage customers, employees, approvals and business data.",
     description:
-      "Modernize business operations with ERP, CRM, HRMS, employee portals, customer platforms, approval workflows, API integrations, reporting systems, and secure role-based enterprise applications.",
-    primaryCtaText: "Enterprise Portals",
-    primaryCtaLink: "/services/erp-crm-development",
-    secondaryCtaText: "Get Architecture Audit",
-    secondaryCtaLink: "/get-a-quote",
-    badgeIcon: <Cpu className="w-4 h-4 text-amber-400" />,
-    bgGradient: "from-[#071A3D] via-[#0B2A5B] to-[#1E293B]",
-    stats: [
-      { label: "Process Acceleration", value: "Up to 80%" },
-      { label: "Audit Trail", value: "Role Based" },
-      { label: "Integration", value: "REST & GraphQL" },
+      "Connect day-to-day operations with tailored ERP, CRM and HRMS platforms, role-based dashboards, employee and customer portals, approval workflows and business reports.",
+    secondaryCtaText: "Explore ERP & CRM Solutions",
+    secondaryCtaLink: "/services/erp-crm-development",
+    badgeIcon: <Layers className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1460925895917-afdab827c52f",
+    services: [
+      "ERP & Operations Management",
+      "CRM & Sales Tracking",
+      "HRMS & Employee Portals",
+      "Dashboards & Approval Workflows",
     ],
+    customerOutcome:
+      "Keep important business information and processes organized in one place.",
+  }),
+  buildSlide({
+    id: 5,
+    tagline: "AI & BUSINESS PROCESS AUTOMATION",
+    title: "Give Your Team More Time for High-Value Work",
+    highlightText: "Practical AI assistants, chatbots and automated workflows.",
+    description:
+      "Explore useful AI and automation for customer queries, knowledge search, document processing, repetitive tasks and workflow hand-offs—selected around real business use cases.",
+    secondaryCtaText: "Discover AI Solutions",
+    secondaryCtaLink: "/ai",
+    badgeIcon: <Sparkles className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1521737711867-e3b97375f902",
+    services: [
+      "AI Chatbots & Assistants",
+      "Knowledge-Based Search",
+      "Document Processing",
+      "Workflow Automation",
+    ],
+    customerOutcome:
+      "Identify repetitive work that can be simplified with connected automation.",
+  }),
+  buildSlide({
+    id: 6,
+    tagline: "E-GOVERNANCE · PORTALS · API INTEGRATIONS",
+    title: "Connect Your Services, Systems and People",
+    highlightText: "Secure portals and integrations for complex workflows.",
+    description:
+      "Develop public-facing and institutional portals, service-request workflows, REST APIs, third-party integrations and secure role-based applications that help systems work together.",
+    secondaryCtaText: "View Relevant Deployments",
+    secondaryCtaLink: "/portfolio",
+    badgeIcon: <Landmark className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1556761175-b413da4baf72",
+    services: [
+      "e-Governance Portals",
+      "REST API Development",
+      "Third-Party Integrations",
+      "Role-Based Workflows",
+    ],
+    customerOutcome:
+      "Make information and services easier to access across teams and platforms.",
+  }),
+  buildSlide({
+    id: 7,
+    tagline: "CLOUD · SECURITY · PERFORMANCE · SUPPORT",
+    title: "Launch with Confidence. Keep Improving as You Grow.",
+    highlightText: "AWS · Cloud · DevOps · Cybersecurity · Technical SEO",
+    description:
+      "Support your digital products with cloud deployment, AWS infrastructure, CI/CD workflows, security-minded implementation, performance optimization, technical SEO and ongoing maintenance.",
+    secondaryCtaText: "Explore Technology Services",
+    secondaryCtaLink: "/services",
+    badgeIcon: <CloudCog className="h-4 w-4" aria-hidden="true" />,
+    photoId: "photo-1558494949-ef010cbdcc31",
+    services: [
+      "AWS & Cloud Deployment",
+      "DevOps & CI/CD",
+      "Cybersecurity Practices",
+      "Performance & Technical SEO",
+    ],
+    customerOutcome:
+      "Plan for a secure, maintainable digital product—not just a one-time launch.",
+  }),
+];
+
+const trustPoints = [
+  {
+    icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
+    text: "Business-focused solutions",
   },
   {
-    id: 5,
-    tagline: "PAN-INDIA & GLOBAL REACH",
-    title: "Technology for India and Global Businesses",
-    highlightText:
-      "Solutions for startups, SMEs, enterprises and institutions.",
-    subtitle:
-      "Navi Mumbai headquarters with national and international delivery.",
-    description:
-      "ADYANTA Technologies supports businesses and institutions with custom technology solutions, digital transformation, software engineering, automation, cloud services, and long-term technology support.",
-    primaryCtaText: "Pan-India Services",
-    primaryCtaLink: "/locations",
-    secondaryCtaText: "Global Delivery",
-    secondaryCtaLink: "/about",
-    badgeIcon: <Globe2 className="w-4 h-4 text-amber-400" />,
-    bgGradient: "from-[#040F24] via-[#0B2A5B] to-[#071A3D]",
-    stats: [
-      { label: "Corporate HQ", value: "Navi Mumbai" },
-      { label: "Coverage", value: "Pan-India" },
-      { label: "Delivery Model", value: "Hybrid Onsite/Remote" },
-    ],
+    icon: <Smartphone className="h-4 w-4" aria-hidden="true" />,
+    text: "Responsive web experiences",
+  },
+  {
+    icon: <Globe2 className="h-4 w-4" aria-hidden="true" />,
+    text: "Navi Mumbai · India · Global delivery",
   },
 ];
 
 export const HeroSlider: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isFocusWithin, setIsFocusWithin] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  const touchStartX = useRef<number>(0);
-  const touchEndX = useRef<number>(0);
-
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
   const totalSlides = HERO_SLIDES.length;
+  const slide = HERO_SLIDES[currentSlide] ?? HERO_SLIDES[0];
 
   const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % totalSlides);
+    setCurrentSlide((previous) => (previous + 1) % totalSlides);
   }, [totalSlides]);
 
-  const prevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  const previousSlide = useCallback(() => {
+    setCurrentSlide((previous) => (previous - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
 
-  // Autoplay
+  const goToSlide = useCallback(
+    (index: number) => {
+      if (index >= 0 && index < totalSlides) setCurrentSlide(index);
+    },
+    [totalSlides],
+  );
+
   useEffect(() => {
-    if (isPaused) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotionPreference = () =>
+      setPrefersReducedMotion(mediaQuery.matches);
 
-    const interval = setInterval(() => {
-      nextSlide();
-    }, 5500);
+    updateMotionPreference();
+    mediaQuery.addEventListener("change", updateMotionPreference);
+    return () =>
+      mediaQuery.removeEventListener("change", updateMotionPreference);
+  }, []);
 
-    return () => clearInterval(interval);
-  }, [isPaused, nextSlide]);
-
-  // Keyboard navigation
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") {
-        prevSlide();
-      } else if (e.key === "ArrowRight") {
-        nextSlide();
-      }
-    };
+    const updateVisibility = () => setIsPageVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
-    window.addEventListener("keydown", handleKeyDown);
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
 
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [prevSlide, nextSlide]);
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry?.isIntersecting ?? true),
+      { threshold: 0.12 },
+    );
 
-  // Touch handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    touchEndX.current = e.touches[0].clientX;
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (
+      isPaused ||
+      isHovering ||
+      isFocusWithin ||
+      prefersReducedMotion ||
+      !isInView ||
+      !isPageVisible
+    ) {
+      return;
+    }
+
+    const intervalId = window.setInterval(nextSlide, 7000);
+    return () => window.clearInterval(intervalId);
+  }, [
+    currentSlide,
+    isPaused,
+    isHovering,
+    isFocusWithin,
+    prefersReducedMotion,
+    isInView,
+    isPageVisible,
+    nextSlide,
+  ]);
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLElement>) => {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndX.current = e.touches[0].clientX;
+  const handleTouchEnd = (event: React.TouchEvent<HTMLElement>) => {
+    const startX = touchStartX.current;
+    const endX = event.changedTouches[0]?.clientX;
+    touchStartX.current = null;
+
+    if (startX === null || endX === undefined) return;
+    const distance = startX - endX;
+    if (Math.abs(distance) < 55) return;
+    if (distance > 0) nextSlide();
+    else previousSlide();
   };
 
-  const handleTouchEnd = () => {
-    const distance = touchStartX.current - touchEndX.current;
-
-    if (Math.abs(distance) > 50) {
-      if (distance > 0) {
-        nextSlide();
-      } else {
-        prevSlide();
-      }
+  const handleBlurCapture = (event: React.FocusEvent<HTMLElement>) => {
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
+      setIsFocusWithin(false);
     }
   };
 
-  const slide = HERO_SLIDES[currentSlide];
-
   return (
     <>
-      {/* ============================================================
-          HOMEPAGE SEO
-      ============================================================ */}
+      <style>{`
+        @keyframes adyantaHeroPhotoIn {
+          from { opacity: .78; transform: scale(1.015); }
+          to { opacity: 1; transform: scale(1.035); }
+        }
+        @keyframes adyantaHeroTextIn {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .adyanta-hero-photo {
+          animation: adyantaHeroPhotoIn 7.4s ease-out both;
+          will-change: transform, opacity;
+        }
+        .adyanta-hero-copy {
+          animation: adyantaHeroTextIn 420ms ease-out both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .adyanta-hero-photo,
+          .adyanta-hero-copy {
+            animation: none !important;
+            transform: none !important;
+          }
+        }
+      `}</style>
+
       <SeoHead
-        title="ADYANTA Technologies | Software Development, AI & Digital Transformation"
-        description="ADYANTA Technologies Pvt. Ltd. is a technology company serving businesses and institutions with custom software development, web and mobile apps, ERP, CRM, HRMS, AI automation, cloud, DevOps, cybersecurity and digital transformation solutions from Navi Mumbai, Maharashtra."
+        title="ADYANTA Technologies | Business Websites, Software, ERP, CRM & AI Automation"
+        description="ADYANTA Technologies helps businesses with professional websites, custom software, eCommerce, ERP, CRM, HRMS, AI automation, e-Governance portals, API integrations, AWS, cloud, DevOps, cybersecurity and technical SEO from Navi Mumbai, India."
         canonicalPath="/"
         schemaData={{
           "@context": "https://schema.org",
           "@graph": [
             {
               "@type": "Organization",
-              "@id":
-                "https://adyanta.shivshaktiequipments.com/#organization",
+              "@id": "https://adyanta.shivshaktiequipments.com/#organization",
               name: "ADYANTA Technologies Pvt. Ltd.",
               alternateName: "ADYANTA Technologies",
               url: "https://adyanta.shivshaktiequipments.com/",
               logo: {
                 "@type": "ImageObject",
-                url: "https://adyanta.shivshaktiequipments.com/backend/assets/img/logo/logo-full.png",
+                url: "https://adyanta.shivshaktiequipments.com/backend/assets/img/logo/logo-dark.svg",
               },
               description:
-                "ADYANTA Technologies Pvt. Ltd. provides custom software development, web development, mobile applications, ERP, CRM, HRMS, AI automation, cloud, DevOps, cybersecurity, API integration, business automation and digital transformation services.",
+                "ADYANTA Technologies provides business websites, custom software, web and mobile applications, eCommerce, ERP, CRM, HRMS, AI automation, e-Governance portals, API integration, cloud, DevOps, cybersecurity and digital transformation services.",
               telephone: COMPANY_INFO.phone,
               email: COMPANY_INFO.email,
               areaServed: [
-                {
-                  "@type": "Country",
-                  name: "India",
-                },
-                {
-                  "@type": "AdministrativeArea",
-                  name: "Maharashtra",
-                },
-                {
-                  "@type": "City",
-                  name: "Navi Mumbai",
-                },
-                {
-                  "@type": "City",
-                  name: "Mumbai",
-                },
-                {
-                  "@type": "City",
-                  name: "Panvel",
-                },
+                { "@type": "Country", name: "India" },
+                { "@type": "AdministrativeArea", name: "Maharashtra" },
+                { "@type": "City", name: "Navi Mumbai" },
+                { "@type": "City", name: "Mumbai" },
+                { "@type": "City", name: "Panvel" },
               ],
               sameAs: [COMPANY_INFO.whatsappUrl],
             },
             {
               "@type": "WebSite",
-              "@id":
-                "https://adyanta.shivshaktiequipments.com/#website",
+              "@id": "https://adyanta.shivshaktiequipments.com/#website",
               url: "https://adyanta.shivshaktiequipments.com/",
               name: "ADYANTA Technologies Pvt. Ltd.",
               publisher: {
-                "@id":
-                  "https://adyanta.shivshaktiequipments.com/#organization",
+                "@id": "https://adyanta.shivshaktiequipments.com/#organization",
               },
             },
             {
               "@type": "WebPage",
-              "@id":
-                "https://adyanta.shivshaktiequipments.com/#webpage",
+              "@id": "https://adyanta.shivshaktiequipments.com/#webpage",
               url: "https://adyanta.shivshaktiequipments.com/",
-              name: "ADYANTA Technologies | Software Development, AI & Digital Transformation",
+              name: "ADYANTA Technologies | Business Websites, Software, ERP, CRM & AI Automation",
               description:
-                "Technology solutions including custom software, enterprise applications, AI automation, ERP, CRM, HRMS, cloud, cybersecurity and digital transformation.",
+                "Business-focused technology services including websites, custom software, enterprise systems, AI automation, cloud and digital transformation.",
               isPartOf: {
-                "@id":
-                  "https://adyanta.shivshaktiequipments.com/#website",
+                "@id": "https://adyanta.shivshaktiequipments.com/#website",
               },
               about: {
-                "@id":
-                  "https://adyanta.shivshaktiequipments.com/#organization",
+                "@id": "https://adyanta.shivshaktiequipments.com/#organization",
               },
               inLanguage: "en-IN",
             },
@@ -290,238 +422,207 @@ export const HeroSlider: React.FC = () => {
         }}
       />
 
-      {/* ============================================================
-          HERO
-      ============================================================ */}
       <section
-        aria-label="ADYANTA Technologies technology solutions"
+        ref={sectionRef}
+        aria-label="ADYANTA Technologies business solutions"
         aria-roledescription="carousel"
-        aria-live={isPaused ? "polite" : "off"}
-        className="relative w-full overflow-hidden bg-[#071A3D] text-white pt-24 pb-16 md:pt-32 md:pb-24 border-b border-amber-500/20"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        className="relative isolate min-h-[740px] w-full overflow-hidden border-b border-amber-500/25 bg-[#040F24] text-white sm:min-h-[700px] lg:min-h-[720px]"
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+        onFocusCapture={() => setIsFocusWithin(true)}
+        onBlurCapture={handleBlurCapture}
         onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Background Decorative Grid and Glow */}
+        {/* Lightweight solid fallback is visible while the photograph loads. */}
         <div
-          className="absolute inset-0 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-br from-[#071A3D] via-[#0B2A5B] to-[#040F24]"
           aria-hidden="true"
         />
 
+        <img
+          key={slide.id}
+          src={slide.backgroundImage}
+          srcSet={slide.backgroundImageSrcSet}
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          width={1920}
+          height={1080}
+          loading={currentSlide === 0 ? "eager" : "lazy"}
+          decoding="async"
+          className="adyanta-hero-photo absolute inset-0 h-full w-full object-cover object-center"
+          onError={(event) => {
+            event.currentTarget.style.display = "none";
+          }}
+        />
+
+        {/* Strong readable overlay; no extra image panel or heavy blur effects. */}
         <div
-          className="absolute top-1/4 -right-20 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(4,15,36,.94) 0%, rgba(4,15,36,.86) 38%, rgba(4,15,36,.52) 70%, rgba(4,15,36,.28) 100%), linear-gradient(0deg, rgba(4,15,36,.92) 0%, rgba(4,15,36,.08) 50%, rgba(4,15,36,.20) 100%)",
+          }}
           aria-hidden="true"
         />
 
-        <div
-          className="absolute bottom-10 -left-20 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
+        <div className="relative z-10 mx-auto flex min-h-[740px] max-w-7xl flex-col justify-center px-5 pb-36 pt-24 sm:min-h-[700px] sm:px-8 sm:pb-32 lg:min-h-[720px] lg:px-10">
+          <div
+            key={slide.id}
+            className="adyanta-hero-copy max-w-4xl"
+            role="group"
+            aria-label={`Slide ${slide.id} of ${totalSlides}: ${slide.title}`}
+          >
+            <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-amber-300/45 bg-[#071A3D]/65 px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-amber-200 shadow-sm backdrop-blur-sm sm:text-xs sm:tracking-[0.18em]">
+              <span className="shrink-0 text-amber-300">{slide.badgeIcon}</span>
+              <span>{slide.tagline}</span>
+            </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center min-h-[480px]">
-            {/* Main Slide Content */}
-            <div className="lg:col-span-8 space-y-6 animate-fadeIn transition-all duration-500">
-              {/* Tagline Pill */}
-              <div
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold tracking-wider uppercase"
-                aria-label={`Technology focus: ${slide.tagline}`}
-              >
-                {slide.badgeIcon}
-                <span>{slide.tagline}</span>
-              </div>
+            <p className="mb-3 max-w-3xl text-sm font-semibold leading-6 text-amber-300 sm:text-base">
+              {slide.highlightText}
+            </p>
 
-              {/* Title & Highlight */}
-              <div className="space-y-3">
-                {currentSlide === 0 ? (
-                  <h1
-                    className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-display tracking-tight text-white leading-tight"
-                    itemProp="headline"
-                  >
-                    {slide.title}
-                  </h1>
-                ) : (
-                  <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold font-display tracking-tight text-white leading-tight">
-                    {slide.title}
-                  </h2>
-                )}
+            <h1
+              className="max-w-4xl text-[2.35rem] font-bold leading-[1.08] tracking-tight text-white sm:text-5xl md:text-6xl xl:text-7xl"
+              itemProp="headline"
+            >
+              {slide.title}
+            </h1>
 
-                <p className="text-xl sm:text-2xl font-medium text-gradient-saffron leading-snug">
-                  {slide.highlightText}
-                </p>
-              </div>
+            <p
+              className="mt-5 max-w-2xl text-[15px] leading-7 text-slate-200 sm:text-lg sm:leading-8"
+              itemProp="description"
+            >
+              {slide.description}
+            </p>
 
-              {/* Description */}
-              <p
-                className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed"
-                itemProp="description"
-              >
-                {slide.description}
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Button
-                  asChild
-                  size="lg"
-                  className="bg-amber-500 hover:bg-amber-600 text-[#071A3D] font-bold shadow-lg shadow-amber-500/25 px-6 sm:px-8 cursor-pointer"
+            <div
+              className="mt-5 flex max-w-4xl flex-wrap gap-2"
+              aria-label="Services highlighted in this slide"
+            >
+              {slide.services.map((service) => (
+                <span
+                  key={service}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-[#071A3D]/65 px-3 py-1.5 text-xs font-medium text-white shadow-sm sm:text-sm"
                 >
-                  <Link
-                    to={slide.primaryCtaLink}
-                    aria-label={`${slide.primaryCtaText} - ADYANTA Technologies`}
-                  >
-                    <span>{slide.primaryCtaText}</span>
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Link>
-                </Button>
+                  <Check
+                    className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  {service}
+                </span>
+              ))}
+            </div>
 
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="lg"
-                  className="border border-white/60 bg-white/5 hover:bg-white/10 text-white hover:text-amber-300 cursor-pointer"
-                >
-                  <Link
-                    to={slide.secondaryCtaLink}
-                    aria-label={`${slide.secondaryCtaText} - ADYANTA Technologies`}
-                  >
-                    <span>{slide.secondaryCtaText}</span>
-                  </Link>
-                </Button>
-
-                <a
-                  href={COMPANY_INFO.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Connect with ADYANTA Technologies on WhatsApp"
-                  className="inline-flex items-center text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 ml-1"
-                >
-                  WhatsApp Quick Connect: +91 90047 63926
-                </a>
-              </div>
-
-              {/* Live Indicators / Value Props */}
-              <div
-                className="grid grid-cols-3 gap-3 pt-6 border-t border-slate-800"
-                aria-label="Technology and business highlights"
+            {/* Lead-generation CTA: one consistent enquiry destination on every slide. */}
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link
+                to={slide.primaryCtaLink}
+                aria-label="Get a project quote from ADYANTA Technologies"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-500 px-6 py-3 text-sm font-extrabold text-[#071A3D] shadow-lg shadow-amber-500/20 transition-colors hover:bg-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A3D]"
               >
-                {slide.stats.map((stat, i) => (
-                  <div key={i} className="space-y-0.5">
-                    <div className="text-xs text-slate-400 uppercase tracking-wider">
-                      {stat.label}
-                    </div>
+                {slide.primaryCtaText}
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Link>
 
-                    <div className="text-sm sm:text-base font-bold text-amber-400 flex items-center gap-1.5">
-                      <CheckCircle2
-                        className="w-3.5 h-3.5 text-amber-500"
-                        aria-hidden="true"
-                      />
-                      <span>{stat.value}</span>
-                    </div>
-                  </div>
+              <Link
+                to={slide.secondaryCtaLink}
+                aria-label={`${slide.secondaryCtaText} - ADYANTA Technologies`}
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/50 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-amber-300 hover:bg-white/15 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+              >
+                {slide.secondaryCtaText}
+              </Link>
+
+              <a
+                href={COMPANY_INFO.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Start a WhatsApp conversation with ADYANTA Technologies at ${COMPANY_INFO.phone}`}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-emerald-300 transition-colors hover:bg-emerald-400/10 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                WhatsApp Us
+              </a>
+            </div>
+
+            <p className="mt-3 text-xs leading-5 text-slate-300 sm:text-sm">
+              {slide.customerOutcome} <span className="text-white/50">Share your requirement to start a project discussion.</span>
+            </p>
+          </div>
+
+          {/* Simple controls: accessible buttons, clear active state, no tab-role misuse. */}
+          <div className="absolute bottom-[68px] left-0 right-0 z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 sm:bottom-[66px] sm:px-8 lg:px-10">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                onClick={previousSlide}
+                aria-label="Previous slide"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#071A3D]/55 text-white transition-colors hover:border-amber-300 hover:bg-amber-400 hover:text-[#071A3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 sm:h-10 sm:w-10"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={nextSlide}
+                aria-label="Next slide"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#071A3D]/55 text-white transition-colors hover:border-amber-300 hover:bg-amber-400 hover:text-[#071A3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 sm:h-10 sm:w-10"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+
+              <div className="ml-1 flex items-center gap-1.5" role="group" aria-label="Choose a slide">
+                {HERO_SLIDES.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => goToSlide(index)}
+                    aria-label={`Show slide ${index + 1}: ${item.tagline}`}
+                    aria-current={currentSlide === index ? "true" : undefined}
+                    className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A3D] ${
+                      currentSlide === index
+                        ? "w-8 bg-amber-400"
+                        : "w-2.5 bg-white/45 hover:bg-white/85"
+                    }`}
+                  />
                 ))}
               </div>
-            </div>
 
-            {/* Right Visual Card with Slide Indicators */}
-            <div className="lg:col-span-4 flex flex-col justify-center">
-              <div
-                className="relative rounded-2xl bg-gradient-to-b from-white/10 to-white/5 border border-white/15 p-6 backdrop-blur-md shadow-2xl space-y-6"
-                role="group"
-                aria-label={`Technology showcase slide ${slide.id} of ${totalSlides}`}
+              <button
+                type="button"
+                onClick={() => setIsPaused((paused) => !paused)}
+                aria-label={isPaused ? "Resume automatic slides" : "Pause automatic slides"}
+                aria-pressed={isPaused}
+                className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
               >
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                  <span className="text-xs uppercase tracking-widest text-amber-400 font-bold">
-                    Overview & Focus
-                  </span>
-
-                  <span
-                    className="text-xs text-slate-300 font-mono"
-                    aria-label={`Slide ${slide.id} of ${totalSlides}`}
-                  >
-                    0{slide.id} / 0{totalSlides}
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="text-xs text-amber-300 font-semibold uppercase tracking-wider">
-                    Key Strategic Value
-                  </div>
-
-                  <p className="text-sm text-slate-200 leading-relaxed font-medium">
-                    {slide.subtitle}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-black/30 border border-white/10 space-y-2">
-                  <div className="text-xs text-slate-400">
-                    Official Municipal & Corporate Deployments
-                  </div>
-
-                  <div className="text-xs text-amber-300 font-medium">
-                    Panvel Municipal Corporation (PMC) • Ulhasnagar (UMC) •
-                    Shiv Shakkti • Jett4 • Bhairaav
-                  </div>
-                </div>
-
-                {/* Slide Navigation Controls */}
-                <div className="flex items-center justify-between pt-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={prevSlide}
-                      aria-label="Previous technology showcase slide"
-                      className="p-2 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-[#071A3D] text-white transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft
-                        className="w-4 h-4"
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={nextSlide}
-                      aria-label="Next technology showcase slide"
-                      className="p-2 rounded-lg bg-white/10 hover:bg-amber-500 hover:text-[#071A3D] text-white transition-colors cursor-pointer"
-                    >
-                      <ChevronRight
-                        className="w-4 h-4"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-
-                  {/* Progress Indicators */}
-                  <div
-                    className="flex items-center gap-1.5"
-                    role="tablist"
-                    aria-label="Technology showcase slides"
-                  >
-                    {HERO_SLIDES.map((s, index) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setCurrentSlide(index)}
-                        role="tab"
-                        aria-selected={currentSlide === index}
-                        aria-label={`View slide ${index + 1}: ${s.title}`}
-                        className={`h-2 transition-all duration-300 rounded-full cursor-pointer ${
-                          currentSlide === index
-                            ? "w-7 bg-amber-400"
-                            : "w-2 bg-white/30 hover:bg-white/60"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
+                {isPaused ? (
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Pause className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
+
+            <span className="hidden font-mono text-xs tracking-[0.16em] text-white/75 sm:block">
+              {String(currentSlide + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+            </span>
+          </div>
+        </div>
+
+        {/* Compact trust strip: factual positioning, no invented metrics or guarantees. */}
+        <div className="absolute inset-x-0 bottom-0 z-20 border-t border-white/15 bg-[#040F24]/80">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-5 gap-y-1.5 px-4 py-3 text-[10px] font-semibold text-slate-200 sm:justify-between sm:px-8 sm:text-[11px] lg:px-10">
+            {trustPoints.map((point) => (
+              <div key={point.text} className="flex items-center gap-2">
+                <span className="text-amber-300">{point.icon}</span>
+                <span>{point.text}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
     </>
   );
 };
+
+export default HeroSlider;

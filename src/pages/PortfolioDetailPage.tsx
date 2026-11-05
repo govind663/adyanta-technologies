@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { VERIFIED_PORTFOLIO, COMPANY_INFO } from "@/data/mockData";
 import { storageService } from "@/services/storageService";
@@ -274,13 +274,20 @@ export const PortfolioDetailPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SeoHead
-        title={`${project.name} | ADYANTA Technologies`}
+      <PageMeta
+        title={`${project.name} | Portfolio Case Study | ADYANTA Technologies Pvt. Ltd.`}
         description={`${project.shortSummary} Explore the project context, objectives, solution approach, functional modules, technologies and integrations described by ADYANTA Technologies.`}
         canonicalPath={`/portfolio/${project.slug}`}
         type="article"
-        schemaData={portfolioSchema}
       />
+      {portfolioSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(portfolioSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
 
       <BreadcrumbHero
         title={project.name}
@@ -728,7 +735,7 @@ export const PortfolioDetailPage: React.FC = () => {
                     <Button
                       type="submit"
                       disabled={submitting}
-                      className="h-11 w-full rounded-lg bg-amber-500 font-semibold text-[#071A3D] hover:bg-amber-600 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                      className="h-11 w-full rounded-lg bg-amber-500 font-semibold text-[#071A3D] shadow-sm transition-colors hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                     >
                       {submitting ? (
                         <>

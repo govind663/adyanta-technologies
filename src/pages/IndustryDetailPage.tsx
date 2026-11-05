@@ -19,7 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import {
   CORE_INDUSTRIES,
@@ -57,6 +57,19 @@ const normalizeText = (value: string) => value.trim();
 
 const getIndustryUrl = (slug: string) =>
   `${SITE_URL}/industries/${slug}`;
+
+const serializeJsonLd = (value: unknown): string =>
+  JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => {
+    const replacements: Record<string, string> = {
+      "<": "\\u003c",
+      ">": "\\u003e",
+      "&": "\\u0026",
+      "\u2028": "\\u2028",
+      "\u2029": "\\u2029",
+    };
+
+    return replacements[character] ?? character;
+  });
 
 export const IndustryDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -254,29 +267,6 @@ export const IndustryDetailPage: React.FC = () => {
     mainEntity: {
       "@id": `${industryUrl}#service`,
     },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: SITE_URL,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Industries",
-          item: `${SITE_URL}/industries`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: industry.name,
-          item: industryUrl,
-        },
-      ],
-    },
   };
 
   const combinedSchema = {
@@ -286,11 +276,19 @@ export const IndustryDetailPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title={pageTitle}
+      <PageMeta
+        title={`${industry.name} Software Solutions`}
         description={pageDescription}
         canonicalPath={`/industries/${industry.slug}`}
-        schemaData={combinedSchema}
+        type="service"
+        ogImageAlt={`${industry.name} industry software solutions by ADYANTA Technologies`}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(combinedSchema),
+        }}
       />
 
       <main id="main-content">
@@ -748,6 +746,8 @@ export const IndustryDetailPage: React.FC = () => {
                     <p className="text-sm leading-relaxed text-muted-foreground">
                       Share your business requirement, RFP, workflow or
                       technology challenge with the ADYANTA Technologies team.
+                      You can leave the message brief and our team can discuss
+                      the relevant details with you.
                     </p>
                   </div>
 
@@ -1169,3 +1169,5 @@ export const IndustryDetailPage: React.FC = () => {
     </div>
   );
 };
+
+export default IndustryDetailPage;

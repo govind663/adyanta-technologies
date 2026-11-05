@@ -33,7 +33,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import {
   COMPANY_INFO,
@@ -154,11 +154,22 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="ADYANTA Technologies | Enterprise Software, E-Governance, AI & Digital Transformation"
-        description="ADYANTA Technologies Pvt. Ltd. in Kamothe, Navi Mumbai delivers custom software development, Laravel and React applications, ERP, CRM, HRMS, AI automation, e-governance platforms, mobile apps, cloud, cybersecurity, APIs and digital transformation solutions."
+      <PageMeta
+        title="ADYANTA Technologies"
+        description="ADYANTA Technologies delivers innovative software development, enterprise applications, AI automation and digital transformation solutions."
         canonicalPath="/"
-        schemaData={homeSchema}
+        type="website"
+      />
+
+      {/* Preserve the homepage featured-content ItemList schema. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            ...homeSchema,
+          }).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main>
@@ -4148,3 +4159,5 @@ export const HomePage: React.FC = () => {
     </div>
   );
 };
+
+export default HomePage;

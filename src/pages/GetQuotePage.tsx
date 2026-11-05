@@ -18,7 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
@@ -50,7 +50,7 @@ export const GetQuotePage: React.FC = () => {
   const [quoteData, setQuoteData] = useState<QuoteData>({
     category: "E-Governance & Citizen Portal",
     timeline: "1 to 3 Months",
-    budget: "₹5L - ₹15L (Enterprise Standard)",
+    budget: "Not sure / Need guidance",
     name: "",
     email: "",
     mobile: "",
@@ -100,10 +100,46 @@ export const GetQuotePage: React.FC = () => {
   ];
 
   const budgetRanges = [
-    "₹2L - ₹5L (Focused Project / MVP)",
-    "₹5L - ₹15L (Enterprise Standard)",
-    "₹15L - ₹30L (Municipal / Multi-Module System)",
-    "₹30L+ (Large-Scale Enterprise Transformation)",
+    {
+      value: "₹10,000 - ₹30,000 (Starter Website / Landing Page)",
+      description:
+        "Single landing page, starter business website, basic enquiry form or a small, clearly defined enhancement.",
+    },
+    {
+      value: "₹30,000 - ₹75,000 (Business Website / Basic E-Commerce)",
+      description:
+        "Small business website, CMS setup, catalogue website or a basic e-commerce starter with limited workflows.",
+    },
+    {
+      value: "₹75,000 - ₹2,00,000 (Advanced Website / Small Portal)",
+      description:
+        "Custom website, client portal, focused dashboard, API integration or a small automation workflow.",
+    },
+    {
+      value: "₹2,00,000 - ₹5,00,000 (Custom MVP / Focused Application)",
+      description:
+        "A defined web-app or mobile-app MVP with core features, limited user roles and a controlled first release.",
+    },
+    {
+      value: "₹5,00,000 - ₹12,00,000 (Business Application / ERP-CRM Modules)",
+      description:
+        "A multi-role business application, selected ERP/CRM/HRMS modules, integrations, reports or mobile-app backend.",
+    },
+    {
+      value: "₹12,00,000 - ₹25,00,000 (Multi-Module / Advanced Platform)",
+      description:
+        "Several connected modules, advanced workflows, data migration, role permissions, reporting and third-party integrations.",
+    },
+    {
+      value: "₹25,00,000+ (Municipal / Large-Scale Enterprise Programme)",
+      description:
+        "Complex municipal, multi-department or enterprise transformation delivered through phased scope and milestones.",
+    },
+    {
+      value: "Not sure / Need guidance",
+      description:
+        "Share your requirements first. ADYANTA can help identify a practical scope and indicative budget after an initial discussion.",
+    },
   ];
 
   const currentStepTitle = useMemo(() => {
@@ -213,7 +249,7 @@ export const GetQuotePage: React.FC = () => {
     setQuoteData({
       category: "E-Governance & Citizen Portal",
       timeline: "1 to 3 Months",
-      budget: "₹5L - ₹15L (Enterprise Standard)",
+      budget: "Not sure / Need guidance",
       name: "",
       email: "",
       mobile: "",
@@ -232,7 +268,7 @@ export const GetQuotePage: React.FC = () => {
     "@type": "ContactPage",
     "@id": `${SITE_URL}/get-a-quote#contact-page`,
     url: `${SITE_URL}/get-a-quote`,
-    name: "Get a Quote | ADYANTA Technologies",
+    name: "Get a Project Quote | ADYANTA Technologies Pvt. Ltd.",
     description:
       "Request a software project proposal from ADYANTA Technologies for custom software, e-governance, enterprise applications, AI automation, mobile apps, cybersecurity and digital transformation.",
     mainEntity: {
@@ -254,12 +290,21 @@ export const GetQuotePage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="Get a Quote | Software Development & Digital Transformation Proposal"
-        description="Request a project quote from ADYANTA Technologies Pvt. Ltd. in Navi Mumbai for custom software, Laravel and React development, e-governance, ERP, CRM, mobile apps, AI automation, cybersecurity and enterprise digital transformation."
+      <PageMeta
+        title="Get a Project Quote"
+        description="Request a project estimate from ADYANTA Technologies for affordable business websites, custom web applications, Laravel and React development, mobile apps, ERP, CRM, AI automation, API integrations and enterprise solutions."
         canonicalPath="/get-a-quote"
         type="website"
-        schemaData={quoteSchema}
+      />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            ...quoteSchema,
+          }).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main>
@@ -704,33 +749,34 @@ export const GetQuotePage: React.FC = () => {
                         </h3>
 
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Choose an indicative range to help align expected
-                          project scope and engineering resources.
+                          Choose a practical starting range. Options cover
+                          small-business websites through phased enterprise
+                          and municipal programmes.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        {budgetRanges.map((budget) => {
-                          const isSelected = quoteData.budget === budget;
+                        {budgetRanges.map((budget, index) => {
+                          const isSelected = quoteData.budget === budget.value;
 
                           return (
                             <button
-                              key={budget}
+                              key={budget.value}
                               type="button"
                               onClick={() =>
-                                updateQuoteData("budget", budget)
+                                updateQuoteData("budget", budget.value)
                               }
-                              className={`rounded-xl border p-4 text-left transition-all focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
+                              className={`group relative rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ${
                                 isSelected
-                                  ? "border-accent bg-accent/5 ring-1 ring-accent"
+                                  ? "border-amber-500 bg-amber-500/5 ring-1 ring-amber-500 shadow-sm"
                                   : "border-border bg-card hover:border-amber-500/40 hover:bg-muted/30"
                               }`}
                               aria-pressed={isSelected}
                             >
-                              <div className="flex items-center justify-between gap-3">
-                                <h4 className="text-sm font-bold text-foreground">
-                                  {budget}
-                                </h4>
+                              <div className="mb-2 flex items-start justify-between gap-3">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                  {index === 7 ? "Flexible option" : `Budget option ${String(index + 1).padStart(2, "0")}`}
+                                </span>
 
                                 {isSelected && (
                                   <CheckCircle2
@@ -739,20 +785,50 @@ export const GetQuotePage: React.FC = () => {
                                   />
                                 )}
                               </div>
+
+                              <h4 className="text-sm font-bold leading-6 text-foreground">
+                                {budget.value}
+                              </h4>
+
+                              <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                                {budget.description}
+                              </p>
                             </button>
                           );
                         })}
                       </div>
 
-                      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+                      <div className="space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+                        <div className="flex items-center gap-2">
+                          <DollarSign
+                            className="h-4 w-4 text-amber-600 dark:text-amber-400"
+                            aria-hidden="true"
+                          />
+                          <h4 className="text-sm font-bold text-foreground">
+                            Startup-Friendly Budget Guidance
+                          </h4>
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          These are indicative India-focused planning ranges
+                          for freelancers, startups and growing businesses.
+                          They are starting points for a defined project phase,
+                          not guaranteed prices or final quotations. A focused
+                          MVP can be delivered in phases; a complete ERP,
+                          municipal platform or enterprise transformation may
+                          require a substantially larger budget.
+                        </p>
+
                         <p className="text-xs leading-relaxed text-muted-foreground">
                           <strong className="text-foreground">
-                            Note:
+                            Please note:
                           </strong>{" "}
-                          The selected budget is an indicative planning range,
-                          not a final quotation. Final project pricing depends
-                          on scope, integrations, architecture, security,
-                          infrastructure and delivery requirements.
+                          Final pricing depends on features, user roles,
+                          integrations, UI/UX, architecture, security, testing,
+                          deployment and delivery timelines. Hosting, cloud
+                          infrastructure, paid APIs, third-party licences,
+                          taxes and ongoing maintenance are separate unless
+                          specifically included in the proposal.
                         </p>
                       </div>
 
@@ -1151,3 +1227,5 @@ export const GetQuotePage: React.FC = () => {
     </div>
   );
 };
+
+export default GetQuotePage;

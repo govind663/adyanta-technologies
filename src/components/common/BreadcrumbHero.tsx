@@ -1,6 +1,13 @@
+
 import React from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Home, Sparkles } from "lucide-react";
+import {
+  ChevronRight,
+  Home,
+  Sparkles,
+  ArrowRight,
+  Layers3,
+} from "lucide-react";
 
 export interface BreadcrumbItem {
   label: string;
@@ -59,41 +66,67 @@ export const BreadcrumbHero: React.FC<BreadcrumbHeroProps> = ({
       />
 
       <section
-        className="relative w-full overflow-hidden border-b border-amber-500/20 bg-[#071A3D] py-16 text-white md:py-24"
+        className="group relative isolate w-full overflow-hidden border-b border-amber-400/20 bg-[#071A3D] text-white"
         aria-labelledby="breadcrumb-hero-title"
       >
-        {/* Decorative Background */}
+        {/* Background Image */}
         <div
-          className="absolute inset-0 scale-105 bg-cover bg-center bg-no-repeat opacity-20 transition-transform duration-1000"
+          className="absolute inset-0 -z-30 scale-105 bg-cover bg-center bg-no-repeat opacity-25 transition-transform duration-[2000ms] group-hover:scale-110"
           style={{ backgroundImage: `url(${bgImage})` }}
           aria-hidden="true"
         />
 
+        {/* Gradient Overlay */}
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#071A3D] via-[#071A3D]/95 to-[#0B2A5B]/90"
+          className="absolute inset-0 -z-20 bg-gradient-to-br from-[#06132D] via-[#071A3D]/95 to-[#0B2A5B]/90"
+          aria-hidden="true"
+        />
+
+        {/* Ambient Glow */}
+        <div
+          className="absolute -right-32 -top-40 -z-10 h-[400px] w-[400px] rounded-full bg-amber-500/10 blur-[100px]"
           aria-hidden="true"
         />
 
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] opacity-10 [background-size:24px_24px]"
+          className="absolute -bottom-48 -left-32 -z-10 h-[400px] w-[400px] rounded-full bg-blue-500/15 blur-[110px]"
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto max-w-7xl space-y-4 px-4 sm:px-6">
-          {/* Breadcrumb Trail */}
+        {/* Background Pattern */}
+        <div
+          className="absolute inset-0 -z-10 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#FBBF24 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Decorative Lines */}
+        <div
+          className="pointer-events-none absolute right-[8%] top-0 hidden h-full w-px bg-gradient-to-b from-transparent via-amber-400/20 to-transparent lg:block"
+          aria-hidden="true"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+
+          {/* Breadcrumb Navigation */}
           <nav
             aria-label="Breadcrumb"
-            className="text-xs font-medium text-slate-300"
+            className="mb-9"
           >
-            <ol className="flex flex-wrap items-center gap-1.5">
-              <li className="flex items-center">
+            <ol className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-2 text-xs font-medium shadow-lg shadow-black/10 backdrop-blur-xl sm:gap-2 sm:px-4">
+              <li>
                 <Link
                   to="/"
-                  aria-label="ADYANTA Technologies home page"
-                  className="flex items-center gap-1 hover:text-amber-400 transition-colors"
+                  aria-label="ADYANTA Technologies Home"
+                  className="flex items-center gap-1.5 text-slate-300 transition-colors hover:text-amber-400"
                 >
                   <Home
-                    className="h-3.5 w-3.5 text-amber-500"
+                    size={14}
+                    className="text-amber-400"
                     aria-hidden="true"
                   />
                   <span>Home</span>
@@ -105,25 +138,25 @@ export const BreadcrumbHero: React.FC<BreadcrumbHeroProps> = ({
 
                 return (
                   <React.Fragment key={`${crumb.label}-${idx}`}>
-                    <li
-                      className="flex items-center"
-                      aria-hidden="true"
-                    >
-                      <ChevronRight className="h-3 w-3 shrink-0 text-slate-500" />
+                    <li aria-hidden="true">
+                      <ChevronRight
+                        size={13}
+                        className="text-slate-500"
+                      />
                     </li>
 
                     <li className="min-w-0">
                       {crumb.path && !isLast ? (
                         <Link
                           to={crumb.path}
-                          className="hover:text-amber-400 transition-colors"
+                          className="block max-w-[150px] truncate text-slate-300 transition-colors hover:text-amber-400 sm:max-w-none"
                         >
                           {crumb.label}
                         </Link>
                       ) : (
                         <span
                           aria-current={isLast ? "page" : undefined}
-                          className="block max-w-[280px] truncate font-semibold text-amber-400 sm:max-w-none"
+                          className="block max-w-[180px] truncate font-semibold text-amber-400 sm:max-w-[300px]"
                         >
                           {crumb.label}
                         </span>
@@ -135,34 +168,90 @@ export const BreadcrumbHero: React.FC<BreadcrumbHeroProps> = ({
             </ol>
           </nav>
 
-          {/* Optional Badge */}
-          {badge && (
-            <div
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-300"
-              aria-label={badge}
-            >
-              <Sparkles
-                className="h-3.5 w-3.5"
-                aria-hidden="true"
-              />
-              <span>{badge}</span>
-            </div>
-          )}
+          {/* Hero Content */}
+          <div className="relative max-w-4xl">
 
-          {/* Title & Subtitle */}
-          <div className="max-w-4xl space-y-3">
+            {/* Badge */}
+            {badge && (
+              <div
+                aria-label={badge}
+                className="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/[0.10] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300 shadow-lg shadow-amber-500/5 backdrop-blur-md sm:text-xs"
+              >
+                <Sparkles
+                  size={14}
+                  className="animate-pulse text-amber-400"
+                  aria-hidden="true"
+                />
+                <span>{badge}</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_10px_#FBBF24]" />
+              </div>
+            )}
+
+            {/* Heading Accent */}
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-[2px] w-10 rounded-full bg-amber-400" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300/80 sm:text-xs">
+                ADYANTA TECHNOLOGIES
+              </span>
+            </div>
+
+            {/* Main Heading */}
             <h1
               id="breadcrumb-hero-title"
-              className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl md:text-5xl"
+              className="font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl"
             >
               {title}
             </h1>
 
+            {/* Gold Divider */}
+            <div className="mt-6 flex items-center gap-2">
+              <span className="h-1 w-16 rounded-full bg-amber-400" />
+              <span className="h-1 w-5 rounded-full bg-amber-400/40" />
+              <span className="h-1 w-2 rounded-full bg-amber-400/20" />
+            </div>
+
+            {/* Subtitle */}
             {subtitle && (
-              <p className="font-body text-sm leading-relaxed text-slate-300 sm:text-base md:text-lg">
+              <p className="mt-6 max-w-3xl font-body text-sm leading-7 text-slate-300 sm:text-base sm:leading-8 lg:text-lg">
                 {subtitle}
               </p>
             )}
+
+            {/* Brand Footer */}
+            <div className="mt-9 flex flex-wrap items-center gap-3 text-xs font-medium text-slate-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10">
+                <Layers3
+                  size={17}
+                  className="text-amber-400"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div>
+                <span className="block font-semibold text-white">
+                  From Origin to Infinity
+                </span>
+                <span className="mt-0.5 block text-[10px] tracking-wider text-slate-400">
+                  INNOVATION · TECHNOLOGY · EXCELLENCE
+                </span>
+              </div>
+
+              <ArrowRight
+                size={16}
+                className="ml-1 text-amber-400/70"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          {/* Decorative Corner */}
+          <div
+            className="pointer-events-none absolute bottom-8 right-8 hidden opacity-30 lg:block"
+            aria-hidden="true"
+          >
+            <div className="h-20 w-20 rounded-full border border-amber-400/30" />
+            <div className="absolute inset-3 rounded-full border border-amber-400/20" />
+            <div className="absolute inset-[26px] rounded-full bg-amber-400/20 blur-md" />
           </div>
         </div>
       </section>

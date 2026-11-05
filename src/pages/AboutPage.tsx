@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 import { COMPANY_INFO, VERIFIED_PORTFOLIO } from "@/data/mockData";
 
@@ -198,11 +198,19 @@ export const AboutPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title="About ADYANTA Technologies | Software Development & Technology Partnerships"
+      <PageMeta
+        title="About ADYANTA Technologies"
         description="Meet ADYANTA Technologies Pvt. Ltd., a Navi Mumbai-based software engineering company supporting custom software, white-label development, subcontracting, enterprise applications and long-term technology partnerships."
         canonicalPath="/about"
-        schemaData={aboutSchema}
+        type="website"
+      />
+
+      {/* Preserve the About page's organization and leadership structured data. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(aboutSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       <main>
@@ -1253,3 +1261,5 @@ export const AboutPage: React.FC = () => {
     </div>
   );
 };
+
+export default AboutPage;

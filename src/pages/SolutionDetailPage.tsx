@@ -1,4 +1,3 @@
-
 import React, { useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import {
@@ -23,7 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SeoHead } from "@/components/common/SeoHead";
+import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 import { CORE_SOLUTIONS, COMPANY_INFO } from "@/data/mockData";
@@ -51,8 +50,7 @@ const INITIAL_FORM: InquiryForm = {
   requirement: "",
 };
 
-const inputClassName =
-  "mt-1.5 w-full";
+const inputClassName = "mt-1.5 w-full";
 
 const sectionEyebrowClassName =
   "text-xs font-bold uppercase tracking-[0.16em] text-amber-600 dark:text-amber-400";
@@ -164,12 +162,7 @@ export const SolutionDetailPage: React.FC = () => {
         "ADYANTA Technologies",
       ],
     };
-  }, [
-    solution,
-    solutionUrl,
-    companyPhone,
-    companyEmail,
-  ]);
+  }, [solution, solutionUrl, companyPhone, companyEmail]);
 
   const updateForm = <K extends keyof InquiryForm>(
     field: K,
@@ -269,12 +262,22 @@ export const SolutionDetailPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <SeoHead
-        title={`${solution.title} | ADYANTA Technologies`}
-        description={`${solution.overview} Explore functional modules, business outcomes, deployment options and security considerations for ${solution.title} from ADYANTA Technologies.`}
+      <PageMeta
+        title={`${solution.title} for Businesses`}
+        description={`${solution.overview} Explore functional modules, business outcomes, deployment options and security considerations for ${solution.title} from ADYANTA Technologies. Discuss your business requirements with our team.`}
         canonicalPath={`/solutions/${solution.slug}`}
-        schemaData={solutionSchema}
+        type="service"
+        ogImageAlt={`${solution.title} solution by ADYANTA Technologies`}
       />
+
+      {solutionSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(solutionSchema).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
 
       <main id="main-content">
         {/* Hero */}
@@ -1026,9 +1029,7 @@ export const SolutionDetailPage: React.FC = () => {
                         size="sm"
                         className={`w-full border-amber-500/70 hover:bg-amber-500 hover:text-[#071A3D] ${focusRingClassName}`}
                       >
-                        <Link
-                          to={`/solutions/${relatedSolution.slug}`}
-                        >
+                        <Link to={`/solutions/${relatedSolution.slug}`}>
                           Explore Solution
                           <ArrowRight
                             className="ml-2 h-4 w-4"
