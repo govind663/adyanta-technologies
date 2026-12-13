@@ -71,7 +71,7 @@ export const BreadcrumbHero: React.FC<BreadcrumbHeroProps> = ({
       >
         {/* Background Image */}
         <div
-          className="absolute inset-0 -z-30 scale-105 bg-cover bg-center bg-no-repeat opacity-25 transition-transform duration-[2000ms] group-hover:scale-110"
+          className="absolute inset-0 -z-30 scale-105 bg-cover bg-center bg-no-repeat opacity-25 transition-transform duration-[time:2000ms] group-hover:scale-110"
           style={{ backgroundImage: `url(${bgImage})` }}
           aria-hidden="true"
         />
