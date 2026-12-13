@@ -22,7 +22,7 @@ class LeadController extends Controller
     {
         $validated = $request->validate([
             'status' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'source' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'source' => ['sometimes', 'nullable', 'string', 'max:255'],
             'search' => ['sometimes', 'nullable', 'string', 'max:150'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1'],
@@ -38,24 +38,15 @@ class LeadController extends Controller
         }
 
         if (!empty($validated['source'])) {
-            $query->where('source', $validated['source']);
+            $query->where('source', trim($validated['source']));
         }
 
         if (!empty($validated['search'])) {
-            $search = trim($validated['search']);
-
-            $query->where(function ($builder) use ($search) {
-                $builder
-                    ->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('company', 'like', "%{$search}%")
-                    ->orWhere('mobile', 'like', "%{$search}%");
-            });
+            $query->search($validated['search']);
         }
 
         $leads = $query
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
+            ->latestFirst()
             ->paginate($validated['per_page'] ?? 25)
             ->withQueryString();
 
@@ -82,7 +73,9 @@ class LeadController extends Controller
     /**
      * Create a lead from a public website form.
      *
+     * POST /api/v1/contact
      * POST /api/v1/leads
+     * POST /api/v1/quote
      */
     public function store(
         Request $request,
@@ -91,40 +84,75 @@ class LeadController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
-            'mobile' => ['required', 'string', 'max:50'],
+            'mobile' => ['required', 'string', 'max:255'],
+
             'company' => ['sometimes', 'nullable', 'string', 'max:255'],
             'service' => ['sometimes', 'nullable', 'string', 'max:255'],
             'industry' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'budget' => ['sometimes', 'nullable', 'string', 'max:100'],
-            'timeline' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'budget' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'timeline' => ['sometimes', 'nullable', 'string', 'max:255'],
             'location' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'source' => ['sometimes', 'nullable', 'string', 'max:100'],
+
+            'source' => ['sometimes', 'nullable', 'string', 'max:255'],
             'page_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
+
+            'utm_campaign' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'utm_source' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'utm_medium' => ['sometimes', 'nullable', 'string', 'max:255'],
+
             'requirement' => ['sometimes', 'nullable', 'string', 'max:10000'],
         ]);
 
+        // Normalize contact details.
         $validated['name'] = trim($validated['name']);
         $validated['email'] = mb_strtolower(trim($validated['email']));
         $validated['mobile'] = trim($validated['mobile']);
-        $validated['source'] = !empty($validated['source'])
-            ? trim($validated['source'])
-            : 'Web Form';
 
-        // Server-controlled initial values.
+        // Normalize optional string fields.
+        foreach ([
+            'company',
+            'service',
+            'industry',
+            'budget',
+            'timeline',
+            'location',
+            'source',
+            'page_url',
+            'utm_campaign',
+            'utm_source',
+            'utm_medium',
+            'requirement',
+        ] as $field) {
+            if (isset($validated[$field])) {
+                $validated[$field] = trim($validated[$field]);
+
+                if ($validated[$field] === '') {
+                    $validated[$field] = null;
+                }
+            }
+        }
+
+        // Default source.
+        $validated['source'] = $validated['source'] ?: 'Web Form';
+
+        // Server-controlled initial CRM values.
         $validated['status'] = 'New';
+
         $validated['priority'] = !empty($validated['budget'])
             ? 'High'
             : 'Medium';
 
+        // Initial activity history.
         $validated['activity_log'] = [[
             'timestamp' => now()->toIso8601String(),
             'action' => 'Lead Created',
-            'details' => 'Captured from ' . $validated['source'],
+            'details' => 'Lead captured from ' . $validated['source'],
         ]];
 
+        // Save lead to database.
         $lead = Lead::create($validated);
 
-        // A notification failure must not undo successful lead creation.
+        // Send notification without affecting successful lead creation.
         try {
             $notifier->sendAlert($lead);
         } catch (Throwable $exception) {
@@ -146,7 +174,8 @@ class LeadController extends Controller
 
     /**
      * Show one lead.
-     * The route must be protected by admin authentication/authorization.
+     *
+     * Admin authentication/authorization required.
      */
     public function show(Lead $lead): JsonResponse
     {
@@ -157,84 +186,154 @@ class LeadController extends Controller
     }
 
     /**
-     * Update a lead and record changes in its activity log.
+     * Update an existing CRM lead.
+     *
+     * Admin authentication/authorization required.
      */
     public function update(Request $request, Lead $lead): JsonResponse
     {
         $validated = $request->validate([
+            // Contact information
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => ['sometimes', 'required', 'email', 'max:255'],
+            'mobile' => ['sometimes', 'required', 'string', 'max:255'],
+
+            // Business/project information
+            'company' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'service' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'industry' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'budget' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'timeline' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'location' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'requirement' => ['sometimes', 'nullable', 'string', 'max:10000'],
+
+            // CRM management
             'status' => [
                 'sometimes',
                 'required',
                 'string',
                 Rule::in([
-                    'New', 'Contacted', 'Qualified', 'Proposal',
-                    'Negotiation', 'Won', 'Lost', 'Spam', 'Closed',
+                    'New',
+                    'Contacted',
+                    'Qualified',
+                    'Proposal',
+                    'Negotiation',
+                    'Won',
+                    'Lost',
+                    'Spam',
+                    'Closed',
                 ]),
             ],
+
             'priority' => [
                 'sometimes',
                 'required',
                 'string',
-                Rule::in(['Low', 'Medium', 'High', 'Urgent']),
+                Rule::in([
+                    'Low',
+                    'Medium',
+                    'High',
+                    'Urgent',
+                ]),
             ],
+
             'assigned_to' => ['sometimes', 'nullable', 'string', 'max:255'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:10000'],
         ]);
 
+        // Normalize email and text values.
+        if (isset($validated['email'])) {
+            $validated['email'] = mb_strtolower(trim($validated['email']));
+        }
+
+        if (isset($validated['name'])) {
+            $validated['name'] = trim($validated['name']);
+        }
+
+        if (isset($validated['mobile'])) {
+            $validated['mobile'] = trim($validated['mobile']);
+        }
+
+        foreach ([
+            'company',
+            'service',
+            'industry',
+            'budget',
+            'timeline',
+            'location',
+            'requirement',
+            'assigned_to',
+            'notes',
+        ] as $field) {
+            if (isset($validated[$field])) {
+                $validated[$field] = trim($validated[$field]);
+
+                if ($validated[$field] === '') {
+                    $validated[$field] = null;
+                }
+            }
+        }
+
+        // Existing activity history.
         $logs = is_array($lead->activity_log)
             ? $lead->activity_log
             : [];
 
-        if (
-            array_key_exists('status', $validated) &&
-            $validated['status'] !== $lead->status
-        ) {
-            $logs[] = [
-                'timestamp' => now()->toIso8601String(),
-                'action' => 'Status Changed',
-                'details' => sprintf(
-                    'Status changed from %s to %s.',
-                    $lead->status ?? 'Unknown',
-                    $validated['status']
-                ),
-            ];
+        // Track changes to CRM fields.
+        $trackedFields = [
+            'status' => 'Status Changed',
+            'priority' => 'Priority Changed',
+            'assigned_to' => 'Lead Assignment Changed',
+            'notes' => 'Notes Updated',
+        ];
+
+        foreach ($trackedFields as $field => $action) {
+            if (
+                array_key_exists($field, $validated) &&
+                $validated[$field] !== $lead->{$field}
+            ) {
+                $oldValue = $lead->{$field};
+
+                $logs[] = [
+                    'timestamp' => now()->toIso8601String(),
+                    'action' => $action,
+                    'details' => match ($field) {
+                        'status' => sprintf(
+                            'Status changed from %s to %s.',
+                            $oldValue ?? 'Unknown',
+                            $validated[$field] ?? 'Empty'
+                        ),
+
+                        'priority' => sprintf(
+                            'Priority changed from %s to %s.',
+                            $oldValue ?? 'Unknown',
+                            $validated[$field] ?? 'Empty'
+                        ),
+
+                        'assigned_to' => 'Lead assignment was updated.',
+
+                        'notes' => 'Lead notes were updated.',
+
+                        default => 'Lead information was updated.',
+                    },
+                ];
+            }
         }
 
-        if (
-            array_key_exists('priority', $validated) &&
-            $validated['priority'] !== $lead->priority
-        ) {
-            $logs[] = [
-                'timestamp' => now()->toIso8601String(),
-                'action' => 'Priority Changed',
-                'details' => sprintf(
-                    'Priority changed to %s.',
-                    $validated['priority']
-                ),
-            ];
-        }
-
-        if (
-            array_key_exists('notes', $validated) &&
-            $validated['notes'] !== $lead->notes
-        ) {
-            $logs[] = [
-                'timestamp' => now()->toIso8601String(),
-                'action' => 'Notes Updated',
-                'details' => 'Lead notes were updated.',
-            ];
-        }
-
+        // Keep the latest 100 activity entries.
         if (count($logs) > 100) {
             $logs = array_slice($logs, -100);
         }
 
-        if (
-            array_key_exists('status', $validated) ||
-            array_key_exists('priority', $validated) ||
-            array_key_exists('notes', $validated)
-        ) {
-            $validated['activity_log'] = $logs;
+        // Save activity history only when CRM fields change.
+        foreach (array_keys($trackedFields) as $field) {
+            if (
+                array_key_exists($field, $validated) &&
+                $validated[$field] !== $lead->{$field}
+            ) {
+                $validated['activity_log'] = $logs;
+                break;
+            }
         }
 
         $lead->update($validated);
@@ -249,10 +348,18 @@ class LeadController extends Controller
 
     /**
      * Delete a lead.
+     *
+     * Admin authentication/authorization required.
      */
     public function destroy(Lead $lead): JsonResponse
     {
+        $leadId = $lead->id;
+
         $lead->delete();
+
+        Log::info('CRM lead deleted.', [
+            'lead_id' => $leadId,
+        ]);
 
         return response()->json([
             'success' => true,

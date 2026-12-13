@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -133,15 +134,19 @@ function getApiErrorMessage(
   }
 
   if (status === 401) {
-    return 'Invalid credentials or your session has expired.';
+    return 'Invalid email or password, or your session has expired.';
   }
 
   if (status === 403) {
     return 'Your account does not have permission to access this page.';
   }
 
+  if (status === 404) {
+    return 'Authentication endpoint was not found. Please check the API URL.';
+  }
+
   if (status === 422) {
-    return 'Please check the information you entered.';
+    return 'Please check the email and password you entered.';
   }
 
   if (status === 429) {
@@ -162,7 +167,8 @@ function getApiErrorMessage(
 function getStoredToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY);
-  } catch {
+  } catch (error) {
+    console.error('Unable to read authentication token:', error);
     return null;
   }
 }
@@ -177,13 +183,15 @@ function clearToken(): void {
       localStorage.removeItem(key);
     }
   } catch (error) {
-    console.error('Failed to clear stored auth tokens:', error);
+    console.error(
+      'Failed to clear stored auth tokens:',
+      error,
+    );
   }
 }
 
 /**
- * Clear cached admin display information as well as auth tokens.
- * The service method already exists in the supplied AdminLayout.
+ * Clear cached admin display information and authentication tokens.
  */
 function clearLocalAuthData(): void {
   clearToken();
@@ -202,12 +210,21 @@ function clearLocalAuthData(): void {
    RESPONSE PARSING
 ========================================================= */
 
+/**
+ * Laravel login contract:
+ *
+ * POST /auth/login
+ *
+ * {
+ *   "email": "admin@example.com",
+ *   "password": "password"
+ * }
+ *
+ * Email is trimmed and converted to lowercase.
+ * No artificial username domain is appended.
+ */
 function normalizeLoginIdentifier(value: string): string {
-  const identifier = value.trim();
-
-  return identifier.includes('@')
-    ? identifier.toLowerCase()
-    : `${identifier}@miaoda.com`.toLowerCase();
+  return value.trim().toLowerCase();
 }
 
 function getResponseUser(
@@ -252,13 +269,16 @@ function getResponseUser(
 function getResponseToken(
   payload: ApiResponse,
 ): string | null {
-  if (typeof payload.token === 'string' && payload.token) {
+  if (
+    typeof payload.token === 'string' &&
+    payload.token.trim()
+  ) {
     return payload.token;
   }
 
   if (
     typeof payload.access_token === 'string' &&
-    payload.access_token
+    payload.access_token.trim()
   ) {
     return payload.access_token;
   }
@@ -269,13 +289,16 @@ function getResponseToken(
     return null;
   }
 
-  if (typeof data.token === 'string' && data.token) {
+  if (
+    typeof data.token === 'string' &&
+    data.token.trim()
+  ) {
     return data.token;
   }
 
   if (
     typeof data.access_token === 'string' &&
-    data.access_token
+    data.access_token.trim()
   ) {
     return data.access_token;
   }
@@ -288,8 +311,10 @@ function getResponseToken(
 ========================================================= */
 
 /**
- * This application uses Laravel API bearer tokens.
- * Browser cookies are deliberately not sent by this helper.
+ * Laravel API bearer-token authentication.
+ *
+ * Browser cookies are deliberately not sent.
+ * Authorization header is sent only when a token is provided.
  */
 async function apiRequest<T>(
   endpoint: string,
@@ -323,11 +348,19 @@ async function apiRequest<T>(
 
   if (responseText) {
     try {
-      payload = JSON.parse(responseText) as ApiResponse;
+      const parsed: unknown = JSON.parse(responseText);
+
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        !Array.isArray(parsed)
+      ) {
+        payload = parsed as ApiResponse;
+      }
     } catch {
       if (response.ok) {
         throw new Error(
-          'The server returned an invalid response.',
+          'The server returned an invalid JSON response.',
         );
       }
     }
@@ -347,17 +380,23 @@ async function apiRequest<T>(
 ========================================================= */
 
 function validateCredentials(
-  username: string,
+  email: string,
   password: string,
 ): Error | null {
-  if (!username.trim()) {
-    return new Error('Username or email is required.');
+  const normalizedEmail = email.trim();
+
+  if (!normalizedEmail) {
+    return new Error('Email address is required.');
   }
 
-  if (/\s/.test(username.trim())) {
+  if (/\s/.test(normalizedEmail)) {
     return new Error(
-      'Username or email cannot contain spaces.',
+      'Email address cannot contain spaces.',
     );
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return new Error('Please enter a valid email address.');
   }
 
   if (!password) {
@@ -366,6 +405,10 @@ function validateCredentials(
 
   return null;
 }
+
+/* =========================================================
+   ADMIN AUTHORIZATION
+========================================================= */
 
 function isActiveUser(user: AuthUser): boolean {
   const status = user.status;
@@ -468,7 +511,7 @@ export function AuthProvider({
   ------------------------------------------------------- */
 
   const clearSession = useCallback(() => {
-    // Invalidate pending /auth/me requests.
+    // Invalidate pending profile requests.
     requestVersionRef.current += 1;
 
     clearLocalAuthData();
@@ -593,12 +636,14 @@ export function AuthProvider({
       }
 
       try {
+        const email = normalizeLoginIdentifier(username);
+
         const payload = await apiRequest<ApiResponse>(
           '/auth/login',
           {
             method: 'POST',
             body: JSON.stringify({
-              email: normalizeLoginIdentifier(username),
+              email,
               password,
             }),
           },
@@ -610,7 +655,7 @@ export function AuthProvider({
         if (!token || !responseUser) {
           throw new Error(
             'Login response is missing the token or user. ' +
-            'Check Laravel AuthController.',
+            'Check Laravel AuthController response structure.',
           );
         }
 
@@ -621,8 +666,11 @@ export function AuthProvider({
               { method: 'POST' },
               token,
             );
-          } catch {
-            // Do not store a token for a rejected account.
+          } catch (logoutError) {
+            console.error(
+              'Rejected account token cleanup failed:',
+              normalizeError(logoutError),
+            );
           }
 
           throw new Error(
@@ -630,14 +678,16 @@ export function AuthProvider({
           );
         }
 
+        // Store the verified bearer token.
         saveToken(token);
 
-        // Any earlier pending profile request becomes obsolete.
+        // Invalidate previous pending profile requests.
         requestVersionRef.current += 1;
 
         if (mountedRef.current) {
           setUser(responseUser);
           setProfile(responseUser);
+          setLoading(false);
         }
 
         return { error: null };
@@ -673,27 +723,17 @@ export function AuthProvider({
 
   /* -------------------------------------------------------
      SIGN OUT
-
-     1. Read the existing token.
-     2. Clear local credentials and React auth state.
-     3. Send the API logout request best-effort.
-     4. Navigate directly to the login page.
   ------------------------------------------------------- */
 
   const signOut = useCallback(async (): Promise<void> => {
     const token = getStoredToken();
 
-    // Clear local state before attempting the network request.
-    // A failed backend request must not restore the UI session.
+    // Clear local session immediately.
     clearSession();
 
     /*
-     * Start the backend logout request without making the
-     * user's navigation wait for the server response.
-     *
-     * keepalive lets the browser attempt to finish the request
-     * while navigating away. Backend token invalidation is
-     * still dependent on the Laravel logout endpoint.
+     * Best-effort backend token invalidation.
+     * The login redirect does not wait for the API request.
      */
     if (token) {
       void apiRequest<ApiResponse>(
@@ -711,7 +751,7 @@ export function AuthProvider({
       });
     }
 
-    // Full navigation avoids a stale authenticated page state.
+    // Navigate to the admin login page.
     window.location.replace(LOGIN_PATH);
   }, [clearSession]);
 

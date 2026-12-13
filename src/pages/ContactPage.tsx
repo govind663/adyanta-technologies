@@ -1,5 +1,6 @@
+
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   MapPin,
   Phone,
@@ -21,7 +22,6 @@ import PageMeta from "@/components/common/PageMeta";
 import { BreadcrumbHero } from "@/components/common/BreadcrumbHero";
 
 import { COMPANY_INFO } from "@/data/mockData";
-import { storageService } from "@/services/storageService";
 import { toast } from "sonner";
 
 const SITE_URL = "https://adyanta.shivshaktiequipments.com";
@@ -37,26 +37,26 @@ interface ContactFormData {
   name: string;
   email: string;
   mobile: string;
-  subject: string;
+  service: string;
   requirement: string;
+}
+
+interface ContactApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: {
+    lead_id?: number;
+  };
+  errors?: Record<string, string[]>;
 }
 
 const INITIAL_FORM: ContactFormData = {
   name: "",
   email: "",
   mobile: "",
-  subject: "",
+  service: "",
   requirement: "",
 };
-
-const GOOGLE_MAPS_URL =
-  `https://www.google.com/maps/search/?api=1&query=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
-
-const GOOGLE_DIRECTIONS_URL =
-  `https://www.google.com/maps/dir/?api=1&destination=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
-
-const GOOGLE_MAPS_EMBED_URL =
-  `https://www.google.com/maps?q=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}&z=16&output=embed`;
 
 const SERVICE_OPTIONS = [
   "Custom Software Development",
@@ -80,7 +80,40 @@ const RELATED_LINKS = [
   { label: "Verified Portfolio", to: "/portfolio" },
 ];
 
+const GOOGLE_MAPS_URL =
+  `https://www.google.com/maps/search/?api=1&query=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
+
+const GOOGLE_DIRECTIONS_URL =
+  `https://www.google.com/maps/dir/?api=1&destination=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}`;
+
+const GOOGLE_MAPS_EMBED_URL =
+  `https://www.google.com/maps?q=${BUSINESS_LATITUDE},${BUSINESS_LONGITUDE}&z=16&output=embed`;
+
+/**
+ * Automatically collect marketing attribution.
+ *
+ * No extra fields are displayed to the visitor.
+ */
+const getTrackingData = () => {
+  const params = new URLSearchParams(window.location.search);
+
+  const getValue = (key: string) => {
+    const value = params.get(key)?.trim();
+    return value ? value.slice(0, 255) : null;
+  };
+
+  return {
+    source: "Contact Form",
+    page_url: `${window.location.origin}${window.location.pathname}`,
+    utm_source: getValue("utm_source"),
+    utm_medium: getValue("utm_medium"),
+    utm_campaign: getValue("utm_campaign"),
+  };
+};
+
 export const ContactPage: React.FC = () => {
+  const navigate = useNavigate();
+
   const [form, setForm] = useState<ContactFormData>(INITIAL_FORM);
   const [submitting, setSubmitting] = useState(false);
 
@@ -94,7 +127,12 @@ export const ContactPage: React.FC = () => {
     }));
   };
 
-  const handleSubmit = (
+  /**
+   * Submit contact inquiry to Laravel.
+   *
+   * POST /api/v1/contact
+   */
+  const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
@@ -102,23 +140,19 @@ export const ContactPage: React.FC = () => {
     if (submitting) return;
 
     const name = form.name.trim();
-    const email = form.email.trim();
+    const email = form.email.trim().toLowerCase();
     const mobile = form.mobile.trim();
-    const subject = form.subject.trim();
+    const service = form.service.trim();
     const requirement = form.requirement.trim();
 
+    // Required field validation.
     if (!name || !email || !mobile || !requirement) {
       toast.error("Please complete all required fields.");
       return;
     }
 
-    if (name.length < 2) {
-      toast.error("Please enter your full name.");
-      return;
-    }
-
-    if (name.length > 100) {
-      toast.error("Your name must be 100 characters or fewer.");
+    if (name.length < 2 || name.length > 100) {
+      toast.error("Please enter a valid full name.");
       return;
     }
 
@@ -134,64 +168,100 @@ export const ContactPage: React.FC = () => {
 
     if (mobileDigits.length < 10 || mobileDigits.length > 15) {
       toast.error(
-        "Enter a valid phone number with 10–15 digits, including your country code if applicable.",
+        "Enter a valid phone number with 10–15 digits, including country code if applicable.",
       );
       return;
     }
 
-    if (subject.length > 150) {
-      toast.error("Subject must be 150 characters or fewer.");
+    if (service.length > 255) {
+      toast.error("Please select a valid service.");
       return;
     }
 
-    if (requirement.length < 10) {
-      toast.error(
-        "Please describe your requirement in at least 10 characters.",
-      );
-      return;
-    }
-
-    if (requirement.length > 3000) {
-      toast.error("Your message must be 3,000 characters or fewer.");
+    if (requirement.length < 10 || requirement.length > 3000) {
+      toast.error("Message must contain 10–3000 characters.");
       return;
     }
 
     setSubmitting(true);
 
     try {
-      storageService.createLead({
+      const tracking = getTrackingData();
+
+      const payload = {
         name,
         email,
         mobile,
-        requirement: subject
-          ? `[${subject}] ${requirement}`
-          : requirement,
-        source: "Contact Form",
-        pageUrl: "/contact",
-        status: "New",
-        priority: "Medium",
+
+        // Optional visitor information.
+        company: null,
+        service: service || null,
+        industry: null,
+        budget: null,
+        timeline: null,
+        location: null,
+        requirement,
+
+        // Automatically collected attribution.
+        ...tracking,
+      };
+
+      const response = await fetch("/api/v1/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
       });
 
+      const result: ContactApiResponse = await response
+        .json()
+        .catch(() => ({}));
+
+      if (!response.ok || result.success !== true) {
+        const validationMessage = result.errors
+          ? Object.values(result.errors).flat()[0]
+          : undefined;
+
+        throw new Error(
+          validationMessage ||
+            result.message ||
+            `Unable to submit inquiry. HTTP ${response.status}`,
+        );
+      }
+
+      /**
+       * SUCCESSFUL SUBMISSION
+       *
+       * Laravel has confirmed successful processing.
+       * Reset the form and redirect to Thank You page.
+       */
       setForm({ ...INITIAL_FORM });
 
       toast.success(
-        "Your inquiry has been submitted successfully.",
+        result.message ||
+          "Your inquiry has been submitted successfully.",
       );
+
+      navigate("/thank-you");
+
     } catch (error) {
-      console.error("Contact form submission error:", error);
+      console.error("Contact form API error:", error);
 
       toast.error(
-        "We could not submit your inquiry. Please try again.",
+        error instanceof Error
+          ? error.message
+          : "We could not submit your inquiry. Please try again.",
       );
+
     } finally {
       setSubmitting(false);
     }
   };
 
   /**
-   * Contact-page business structured data.
-   * PageMeta manages document metadata; this JSON-LD block
-   * preserves the LocalBusiness schema previously passed to SeoHead.
+   * Business structured data.
    */
   const businessSchema = {
     "@context": "https://schema.org",
@@ -203,7 +273,7 @@ export const ContactPage: React.FC = () => {
         url: `${SITE_URL}/`,
         telephone: COMPANY_INFO.phone,
         email: COMPANY_INFO.email,
-        logo: `${SITE_URL}/assets/images/logo-dark.png`,
+        logo: `${SITE_URL}/assets/images/logo-dark.svg`,
       },
       {
         "@type": "LocalBusiness",
@@ -215,7 +285,7 @@ export const ContactPage: React.FC = () => {
           "ADYANTA Technologies provides custom software development, web and mobile applications, enterprise solutions, ERP, CRM, AI automation, cloud, DevOps, cybersecurity and digital transformation services.",
         telephone: COMPANY_INFO.phone,
         email: COMPANY_INFO.email,
-        image: `${SITE_URL}/assets/images/logo-dark.png`,
+        image: `${SITE_URL}/assets/images/logo-dark.svg`,
         address: {
           "@type": "PostalAddress",
           streetAddress: "Mansarover Complex, Sector-34, Kamothe",
@@ -262,10 +332,8 @@ export const ContactPage: React.FC = () => {
           "@id": `${SITE_URL}/#organization`,
         },
         sameAs: [
-          "https://www.linkedin.com/company/adyanta-technologies",
-          "https://www.facebook.com/adyantatechnologies",
+          "https://www.linkedin.com/in/adyanta-technologies/",
           "https://www.instagram.com/adyantatechnologies",
-          "https://twitter.com/adyantatech",
           "https://www.youtube.com/@adyantatechnologies",
         ],
       },
@@ -310,7 +378,7 @@ export const ContactPage: React.FC = () => {
         description="Contact ADYANTA Technologies Pvt. Ltd. in Kamothe, Navi Mumbai for custom software, websites, mobile apps, ERP, CRM, AI automation, cloud, cybersecurity and digital transformation."
         canonicalPath="/contact"
         type="website"
-        ogImage={`${SITE_URL}/assets/images/logo-dark.png`}
+        ogImage={`${SITE_URL}/assets/images/logo-dark.svg`}
         ogImageAlt="ADYANTA Technologies Pvt. Ltd. - From Origin to Infinity"
       />
 
@@ -336,6 +404,7 @@ export const ContactPage: React.FC = () => {
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+
               {/* Company information */}
               <section className="space-y-7 lg:col-span-5">
                 <header className="space-y-4">
@@ -359,6 +428,8 @@ export const ContactPage: React.FC = () => {
                 </header>
 
                 <div className="grid gap-3">
+
+                  {/* Address */}
                   <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -387,6 +458,7 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </article>
 
+                  {/* Phone */}
                   <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -400,7 +472,7 @@ export const ContactPage: React.FC = () => {
 
                         <a
                           href={`tel:${COMPANY_INFO.phone.replace(/[^\d+]/g, "")}`}
-                          className="mt-1 inline-block break-words text-sm text-muted-foreground hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          className="mt-1 inline-block break-words text-sm text-muted-foreground hover:text-amber-600"
                         >
                           {COMPANY_INFO.phone}
                         </a>
@@ -412,6 +484,7 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </article>
 
+                  {/* Email */}
                   <article className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-amber-500/50">
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -425,7 +498,7 @@ export const ContactPage: React.FC = () => {
 
                         <a
                           href={`mailto:${COMPANY_INFO.email}`}
-                          className="mt-1 inline-block break-all text-sm text-muted-foreground hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          className="mt-1 inline-block break-all text-sm text-muted-foreground hover:text-amber-600"
                         >
                           {COMPANY_INFO.email}
                         </a>
@@ -437,6 +510,7 @@ export const ContactPage: React.FC = () => {
                     </div>
                   </article>
 
+                  {/* Business hours */}
                   <article className="rounded-xl border border-border bg-card p-4">
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -481,7 +555,7 @@ export const ContactPage: React.FC = () => {
                         href={COMPANY_INFO.whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
                       >
                         <MessageSquare className="h-4 w-4" aria-hidden="true" />
                         Chat on WhatsApp
@@ -511,10 +585,9 @@ export const ContactPage: React.FC = () => {
                     </h2>
 
                     <p className="text-sm leading-6 text-muted-foreground">
-                      Complete the form below so we can understand
-                      your requirements. Fields marked with{" "}
-                      <span className="font-semibold text-amber-600">*</span>{" "}
-                      are required.
+                      Just share your contact details and a brief
+                      description of your project. Our team will
+                      contact you to discuss the remaining details.
                     </p>
                   </header>
 
@@ -524,6 +597,8 @@ export const ContactPage: React.FC = () => {
                     noValidate
                   >
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+                      {/* Full Name */}
                       <div className="space-y-2">
                         <label
                           htmlFor="contact-name"
@@ -549,6 +624,7 @@ export const ContactPage: React.FC = () => {
                         />
                       </div>
 
+                      {/* Email */}
                       <div className="space-y-2">
                         <label
                           htmlFor="contact-email"
@@ -573,6 +649,7 @@ export const ContactPage: React.FC = () => {
                         />
                       </div>
 
+                      {/* Phone */}
                       <div className="space-y-2">
                         <label
                           htmlFor="contact-mobile"
@@ -602,25 +679,31 @@ export const ContactPage: React.FC = () => {
                         </p>
                       </div>
 
+                      {/* Optional service */}
                       <div className="space-y-2">
                         <label
-                          htmlFor="contact-subject"
+                          htmlFor="contact-service"
                           className="text-sm font-semibold text-foreground"
                         >
                           Service Required
+                          <span className="ml-1 text-xs font-normal text-muted-foreground">
+                            (Optional)
+                          </span>
                         </label>
 
                         <select
-                          id="contact-subject"
-                          name="subject"
-                          value={form.subject}
+                          id="contact-service"
+                          name="service"
+                          value={form.service}
                           onChange={(event) =>
-                            updateField("subject", event.target.value)
+                            updateField("service", event.target.value)
                           }
                           disabled={submitting}
                           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <option value="">Select a service (optional)</option>
+                          <option value="">
+                            Select a service
+                          </option>
 
                           {SERVICE_OPTIONS.map((service) => (
                             <option key={service} value={service}>
@@ -631,20 +714,21 @@ export const ContactPage: React.FC = () => {
                       </div>
                     </div>
 
+                    {/* Project requirement */}
                     <div className="space-y-2">
                       <label
                         htmlFor="contact-requirement"
                         className="text-sm font-semibold text-foreground"
                       >
-                        Project Details / Message{" "}
+                        How Can We Help You?{" "}
                         <span className="text-amber-600">*</span>
                       </label>
 
                       <Textarea
                         id="contact-requirement"
                         name="requirement"
-                        rows={6}
-                        placeholder="Tell us about your business challenge, required features, expected timeline or project goals..."
+                        rows={5}
+                        placeholder="Briefly describe your project, business challenge or what you want to build..."
                         value={form.requirement}
                         onChange={(event) =>
                           updateField("requirement", event.target.value)
@@ -662,6 +746,7 @@ export const ContactPage: React.FC = () => {
                       </div>
                     </div>
 
+                    {/* Privacy note */}
                     <div className="rounded-lg bg-muted/50 p-4">
                       <div className="flex items-start gap-3">
                         <ShieldCheck
@@ -670,13 +755,14 @@ export const ContactPage: React.FC = () => {
                         />
 
                         <p className="text-xs leading-5 text-muted-foreground">
-                          Please share only the information needed to
-                          discuss your project. Do not include passwords,
-                          payment details or other sensitive credentials.
+                          Your enquiry details will be securely submitted
+                          to our team for follow-up. Please do not include
+                          passwords, payment details or sensitive credentials.
                         </p>
                       </div>
                     </div>
 
+                    {/* Submit */}
                     <Button
                       type="submit"
                       disabled={submitting}
@@ -693,7 +779,7 @@ export const ContactPage: React.FC = () => {
                       ) : (
                         <>
                           <Send className="mr-2 h-4 w-4" aria-hidden="true" />
-                          Submit Project Enquiry
+                          Submit Enquiry
                         </>
                       )}
                     </Button>
@@ -702,8 +788,7 @@ export const ContactPage: React.FC = () => {
                       className="text-xs leading-5 text-muted-foreground"
                       aria-live="polite"
                     >
-                      Your enquiry will be recorded for follow-up by
-                      the ADYANTA team.
+                      Our team will contact you using the details provided.
                     </p>
                   </form>
                 </div>
@@ -741,7 +826,7 @@ export const ContactPage: React.FC = () => {
                   href={GOOGLE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 hover:text-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-amber-500/50 hover:text-amber-600"
                 >
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                   Open Map
@@ -752,7 +837,7 @@ export const ContactPage: React.FC = () => {
                   href={GOOGLE_DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-[#071A3D] transition-colors hover:bg-amber-600"
                 >
                   Get Directions
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -824,7 +909,7 @@ export const ContactPage: React.FC = () => {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-amber-500/60 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    className="group inline-flex min-h-12 items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-amber-500/60 hover:bg-amber-500/5"
                   >
                     <span>{item.label}</span>
 
@@ -862,7 +947,7 @@ export const ContactPage: React.FC = () => {
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 to="/get-a-quote"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-[#071A3D] transition-colors hover:bg-amber-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-[#071A3D] transition-colors hover:bg-amber-600"
               >
                 Request a Quote
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -872,7 +957,7 @@ export const ContactPage: React.FC = () => {
                 href={COMPANY_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-emerald-600/50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-emerald-600/50 hover:text-emerald-700"
               >
                 <MessageSquare className="h-4 w-4" aria-hidden="true" />
                 Chat on WhatsApp

@@ -1022,15 +1022,16 @@ export const storageService = {
   // ----------------------------------------------------------
   // ADMIN AUTH COMPATIBILITY
   // ----------------------------------------------------------
-  // This is client-side compatibility only, NOT secure auth.
-  // Use server-side authentication in production.
+  // Laravel AuthContext is the source of truth for authentication.
+  // This section stores only non-sensitive profile information.
+  // Never use localStorage profile data to authorize admin access.
   // ----------------------------------------------------------
 
   getAdminAuth(): AdminAuth {
     const fallback: AdminAuth = {
-      name: "Senior Administrator",
-      role: "Super Admin",
-      email: "admin@adyanta.com",
+      name: "Administrator",
+      role: "Guest",
+      email: "",
     };
 
     const stored = readStorage<unknown>(
@@ -1042,10 +1043,10 @@ export const storageService = {
 
     return {
       name: isNonEmptyString(stored["name"])
-        ? stored["name"]
+        ? normalizeText(stored["name"])
         : fallback.name,
       role: isNonEmptyString(stored["role"])
-        ? stored["role"]
+        ? normalizeText(stored["role"])
         : fallback.role,
       email: isNonEmptyString(stored["email"])
         ? normalizeEmail(stored["email"])

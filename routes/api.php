@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -26,7 +27,7 @@ use App\Http\Controllers\Api\Admin\AnalyticsDashboardController;
 |--------------------------------------------------------------------------
 |
 | Laravel automatically adds the /api prefix.
-| API version prefix: /api/v1
+| API version: /api/v1
 |
 */
 
@@ -50,8 +51,12 @@ Route::prefix('v1')
                     ->name('login');
 
                 Route::middleware('auth:sanctum')->group(function (): void {
-                    Route::post('/logout', 'logout')->name('logout');
-                    Route::get('/me', 'me')->name('me');
+
+                    Route::post('/logout', 'logout')
+                        ->name('logout');
+
+                    Route::get('/me', 'me')
+                        ->name('me');
                 });
             });
 
@@ -59,10 +64,6 @@ Route::prefix('v1')
         |--------------------------------------------------------------------------
         | Public Visitor Analytics Tracking
         |--------------------------------------------------------------------------
-        |
-        | These endpoints are called by the website tracking script.
-        | Keep them public so anonymous visitors can be tracked.
-        |
         */
 
         Route::prefix('analytics')
@@ -90,68 +91,86 @@ Route::prefix('v1')
         |--------------------------------------------------------------------------
         */
 
+        // Services
         Route::get('/services', [ServiceController::class, 'index'])
             ->name('services.index');
 
         Route::get('/services/{slug}', [ServiceController::class, 'show'])
             ->name('services.show');
 
+        // Solutions
         Route::get('/solutions', [SolutionController::class, 'index'])
             ->name('solutions.index');
 
         Route::get('/solutions/{slug}', [SolutionController::class, 'show'])
             ->name('solutions.show');
 
+        // Industries
         Route::get('/industries', [IndustryController::class, 'index'])
             ->name('industries.index');
 
         Route::get('/industries/{slug}', [IndustryController::class, 'show'])
             ->name('industries.show');
 
+        // Portfolio
         Route::get('/portfolio', [PortfolioController::class, 'index'])
             ->name('portfolio.index');
 
         Route::get('/portfolio/{slug}', [PortfolioController::class, 'show'])
             ->name('portfolio.show');
 
+        // Articles
         Route::get('/articles', [BlogController::class, 'index'])
             ->name('articles.index');
 
         Route::get('/articles/{slug}', [BlogController::class, 'show'])
             ->name('articles.show');
 
+        // Gallery
         Route::get('/gallery', [GalleryController::class, 'index'])
             ->name('gallery.index');
 
+        // Testimonials
         Route::get('/testimonials', [TestimonialController::class, 'index'])
             ->name('testimonials.index');
 
+        // FAQs
         Route::get('/faqs', [FaqController::class, 'index'])
             ->name('faqs.index');
 
+        // Locations
         Route::get('/locations', [LocationController::class, 'index'])
             ->name('locations.index');
 
+        // Settings
         Route::get('/settings', [SettingController::class, 'index'])
             ->name('settings.index');
 
         /*
         |--------------------------------------------------------------------------
-        | Public Lead Forms
+        | Public Lead Capture APIs
         |--------------------------------------------------------------------------
+        |
+        | Used by:
+        | - Website Contact Form
+        | - Project Inquiry Form
+        | - Quote Request Form
+        |
+        | All endpoints use LeadController@store.
+        |
         */
 
         Route::post('/leads', [LeadController::class, 'store'])
             ->middleware('throttle:10,1')
             ->name('leads.store');
 
-        Route::post('/quote', [LeadController::class, 'store'])
-            ->middleware('throttle:10,1')
-            ->name('quote.store');
-
         Route::post('/contact', [LeadController::class, 'store'])
             ->middleware('throttle:10,1')
             ->name('contact.store');
+
+        Route::post('/quote', [LeadController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('quote.store');
 
         /*
         |--------------------------------------------------------------------------
@@ -178,9 +197,9 @@ Route::prefix('v1')
         | Protected Admin APIs
         |--------------------------------------------------------------------------
         |
-        | All endpoints below require Sanctum authentication.
-        | Apply role/policy authorization as well if it is not already
-        | enforced by your existing application.
+        | All routes below require Sanctum authentication.
+        | Add admin role/permission middleware if required by your
+        | application's authorization system.
         |
         */
 
@@ -191,11 +210,8 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Existing Dashboard Analytics
+                | Main Admin Analytics
                 |--------------------------------------------------------------------------
-                |
-                | Preserved for the existing admin dashboard.
-                |
                 */
 
                 Route::get('/analytics/stats', [
@@ -231,6 +247,16 @@ Route::prefix('v1')
                 |--------------------------------------------------------------------------
                 | CRM Leads
                 |--------------------------------------------------------------------------
+                |
+                | GET    /api/v1/admin/leads
+                | POST   /api/v1/admin/leads
+                | GET    /api/v1/admin/leads/{lead}
+                | PUT    /api/v1/admin/leads/{lead}
+                | PATCH  /api/v1/admin/leads/{lead}
+                | DELETE /api/v1/admin/leads/{lead}
+                |
+                | Note: Public POST /leads remains separate.
+                |
                 */
 
                 Route::apiResource('leads', LeadController::class)
@@ -239,7 +265,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Services
+                | Services Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -258,7 +284,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Solutions
+                | Solutions Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -277,7 +303,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Industries
+                | Industries Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -296,7 +322,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Portfolio
+                | Portfolio Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -315,7 +341,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Articles
+                | Articles Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -334,7 +360,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Gallery
+                | Gallery Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -348,7 +374,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Testimonials
+                | Testimonials Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -364,7 +390,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | FAQs
+                | FAQs Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -378,7 +404,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Locations
+                | Locations Management
                 |--------------------------------------------------------------------------
                 */
 
@@ -389,7 +415,7 @@ Route::prefix('v1')
 
                 /*
                 |--------------------------------------------------------------------------
-                | Settings
+                | Settings Management
                 |--------------------------------------------------------------------------
                 */
 

@@ -1,3 +1,4 @@
+
 import {
   useCallback,
   useEffect,
@@ -5,12 +6,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+
 import {
   Link,
   NavLink,
   useLocation,
   matchPath,
 } from 'react-router-dom';
+
 import {
   LayoutDashboard,
   Users,
@@ -25,7 +28,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronRight,
-  BarChart3,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -57,9 +59,8 @@ interface AdminAuthDisplay {
 /* =========================================================
    ADYANTA ADMIN NAVIGATION
 
+   Visitor Analytics has been hidden from the sidebar.
    Keep these paths aligned with src/routes.tsx.
-   AdminLayout owns the sidebar; do not wrap this layout a
-   second time around an admin page.
 ========================================================= */
 
 const NAV_ITEMS: NavItem[] = [
@@ -68,12 +69,6 @@ const NAV_ITEMS: NavItem[] = [
     path: '/admin/dashboard',
     description: 'Business overview and KPIs',
     icon: LayoutDashboard,
-  },
-  {
-    title: 'Visitor Analytics',
-    path: '/admin/visitor-analytics',
-    description: 'Visitors, sessions and behaviour',
-    icon: BarChart3,
   },
   {
     title: 'Lead Management (CRM)',
@@ -109,6 +104,7 @@ const LOGIN_PATH = '/admin/login';
 
 function getInitials(name?: string): string {
   const normalized = name?.trim();
+
   if (!normalized) return 'AD';
 
   return normalized
@@ -173,7 +169,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   // Refresh the UI profile after navigating between admin pages.
-  const auth = useMemo(() => readAdminDisplay(), [location.pathname]);
+  const auth = useMemo(
+    () => readAdminDisplay(),
+    [location.pathname],
+  );
+
   const operatorName = auth?.name?.trim() || 'Administrator';
   const operatorRole = auth?.role?.trim() || 'Admin';
   const operatorEmail = auth?.email?.trim() || '';
@@ -186,7 +186,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
     setMobileMenuOpen((open) => !open);
   }, []);
 
-  /* Close the mobile menu after route navigation. */
+  /* Close mobile menu after route navigation. */
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -196,18 +196,24 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
     if (!mobileMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false);
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileMenuOpen]);
 
-  /* Lock background scrolling while the mobile menu is open. */
+  /* Lock background scrolling while mobile menu is open. */
   useEffect(() => {
     if (!mobileMenuOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
 
     return () => {
@@ -216,9 +222,8 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
   }, [mobileMenuOpen]);
 
   /*
-   * Use AuthContext's canonical signOut flow so the bearer token,
-   * React auth state and cached admin display data are cleared together.
-   * AuthContext currently performs a full navigation to /admin/login.
+   * Use AuthContext's canonical signOut flow.
+   * AuthContext handles navigation to the admin login page.
    */
   const handleLogout = useCallback(async () => {
     if (isLoggingOut) return;
@@ -230,15 +235,26 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       await signOut();
     } catch (error) {
       console.error('Admin logout failed:', error);
+
       toast.error('Unable to sign out. Please try again.');
+
       setIsLoggingOut(false);
     }
   }, [isLoggingOut, signOut]);
 
+  /* =====================================================
+     NAVIGATION ITEMS
+  ===================================================== */
+
   const renderNavItems = (mobile = false) =>
     NAV_ITEMS.map((item) => {
       const Icon = item.icon;
-      const active = isRouteActive(item.path, location.pathname);
+
+      const active = isRouteActive(
+        item.path,
+        location.pathname,
+      );
+
       const showLabels = mobile || !sidebarCollapsed;
 
       return (
@@ -247,11 +263,17 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           to={item.path}
           onClick={mobile ? closeMobileMenu : undefined}
           aria-current={active ? 'page' : undefined}
-          title={!mobile && sidebarCollapsed ? item.title : undefined}
+          title={
+            !mobile && sidebarCollapsed
+              ? item.title
+              : undefined
+          }
           className={[
             'group relative flex items-center rounded-xl transition-all duration-200',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071A3D]',
-            !showLabels ? 'justify-center px-2 py-3.5' : 'gap-3 px-3 py-3',
+            !showLabels
+              ? 'justify-center px-2 py-3.5'
+              : 'gap-3 px-3 py-3',
             active
               ? 'bg-gradient-to-r from-amber-300 to-yellow-400 text-[#071A3D] shadow-lg shadow-black/10'
               : 'text-slate-300 hover:bg-white/10 hover:text-white',
@@ -272,6 +294,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               <span className="block text-xs font-semibold leading-5">
                 {item.title}
               </span>
+
               <span
                 className={[
                   'mt-0.5 block text-[10px] leading-4',
@@ -286,11 +309,18 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           )}
 
           {active && showLabels && (
-            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ChevronRight
+              className="h-4 w-4 shrink-0"
+              aria-hidden="true"
+            />
           )}
         </NavLink>
       );
     });
+
+  /* =====================================================
+     OPERATOR PROFILE
+  ===================================================== */
 
   const renderOperatorProfile = (mobile = false) => (
     <div
@@ -306,7 +336,9 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       <div
         className={[
           'flex items-center',
-          !mobile && sidebarCollapsed ? 'justify-center' : 'gap-3',
+          !mobile && sidebarCollapsed
+            ? 'justify-center'
+            : 'gap-3',
         ].join(' ')}
       >
         <div
@@ -322,13 +354,16 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             <p className="truncate text-xs font-semibold text-white">
               {operatorName}
             </p>
+
             <p className="mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-300">
               <ShieldCheck
                 className="h-3 w-3 text-amber-300"
                 aria-hidden="true"
               />
+
               {operatorRole}
             </p>
+
             {operatorEmail && (
               <p className="mt-1 truncate text-[10px] text-slate-400">
                 {operatorEmail}
@@ -340,6 +375,10 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
     </div>
   );
 
+  /* =====================================================
+     PUBLIC WEBSITE BUTTON
+  ===================================================== */
+
   const renderPublicSiteButton = (mobile = false) => (
     <Button
       asChild
@@ -347,8 +386,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
       size="sm"
       className={[
         'border-white/15 bg-white/[0.04] text-slate-200 hover:border-amber-300/40 hover:bg-white/10 hover:text-white',
-        mobile ? 'w-full justify-start text-xs' : 'w-full text-xs',
-        !mobile && sidebarCollapsed ? 'justify-center px-2' : 'justify-start',
+        mobile
+          ? 'w-full justify-start text-xs'
+          : 'w-full text-xs',
+        !mobile && sidebarCollapsed
+          ? 'justify-center px-2'
+          : 'justify-start',
       ].join(' ')}
     >
       <a
@@ -357,18 +400,30 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         rel="noopener noreferrer"
         onClick={mobile ? closeMobileMenu : undefined}
         aria-label="Open public website in a new tab"
-        title={!mobile && sidebarCollapsed ? 'Public website' : undefined}
+        title={
+          !mobile && sidebarCollapsed
+            ? 'Public website'
+            : undefined
+        }
       >
         <ExternalLink
           className={
-            !mobile && sidebarCollapsed ? 'h-4 w-4' : 'mr-2 h-3.5 w-3.5'
+            !mobile && sidebarCollapsed
+              ? 'h-4 w-4'
+              : 'mr-2 h-3.5 w-3.5'
           }
           aria-hidden="true"
         />
-        {(mobile || !sidebarCollapsed) && 'View Public Website'}
+
+        {(mobile || !sidebarCollapsed) &&
+          'View Public Website'}
       </a>
     </Button>
   );
+
+  /* =====================================================
+     LOGOUT BUTTON
+  ===================================================== */
 
   const renderLogoutButton = (mobile = false) => (
     <Button
@@ -385,25 +440,40 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             ? 'justify-center px-2'
             : 'justify-start',
       ].join(' ')}
-      title={!mobile && sidebarCollapsed ? 'Terminate Session' : undefined}
+      title={
+        !mobile && sidebarCollapsed
+          ? 'Terminate Session'
+          : undefined
+      }
       aria-label="Terminate admin session"
     >
       <LogOut
         className={
-          !mobile && sidebarCollapsed ? 'h-4 w-4' : 'mr-2 h-3.5 w-3.5'
+          !mobile && sidebarCollapsed
+            ? 'h-4 w-4'
+            : 'mr-2 h-3.5 w-3.5'
         }
         aria-hidden="true"
       />
+
       {(mobile || !sidebarCollapsed) &&
-        (isLoggingOut ? 'Logging out…' : 'Terminate Session')}
+        (isLoggingOut
+          ? 'Logging out…'
+          : 'Terminate Session')}
     </Button>
   );
 
+  /* =====================================================
+     MAIN RENDER
+  ===================================================== */
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F3F5F9] md:flex-row">
-      {/* =====================================================
+
+      {/* =================================================
           DESKTOP SIDEBAR
-      ===================================================== */}
+      ================================================= */}
+
       <aside
         className={[
           'sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-white/10 bg-gradient-to-b from-[#071A3D] via-[#0B2149] to-[#06142C] shadow-xl shadow-[#071A3D]/10 transition-[width] duration-200 md:flex',
@@ -411,10 +481,13 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         ].join(' ')}
       >
         {/* Brand */}
+
         <div
           className={[
             'flex min-h-[82px] items-center border-b border-white/10',
-            sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-5',
+            sidebarCollapsed
+              ? 'justify-center px-3'
+              : 'justify-between px-5',
           ].join(' ')}
         >
           <Link
@@ -425,11 +498,13 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300/30 bg-gradient-to-br from-amber-300 to-yellow-500 text-sm font-black tracking-wide text-[#071A3D] shadow-lg shadow-black/15">
               A
             </span>
+
             {!sidebarCollapsed && (
               <span className="min-w-0">
                 <span className="block font-display text-sm font-extrabold tracking-[0.12em] text-white">
                   ADYANTA
                 </span>
+
                 <span className="mt-1 block text-[10px] font-medium text-slate-400">
                   Admin Control Center
                 </span>
@@ -441,6 +516,7 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         {renderOperatorProfile()}
 
         {/* Navigation */}
+
         <nav
           aria-label="Admin navigation"
           className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4"
@@ -450,10 +526,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
               Workspace
             </p>
           )}
+
           {renderNavItems()}
         </nav>
 
         {/* Sidebar controls */}
+
         <div className="space-y-2 border-t border-white/10 p-3">
           <Button
             type="button"
@@ -461,23 +539,42 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
             size="sm"
             className={[
               'w-full text-xs text-slate-300 hover:bg-white/10 hover:text-white',
-              sidebarCollapsed ? 'justify-center px-2' : 'justify-start',
+              sidebarCollapsed
+                ? 'justify-center px-2'
+                : 'justify-start',
             ].join(' ')}
-            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            onClick={() =>
+              setSidebarCollapsed((collapsed) => !collapsed)
+            }
+            aria-label={
+              sidebarCollapsed
+                ? 'Expand sidebar'
+                : 'Collapse sidebar'
+            }
+            title={
+              sidebarCollapsed
+                ? 'Expand sidebar'
+                : 'Collapse sidebar'
+            }
           >
             {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+              <PanelLeftOpen
+                className="h-4 w-4"
+                aria-hidden="true"
+              />
             ) : (
               <>
-                <PanelLeftClose className="mr-2 h-4 w-4" aria-hidden="true" />
+                <PanelLeftClose
+                  className="mr-2 h-4 w-4"
+                  aria-hidden="true"
+                />
                 Collapse sidebar
               </>
             )}
           </Button>
 
           {renderPublicSiteButton()}
+
           {renderLogoutButton()}
 
           {!sidebarCollapsed && (
@@ -488,9 +585,10 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         </div>
       </aside>
 
-      {/* =====================================================
+      {/* =================================================
           MOBILE HEADER
-      ===================================================== */}
+      ================================================= */}
+
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#071A3D]/10 bg-[#071A3D] px-4 py-3 shadow-md md:hidden">
         <Link
           to="/admin/dashboard"
@@ -501,10 +599,12 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-yellow-500 text-xs font-black text-[#071A3D]">
             A
           </span>
+
           <span>
             <span className="block font-display text-sm font-extrabold tracking-[0.12em] text-white">
               ADYANTA
             </span>
+
             <span className="block text-[10px] text-slate-300">
               Admin Control Center
             </span>
@@ -515,7 +615,11 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
           type="button"
           onClick={toggleMobileMenu}
           className="rounded-xl border border-white/15 p-2 text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={
+            mobileMenuOpen
+              ? 'Close navigation menu'
+              : 'Open navigation menu'
+          }
           aria-expanded={mobileMenuOpen}
           aria-controls="admin-mobile-navigation"
         >
@@ -527,34 +631,47 @@ export const AdminLayout = ({ children }: AdminLayoutProps) => {
         </button>
       </header>
 
-      {/* =====================================================
+      {/* =================================================
           MOBILE NAVIGATION OVERLAY
-      ===================================================== */}
+      ================================================= */}
+
       {mobileMenuOpen && (
         <div
           id="admin-mobile-navigation"
           className="fixed inset-x-0 bottom-0 top-[61px] z-30 overflow-y-auto border-t border-white/10 bg-gradient-to-b from-[#071A3D] to-[#06142C] p-4 shadow-2xl md:hidden"
         >
           {renderOperatorProfile(true)}
-          <nav aria-label="Mobile admin navigation" className="space-y-1.5">
+
+          <nav
+            aria-label="Mobile admin navigation"
+            className="space-y-1.5"
+          >
             {renderNavItems(true)}
           </nav>
+
           <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
             {renderPublicSiteButton(true)}
+
             {renderLogoutButton(true)}
           </div>
+
           <p className="mt-5 text-center text-[9px] tracking-wide text-slate-500">
             BUILD SMARTER. GROW FASTER.
           </p>
         </div>
       )}
 
-      {/* Main content: page components should not add a second AdminLayout. */}
+      {/* =================================================
+          MAIN CONTENT
+      ================================================= */}
+
       <main
         id="admin-main-content"
         className="min-w-0 flex-1 overflow-x-hidden p-3 sm:p-5 lg:p-7"
       >
-        <div className="mx-auto w-full max-w-[1700px]">{children}</div>
+        <div className="mx-auto w-full max-w-[1700px]">
+          {children}
+        </div>
       </main>
     </div>
   );

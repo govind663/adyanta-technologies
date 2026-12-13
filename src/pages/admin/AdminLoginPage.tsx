@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -15,14 +16,19 @@ import { SeoHead } from '@/components/common/SeoHead';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
+const COMPANY_LOGO =
+  'https://adyanta.shivshaktiequipments.com/images/logo/logo-icon.svg';
+
 export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
+
   const { signInWithUsername, user, loading } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
 
   /* =====================================================
      REDIRECT AUTHENTICATED USERS
@@ -37,7 +43,7 @@ export const AdminLoginPage: React.FC = () => {
   }, [user, loading, isSubmitting, navigate]);
 
   /* =====================================================
-     SEO: KEEP LOGIN PAGE OUT OF SEARCH RESULTS
+     SEO: PREVENT LOGIN PAGE INDEXING
   ===================================================== */
 
   useEffect(() => {
@@ -51,7 +57,8 @@ export const AdminLoginPage: React.FC = () => {
     const previousContent = robotsMeta.content;
 
     robotsMeta.name = 'robots';
-    robotsMeta.content = 'noindex, nofollow, noarchive, nosnippet';
+    robotsMeta.content =
+      'noindex, nofollow, noarchive, nosnippet';
 
     if (!existingRobots) {
       document.head.appendChild(robotsMeta);
@@ -65,6 +72,14 @@ export const AdminLoginPage: React.FC = () => {
       }
     };
   }, []);
+
+  /* =====================================================
+     EMAIL VALIDATION
+  ===================================================== */
+
+  const validateEmail = (value: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  };
 
   /* =====================================================
      LOGIN HANDLER
@@ -81,19 +96,12 @@ export const AdminLoginPage: React.FC = () => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    /* Validate required fields */
-
     if (!normalizedEmail || !password) {
       toast.error('Please enter your email and password.');
       return;
     }
 
-    /* Validate email format */
-
-    const emailIsValid =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
-
-    if (!emailIsValid) {
+    if (!validateEmail(normalizedEmail)) {
       toast.error('Please enter a valid email address.');
       return;
     }
@@ -115,11 +123,6 @@ export const AdminLoginPage: React.FC = () => {
 
       toast.success('Login successful.');
 
-      /*
-       * Keep the existing application route.
-       * AuthContext is responsible for updating the user
-       * and authentication state.
-       */
       navigate('/admin/dashboard', { replace: true });
     } catch (error: unknown) {
       const message =
@@ -156,14 +159,32 @@ export const AdminLoginPage: React.FC = () => {
         className="w-full max-w-md rounded-2xl border border-border bg-card p-8 shadow-xl"
       >
         <div className="space-y-6">
-          {/* Header */}
+
+          {/* HEADER */}
 
           <header className="space-y-3 text-center">
+
+            {/* COMPANY LOGO */}
+
             <div
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 shadow-sm"
-              aria-hidden="true"
+              className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-amber-500/30 bg-white p-2 shadow-sm dark:bg-white"
+              aria-label="ADYANTA Technologies logo"
             >
-              <ShieldCheck className="h-7 w-7 text-amber-500" />
+              {!logoFailed ? (
+                <img
+                  src={COMPANY_LOGO}
+                  alt="ADYANTA Technologies"
+                  className="h-full w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                  onError={() => setLogoFailed(true)}
+                />
+              ) : (
+                <ShieldCheck
+                  className="h-9 w-9 text-amber-500"
+                  aria-hidden="true"
+                />
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -185,7 +206,7 @@ export const AdminLoginPage: React.FC = () => {
             </div>
           </header>
 
-          {/* Access notice */}
+          {/* ACCESS NOTICE */}
 
           <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] leading-5 text-muted-foreground">
             <span className="font-semibold text-foreground">
@@ -194,14 +215,15 @@ export const AdminLoginPage: React.FC = () => {
             Use your assigned administrative credentials to continue.
           </div>
 
-          {/* Login form */}
+          {/* LOGIN FORM */}
 
           <form
             onSubmit={handleLogin}
             className="space-y-5"
             noValidate
           >
-            {/* Email */}
+
+            {/* EMAIL */}
 
             <div className="space-y-2">
               <label
@@ -230,7 +252,9 @@ export const AdminLoginPage: React.FC = () => {
                   inputMode="email"
                   autoComplete="username"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) =>
+                    setEmail(event.target.value)
+                  }
                   placeholder="admin@example.com"
                   className="h-11 pl-9 pr-3 text-sm focus-visible:ring-amber-500"
                   aria-required="true"
@@ -242,7 +266,7 @@ export const AdminLoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Password */}
+            {/* PASSWORD */}
 
             <div className="space-y-2">
               <label
@@ -270,7 +294,9 @@ export const AdminLoginPage: React.FC = () => {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) =>
+                    setPassword(event.target.value)
+                  }
                   placeholder="Enter your password"
                   className="h-11 pl-9 pr-11 text-sm focus-visible:ring-amber-500"
                   aria-required="true"
@@ -278,7 +304,7 @@ export const AdminLoginPage: React.FC = () => {
                   disabled={busy}
                 />
 
-                {/* Password visibility toggle */}
+                {/* PASSWORD VISIBILITY */}
 
                 <button
                   type="button"
@@ -310,7 +336,7 @@ export const AdminLoginPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Submit */}
+            {/* SUBMIT BUTTON */}
 
             <Button
               type="submit"
@@ -332,7 +358,7 @@ export const AdminLoginPage: React.FC = () => {
             </Button>
           </form>
 
-          {/* Footer */}
+          {/* FOOTER */}
 
           <footer className="border-t border-border pt-4 text-center">
             <p className="text-[10px] leading-4 text-muted-foreground">
@@ -341,6 +367,7 @@ export const AdminLoginPage: React.FC = () => {
               From Origin to Infinity · Build Smarter. Grow Faster.
             </p>
           </footer>
+
         </div>
       </section>
     </main>

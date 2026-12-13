@@ -10,6 +10,16 @@ class Lead extends Model
 {
     use HasFactory;
 
+    /**
+     * Database table.
+     */
+    protected $table = 'leads';
+
+    /**
+     * Mass assignable attributes.
+     *
+     * All fields match the existing leads table structure.
+     */
     protected $fillable = [
         'name',
         'email',
@@ -33,16 +43,18 @@ class Lead extends Model
         'activity_log',
     ];
 
+    /**
+     * Attribute casting.
+     */
     protected function casts(): array
     {
         return [
             'activity_log' => 'array',
-            'assigned_to' => 'integer',
         ];
     }
 
     /**
-     * Scope: filter leads by status.
+     * Scope: Filter leads by status.
      */
     public function scopeOfStatus(
         Builder $query,
@@ -52,7 +64,7 @@ class Lead extends Model
     }
 
     /**
-     * Scope: filter leads by priority.
+     * Scope: Filter leads by priority.
      */
     public function scopeOfPriority(
         Builder $query,
@@ -62,7 +74,7 @@ class Lead extends Model
     }
 
     /**
-     * Scope: search leads by common contact fields.
+     * Scope: Search leads by contact and business fields.
      */
     public function scopeSearch(
         Builder $query,
@@ -80,12 +92,15 @@ class Lead extends Model
                 ->orWhere('email', 'like', "%{$search}%")
                 ->orWhere('mobile', 'like', "%{$search}%")
                 ->orWhere('company', 'like', "%{$search}%")
-                ->orWhere('service', 'like', "%{$search}%");
+                ->orWhere('service', 'like', "%{$search}%")
+                ->orWhere('industry', 'like', "%{$search}%")
+                ->orWhere('location', 'like', "%{$search}%")
+                ->orWhere('requirement', 'like', "%{$search}%");
         });
     }
 
     /**
-     * Scope: latest leads first.
+     * Scope: Get latest leads first.
      */
     public function scopeLatestFirst(Builder $query): Builder
     {

@@ -1,3 +1,4 @@
+
 import type { ReactNode } from 'react';
 import {
   Home,
@@ -30,6 +31,7 @@ import {
   Quote,
   Search,
   BarChart3,
+  CheckCircle2,
 } from 'lucide-react';
 
 // Public pages
@@ -56,6 +58,7 @@ import { GalleryPage } from '@/pages/GalleryPage';
 import { LocationsPage } from '@/pages/LocationsPage';
 import { ContactPage } from '@/pages/ContactPage';
 import { GetQuotePage } from '@/pages/GetQuotePage';
+import ThankYou from '@/pages/ThankYou';
 import CareersPage from '@/pages/CareersPage';
 import { FaqPage } from '@/pages/FaqPage';
 import { LegalPage } from '@/pages/LegalPage';
@@ -284,6 +287,14 @@ export const routes: RouteConfig[] = [
     icon: Quote,
     public: true,
     visible: true,
+  },
+  {
+    name: 'Thank You',
+    path: '/thank-you',
+    element: <ThankYou />,
+    icon: CheckCircle2,
+    public: true,
+    visible: false,
   },
   {
     name: 'Careers',
