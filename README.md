@@ -8,7 +8,7 @@
   />
 </a>
 
-# ADYANTA Technologies Pvt. Ltd.
+# ADYANTA Technologies Pvt. Ltd
 
 ### Corporate Enterprise Technology Platform
 
@@ -200,13 +200,13 @@ ADYANTA solutions are designed around real operational requirements.
 
 <img src="https://skillicons.dev/icons?i=react,ts,vite,tailwind" height="45" />
 
-* React 19
-* TypeScript
-* Vite
-* Tailwind CSS
-* shadcn/ui
-* Responsive architecture
-* Component-driven UI
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Responsive architecture
+- Component-driven UI
 
 </td>
 
@@ -216,13 +216,13 @@ ADYANTA solutions are designed around real operational requirements.
 
 <img src="https://skillicons.dev/icons?i=php,laravel" height="45" />
 
-* Laravel 11/12/13 architecture
-* PHP 8.2+
-* REST APIs
-* Eloquent ORM
-* Sanctum
-* Authentication
-* Authorization
+- Laravel 11/12/13 architecture
+- PHP 8.2+
+- REST APIs
+- Eloquent ORM
+- Sanctum
+- Authentication
+- Authorization
 
 </td>
 </tr>
@@ -234,12 +234,12 @@ ADYANTA solutions are designed around real operational requirements.
 
 <img src="https://skillicons.dev/icons?i=mysql" height="45" />
 
-* MySQL 8+
-* MariaDB 10.5+
-* Migrations
-* Seeders
-* Indexed relational data
-* Structured enterprise entities
+- MySQL 8+
+- MariaDB 10.5+
+- Migrations
+- Seeders
+- Indexed relational data
+- Structured enterprise entities
 
 </td>
 
@@ -249,12 +249,12 @@ ADYANTA solutions are designed around real operational requirements.
 
 <img src="https://skillicons.dev/icons?i=linux,nginx,docker,git" height="45" />
 
-* Linux / Ubuntu
-* NGINX
-* PHP-FPM
-* SSL/TLS
-* Git deployment
-* VPS / Cloud / Hosting
+- Linux / Ubuntu
+- NGINX
+- PHP-FPM
+- SSL/TLS
+- Git deployment
+- VPS / Cloud / Hosting
 
 </td>
 </tr>
@@ -268,13 +268,13 @@ ADYANTA solutions are designed around real operational requirements.
 
 Purpose-built applications designed around client-specific workflows and business requirements.
 
-* Enterprise portals
-* Customer portals
-* Internal management systems
-* Administrative platforms
-* Workflow applications
-* Operations dashboards
-* Business management applications
+- Enterprise portals
+- Customer portals
+- Internal management systems
+- Administrative platforms
+- Workflow applications
+- Operations dashboards
+- Business management applications
 
 ---
 
@@ -282,14 +282,14 @@ Purpose-built applications designed around client-specific workflows and busines
 
 Modern responsive applications for desktop, tablet and mobile users.
 
-* React applications
-* Laravel applications
-* REST APIs
-* Authentication systems
-* Admin dashboards
-* Form workflows
-* Database-driven applications
-* Third-party integrations
+- React applications
+- Laravel applications
+- REST APIs
+- Authentication systems
+- Admin dashboards
+- Form workflows
+- Database-driven applications
+- Third-party integrations
 
 ---
 
@@ -297,14 +297,14 @@ Modern responsive applications for desktop, tablet and mobile users.
 
 Centralized portals connecting users, departments, administrators, customers, vendors and operational teams.
 
-* Authentication
-* User roles
-* Dashboards
-* Document workflows
-* Notifications
-* Search
-* Reporting
-* Audit trails
+- Authentication
+- User roles
+- Dashboards
+- Document workflows
+- Notifications
+- Search
+- Reporting
+- Audit trails
 
 ---
 
@@ -312,16 +312,16 @@ Centralized portals connecting users, departments, administrators, customers, ve
 
 Digital systems designed around public-sector workflows.
 
-* Citizen grievance management
-* Online applications
-* Approval workflows
-* Inspection systems
-* NOC workflows
-* Regulatory compliance
-* Department dashboards
-* Officer scrutiny
-* Status tracking
-* Notifications
+- Citizen grievance management
+- Online applications
+- Approval workflows
+- Inspection systems
+- NOC workflows
+- Regulatory compliance
+- Department dashboards
+- Officer scrutiny
+- Status tracking
+- Notifications
 
 ---
 
@@ -352,14 +352,14 @@ WON            LOST
 
 ADYANTA develops AI-assisted interfaces where responses are grounded in verified organizational knowledge.
 
-* Corporate knowledge assistants
-* Service discovery
-* FAQ systems
-* Guided enquiry handling
-* Lead qualification
-* Knowledge retrieval
-* Human handoff
-* WhatsApp escalation
+- Corporate knowledge assistants
+- Service discovery
+- FAQ systems
+- Guided enquiry handling
+- Lead qualification
+- Knowledge retrieval
+- Human handoff
+- WhatsApp escalation
 
 ---
 
@@ -496,12 +496,12 @@ The AI layer should operate from verified corporate knowledge and should not man
 
 Capabilities represented include:
 
-* Fire safety application workflows
-* Building inspection
-* Officer scrutiny
-* Compliance documentation
-* Clearance certificate generation
-* Online payment integration
+- Fire safety application workflows
+- Building inspection
+- Officer scrutiny
+- Compliance documentation
+- Clearance certificate generation
+- Online payment integration
 
 ---
 
@@ -513,12 +513,12 @@ Capabilities represented include:
 
 Capabilities include:
 
-* Citizen grievance registration
-* Complaint routing
-* Ward-level workflows
-* SLA management
-* Escalation processes
-* Notifications
+- Citizen grievance registration
+- Complaint routing
+- Ward-level workflows
+- SLA management
+- Escalation processes
+- Notifications
 
 ---
 
@@ -530,26 +530,26 @@ Capabilities include:
 
 Capabilities include:
 
-* Vendor registration
-* Vendor information management
-* Tender documentation
-* Verification workflows
-* Contract milestones
-* Billing workflows
+- Vendor registration
+- Vendor information management
+- Tender documentation
+- Verification workflows
+- Contract milestones
+- Billing workflows
 
 ---
 
-## ⚙️ Shiv Shakkti Process Equipments Pvt. Ltd.
+## ⚙️ Shiv Shakkti Process Equipments Pvt. Ltd
 
 🌐 [https://shivshaktiequipments.com](https://shivshaktiequipments.com)
 
 Technology scope includes:
 
-* Technical product presentation
-* Engineering catalogues
-* Process equipment information
-* Technical enquiry workflows
-* Engineering lead management
+- Technical product presentation
+- Engineering catalogues
+- Process equipment information
+- Technical enquiry workflows
+- Engineering lead management
 
 ---
 
@@ -559,10 +559,10 @@ Technology scope includes:
 
 Technology scope includes:
 
-* Data center project information
-* Infrastructure workflows
-* Quality-related information
-* Contractor/project progress visibility
+- Data center project information
+- Infrastructure workflows
+- Quality-related information
+- Contractor/project progress visibility
 
 ---
 
@@ -634,7 +634,7 @@ Potential future modules include:
 
 <div align="center">
 
-## ADYANTA Technologies Pvt. Ltd.
+## ADYANTA Technologies Pvt. Ltd
 
 **FROM ORIGIN TO INFINITY**
 
@@ -662,11 +662,11 @@ India
 
 <div align="center">
 
-### 🚀 Understand the Origin.
+### 🚀 Understand the Origin
 
-### ⚙️ Engineer the Journey.
+### ⚙️ Engineer the Journey
 
-### ♾️ Build for Infinity.
+### ♾️ Build for Infinity
 
 **ADYANTA Technologies Pvt. Ltd.**
 
