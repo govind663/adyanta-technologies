@@ -1,3 +1,4 @@
+
 /* stylelint-disable */
 @tailwind base;
 @tailwind components;
@@ -5,52 +6,76 @@
 
 /*
  * ADYANTA Technologies
- * Global design system
+ * Global Design System
+ * Brand: From Origin to Infinity
  *
- * Performance note:
- * External BCEBOS fonts were intentionally removed.
- * The previous fonts were ~16.6 MB combined and were the
- * primary cause of the mobile LCP/FCP performance issue.
+ * Performance:
+ * - No heavy external font imports.
+ * - System font stack for faster rendering.
+ * - Lightweight CSS animations.
+ * - Reduced-motion accessibility support.
  */
+
+/* =========================================================
+   1. DESIGN TOKENS
+========================================================= */
 
 @layer base {
   :root {
-    --radius: 0.5rem;
+    color-scheme: light;
 
+    --radius: 0.625rem;
+
+    /* Brand colors */
+    --brand-navy: 7 26 61;
+    --brand-navy-light: 11 42 91;
+    --brand-saffron: 205 78 10;
+    --brand-gold: 177 132 57;
+
+    /* Base */
     --background: 0 0% 100%;
     --foreground: 240 28% 14%;
 
+    /* Components */
     --card: 0 0% 100%;
     --card-foreground: 240 28% 14%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 240 28% 14%;
 
+    /* Primary */
     --primary: 240 28% 14%;
     --primary-foreground: 40 30% 96%;
 
+    /* Secondary */
     --secondary: 40 20% 94%;
     --secondary-foreground: 240 28% 14%;
 
+    /* Muted */
     --muted: 40 20% 96%;
     --muted-foreground: 0 0% 44%;
 
+    /* Accent */
     --accent: 39 46% 38.5%;
     --accent-foreground: 0 0% 100%;
 
+    /* Status */
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
 
+    /* Borders and focus */
     --border: 40 16% 88%;
     --input: 40 16% 88%;
     --ring: 39 46% 52%;
 
+    /* Charts */
     --chart-1: 39 46% 58%;
     --chart-2: 240 28% 30%;
     --chart-3: 30 42% 50%;
     --chart-4: 240 18% 55%;
     --chart-5: 45 55% 70%;
 
+    /* Sidebar */
     --sidebar-background: 240 28% 13%;
     --sidebar-foreground: 40 20% 88%;
     --sidebar-primary: 39 46% 58%;
@@ -60,16 +85,31 @@
     --sidebar-border: 240 18% 24%;
     --sidebar-ring: 39 46% 58%;
 
+    /* Status colors */
     --success: 152 45% 40%;
     --warning: 35 80% 46%;
     --info: 214 55% 48%;
 
+    /* Gradients */
     --gradient-primary: linear-gradient(
       135deg,
       hsl(240 28% 16%),
       hsl(240 24% 28%)
     );
 
+    --gradient-brand: linear-gradient(
+      135deg,
+      rgb(var(--brand-navy)),
+      rgb(var(--brand-navy-light))
+    );
+
+    --gradient-accent: linear-gradient(
+      135deg,
+      rgb(var(--brand-saffron)),
+      rgb(var(--brand-gold))
+    );
+
+    /* Shadows */
     --shadow-card:
       0 1px 3px hsl(240 28% 14% / 0.06),
       0 10px 30px -18px hsl(240 28% 14% / 0.25);
@@ -78,7 +118,13 @@
       0 12px 34px -14px hsl(240 28% 14% / 0.28);
   }
 
+  /* =======================================================
+     2. DARK THEME
+  ======================================================= */
+
   .dark {
+    color-scheme: dark;
+
     --background: 240 24% 10%;
     --foreground: 40 20% 92%;
 
@@ -132,6 +178,18 @@
       hsl(240 20% 24%)
     );
 
+    --gradient-brand: linear-gradient(
+      135deg,
+      rgb(var(--brand-navy)),
+      rgb(var(--brand-navy-light))
+    );
+
+    --gradient-accent: linear-gradient(
+      135deg,
+      rgb(var(--brand-saffron)),
+      rgb(var(--brand-gold))
+    );
+
     --shadow-card:
       0 1px 3px hsl(0 0% 0% / 0.3),
       0 10px 30px -18px hsl(0 0% 0% / 0.5);
@@ -141,6 +199,10 @@
   }
 }
 
+/* =========================================================
+   3. GLOBAL BASE STYLES
+========================================================= */
+
 @layer base {
   *,
   *::before,
@@ -149,6 +211,10 @@
   }
 
   html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+
     font-family:
       Inter,
       ui-sans-serif,
@@ -160,13 +226,15 @@
 
     text-rendering: optimizeLegibility;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     @apply bg-background text-foreground;
 
-    margin: 0;
     min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
 
     font-family:
       Inter,
@@ -177,12 +245,20 @@
       "Segoe UI",
       sans-serif;
 
+    font-size: 16px;
+    line-height: 1.6;
+
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  #root {
+    min-height: 100vh;
+  }
+
+  /* Headings */
   h1,
   h2,
   h3,
@@ -199,9 +275,28 @@
       "Segoe UI",
       sans-serif;
 
-    letter-spacing: 0.01em;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
   }
 
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.75rem);
+  }
+
+  h2 {
+    font-size: clamp(1.625rem, 4vw, 2.75rem);
+  }
+
+  h3 {
+    font-size: clamp(1.25rem, 3vw, 1.875rem);
+  }
+
+  p {
+    overflow-wrap: break-word;
+  }
+
+  /* Media */
   img,
   svg,
   video,
@@ -214,6 +309,11 @@
     height: auto;
   }
 
+  img {
+    vertical-align: middle;
+  }
+
+  /* Form elements */
   button,
   input,
   select,
@@ -226,18 +326,139 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Links */
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Selection */
+  ::selection {
+    background: hsl(39 46% 52% / 0.22);
+    color: hsl(var(--foreground));
+  }
+
+  /* Keyboard accessibility */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
+  }
+
+  /* Form focus */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 1px;
+  }
+
+  /* Scrollbar */
   * {
     scrollbar-width: thin;
     scrollbar-color: hsl(var(--border)) transparent;
   }
 
-  ::selection {
-    background: hsl(39 46% 52% / 0.22);
-    color: hsl(var(--foreground));
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.55);
   }
 }
 
+/* =========================================================
+   4. BRAND UTILITIES
+========================================================= */
+
 @layer utilities {
+  /* Brand colors */
+  .text-brand-navy {
+    color: rgb(var(--brand-navy));
+  }
+
+  .text-brand-saffron {
+    color: rgb(var(--brand-saffron));
+  }
+
+  .bg-brand-navy {
+    background-color: rgb(var(--brand-navy));
+  }
+
+  .bg-brand-saffron {
+    background-color: rgb(var(--brand-saffron));
+  }
+
+  .border-brand-saffron {
+    border-color: rgb(var(--brand-saffron));
+  }
+
+  /* Brand gradients */
+  .bg-navy-gradient {
+    background: var(--gradient-brand);
+  }
+
+  .bg-saffron-gradient {
+    background: var(--gradient-accent);
+  }
+
+  .text-gradient-saffron {
+    background: linear-gradient(
+      135deg,
+      #cd4e0a 0%,
+      #b18439 100%
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(
+      135deg,
+      #071a3d 0%,
+      #cd4e0a 100%
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Borders */
+  .border-saffron-subtle {
+    border-color: rgba(245, 158, 11, 0.25);
+  }
+
+  /* Shadows */
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-hover {
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* Hover lift */
   .hover-lift {
     transition:
       transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
@@ -253,6 +474,7 @@
     box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
   }
 
+  /* Navigation underline */
   .nav-saffron-hover {
     position: relative;
     transition: color 0.2s ease;
@@ -261,11 +483,15 @@
   .nav-saffron-hover::after {
     content: "";
     position: absolute;
+    right: 0;
     bottom: -2px;
     left: 0;
-    width: 0%;
+
+    width: 0;
     height: 2px;
+
     background-color: #cd4e0a;
+
     transition: width 0.25s ease;
   }
 
@@ -274,26 +500,7 @@
     width: 100%;
   }
 
-  .text-gradient-saffron {
-    background: linear-gradient(135deg, #cd4e0a 0%, #cd4e0a 100%);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .bg-navy-gradient {
-    background: linear-gradient(145deg, #071a3d 0%, #0b2a5b 100%);
-  }
-
-  .bg-saffron-gradient {
-    background: linear-gradient(135deg, #cd4e0a 0%, #cd4e0a 100%);
-  }
-
-  .border-saffron-subtle {
-    border-color: rgba(245, 158, 11, 0.25);
-  }
-
-  /* ADYANTA social media icon animation */
+  /* Social icon animation */
   .social-float {
     animation: adyantaSocialFloat 3s ease-in-out infinite;
     will-change: transform;
@@ -314,7 +521,29 @@
   .social-float:nth-child(5) {
     animation-delay: 0.8s;
   }
+
+  /* Content container */
+  .container-brand {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  /* Text balance */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Smooth section spacing */
+  .section-spacing {
+    padding-block: clamp(3rem, 7vw, 6rem);
+  }
 }
+
+/* =========================================================
+   5. ANIMATIONS
+========================================================= */
 
 @keyframes adyantaSocialFloat {
   0%,
@@ -326,6 +555,26 @@
     transform: translateY(-3px);
   }
 }
+
+/* =========================================================
+   6. RESPONSIVE DESIGN
+========================================================= */
+
+@media (min-width: 640px) {
+  .container-brand {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-brand {
+    padding-inline: 2rem;
+  }
+}
+
+/* =========================================================
+   7. ACCESSIBILITY & PERFORMANCE
+========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -340,5 +589,9 @@
   .social-float {
     animation: none !important;
     will-change: auto;
+  }
+
+  .hover-lift:hover {
+    transform: none;
   }
 }

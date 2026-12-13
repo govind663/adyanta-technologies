@@ -1,14 +1,17 @@
 # ============================================================================
 # ADYANTA TECHNOLOGIES PVT. LTD. — PROJECT ROOT / CPANEL PRODUCTION
-# Install as: /home/shivshaktiequipm/adyanta.shivshaktiequipments.com/.htaccess
-# Frontend: React + TypeScript + Vite (./dist)
-# Backend: Laravel (./public/index.php)
-# API: /api/* and /sanctum/* -> ./public/index.php
-# Public uploads: /storage/* -> ./public/storage/*
-# Requires Apache 2.4 and mod_rewrite. Optional modules are guarded.
+# Install as:
+# /home/shivshaktiequipm/adyanta.shivshaktiequipments.com/.htaccess
+#
+# Frontend : React + TypeScript + Vite (./dist)
+# Backend  : Laravel front controller (./public/index.php)
+# API      : /api/* and /sanctum/* -> ./public/index.php
+# Health   : /up -> ./public/index.php (Laravel health route)
+# Uploads  : /storage/* -> ./public/storage/*
+# Server   : Apache 2.4 / LiteSpeed with mod_rewrite-compatible rules
 # ============================================================================
 
-# Prevent directory listing and MultiViews content negotiation.
+# Disable directory listings and MultiViews content negotiation.
 Options -Indexes -MultiViews
 
 <IfModule mod_rewrite.c>
@@ -17,9 +20,8 @@ Options -Indexes -MultiViews
 
     # ------------------------------------------------------------------------
     # 1. HTTPS + CANONICAL HOST
-    # The X-Forwarded-Proto exception is ONLY for a trusted proxy/CDN that
-    # overwrites this header. Remove that condition if Apache handles TLS
-    # directly and no trusted TLS-terminating proxy is in front of cPanel.
+    # Keep the X-Forwarded-Proto exception only when a trusted proxy/CDN
+    # overwrites that header. For direct cPanel/LiteSpeed TLS, %{HTTPS} is used.
     # ------------------------------------------------------------------------
     RewriteCond %{HTTPS} !=on
     RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
@@ -29,25 +31,31 @@ Options -Indexes -MultiViews
     RewriteRule ^ https://adyanta.shivshaktiequipments.com%{REQUEST_URI} [R=301,L,NE]
 
     # ------------------------------------------------------------------------
-    # 2. PRESERVE AUTHORIZATION HEADER FOR LARAVEL / SANCTUM
+    # 2. PRESERVE AUTHORIZATION / XSRF HEADERS FOR LARAVEL + SANCTUM
     # ------------------------------------------------------------------------
     RewriteCond %{HTTP:Authorization} .
     RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    RewriteCond %{HTTP:X-XSRF-TOKEN} .
+    RewriteRule ^ - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-TOKEN}]
+
     # ------------------------------------------------------------------------
-    # 3. PROTECT HIDDEN FILES; ALLOW .well-known FOR SSL VALIDATION
+    # 3. HIDDEN FILES: ALLOW .well-known ONLY
     # ------------------------------------------------------------------------
     RewriteRule ^\.well-known(?:/|$) - [END]
     RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,END,NC]
 
     # ------------------------------------------------------------------------
-    # 4. BLOCK DEVELOPMENT AND LARAVEL INTERNAL DIRECTORIES
+    # 4. BLOCK DEVELOPMENT / LARAVEL INTERNAL DIRECTORIES
+    # These are direct URL protections; PHP can still load these files locally.
     # ------------------------------------------------------------------------
     RewriteRule ^(?:\.git|\.svn|\.hg|\.idea|\.vscode|node_modules|tests?)(?:/|$) - [F,END,NC]
     RewriteRule ^(?:app|bootstrap|config|database|resources|routes|vendor)(?:/|$) - [F,END,NC]
+    RewriteRule ^storage/(?:app|framework|logs)(?:/|$) - [F,END,NC]
 
-    # Block direct browser access to the physical ./public and ./dist folders.
-    # Internal rewrites below remain permitted because THE_REQUEST is unchanged.
+    # Block direct browser requests to physical ./public and ./dist paths.
+    # Internal rewrites to those folders remain allowed because THE_REQUEST
+    # still contains the visitor's original URL (for example /api/v1/services).
     RewriteCond %{THE_REQUEST} \s/+public(?:/|\?|\s) [NC]
     RewriteRule ^public(?:/|$) - [F,END,NC]
 
@@ -56,16 +64,16 @@ Options -Indexes -MultiViews
 
     # ------------------------------------------------------------------------
     # 5. LARAVEL API ROUTING
-    # /api and /api/* are sent to Laravel, never to React's SPA fallback.
+    # /api and /api/* must never fall through to the React SPA.
     # ------------------------------------------------------------------------
     RewriteCond %{DOCUMENT_ROOT}/public/index.php -f
     RewriteRule ^api(?:/|$) public/index.php [END,QSA,E=ADYANTA_API_REQUEST:1,E=ADYANTA_NO_CACHE:1,E=ADYANTA_NO_INDEX:1]
 
-    # Fail closed if the Laravel public front controller is missing.
+    # Fail closed if Laravel's front controller is missing.
     RewriteRule ^api(?:/|$) - [R=503,END]
 
     # ------------------------------------------------------------------------
-    # 6. LARAVEL SANCTUM COOKIE / CSRF ROUTING
+    # 6. LARAVEL SANCTUM ROUTING
     # Example: /sanctum/csrf-cookie
     # ------------------------------------------------------------------------
     RewriteCond %{DOCUMENT_ROOT}/public/index.php -f
@@ -73,73 +81,84 @@ Options -Indexes -MultiViews
 
     RewriteRule ^sanctum(?:/|$) - [R=503,END]
 
-    # Do not permit direct requests to arbitrary PHP files from the project root.
-    # API and Sanctum have already been routed above.
+    # ------------------------------------------------------------------------
+    # 7. LARAVEL HEALTH CHECK
+    # bootstrap/app.php registers health: '/up'. Do this before SPA fallback.
+    # ------------------------------------------------------------------------
+    RewriteCond %{DOCUMENT_ROOT}/public/index.php -f
+    RewriteRule ^up/?$ public/index.php [END,QSA,E=ADYANTA_HEALTH_REQUEST:1,E=ADYANTA_NO_CACHE:1,E=ADYANTA_NO_INDEX:1]
+
+    RewriteRule ^up/?$ - [R=503,END]
+
+    # Do not expose arbitrary PHP files from the project root.
+    # API, Sanctum and /up have already been routed internally to Laravel.
     RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.php(?:[?\s]) [NC]
     RewriteRule ^ - [F,END,NC]
 
     # ------------------------------------------------------------------------
-    # 7. LARAVEL PUBLIC STORAGE
-    # Always map /storage/* to ./public/storage/*, not the private root ./storage.
-    # Missing files resolve as 404 and cannot fall through to the React shell.
+    # 8. LARAVEL PUBLIC STORAGE
+    # /storage/file.ext -> ./public/storage/file.ext
+    # Never map to private project-root ./storage.
     # ------------------------------------------------------------------------
-    RewriteRule ^storage/(?:app|framework|logs)(?:/|$) - [F,END,NC]
     RewriteRule ^storage/(.+\.(?:php[0-9]*|phtml|phar|cgi|pl|py|sh))$ - [F,END,NC]
     RewriteRule ^storage/(.+)$ public/storage/$1 [END]
     RewriteRule ^storage/?$ - [R=404,END]
 
     # ------------------------------------------------------------------------
-    # 8. PRIVATE FRONTEND ROUTES — NOINDEX + NO CACHE
-    # These routes remain available to authorized users but should not be indexed.
+    # 9. PRIVATE REACT ROUTES — NOINDEX + NO CACHE
+    # Add prefixes only for routes that actually exist in the application.
     # ------------------------------------------------------------------------
     RewriteRule ^(?:admin|dashboard|account)(?:/|$) - [E=ADYANTA_PRIVATE_ROUTE:1,E=ADYANTA_NO_CACHE:1,E=ADYANTA_NO_INDEX:1]
 
     # ------------------------------------------------------------------------
-    # 9. SERVE EXISTING VITE BUILD FILES FROM ./dist
-    # Covers /assets/*, favicon, robots.txt, sitemap.xml and other public files
-    # copied into dist by the Vite build.
+    # 10. SERVE VITE BUILD FILES FROM ./dist
+    # Includes /assets/*, favicon, robots.txt and sitemap.xml when present in dist.
     # ------------------------------------------------------------------------
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{DOCUMENT_ROOT}/dist/$1 -f
     RewriteRule ^(.+)$ dist/$1 [END]
 
-    # Missing file-like requests must return a real 404, not index.html.
+    # Missing file-like URLs are real 404s, never the React HTML shell.
     RewriteCond %{REQUEST_URI} \.[^/]+$
     RewriteRule ^ - [R=404,END,NC]
 
     # ------------------------------------------------------------------------
-    # 10. REACT HOMEPAGE — EXPLICIT ROOT RULE
-    # The document root is an existing directory, so !-d SPA conditions do not
-    # match /. This explicit rule is essential for a Vite build under ./dist.
+    # 11. REACT HOMEPAGE — EXPLICIT ROOT RULE
+    # / is an existing directory, so the general !-d SPA condition cannot match.
     # ------------------------------------------------------------------------
     RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
     RewriteRule ^$ dist/index.html [END]
 
-    # Do not show a directory listing or a misleading React page if dist is absent.
+    # Do not silently serve a broken/empty frontend if the Vite build is absent.
     RewriteRule ^$ - [R=503,END]
 
     # ------------------------------------------------------------------------
-    # 11. REACT SPA FALLBACK
-    # Public client-side routes such as /services, /industries, /solutions,
-    # /portfolio and /contact receive dist/index.html.
+    # 12. REACT SPA FALLBACK
+    # Examples: /services, /industries, /solutions, /portfolio, /contact.
+    # API, Sanctum, /up, storage and file-like requests are handled above.
     # ------------------------------------------------------------------------
     RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{DOCUMENT_ROOT}/dist/index.html -f
     RewriteRule ^ dist/index.html [END]
+
+    # If dist/index.html is missing, do not fall through to an Apache directory
+    # response for an unknown frontend route.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ - [R=503,END]
 </IfModule>
 
 # ============================================================================
 # ACCESS CONTROL — APACHE 2.4
 # ============================================================================
 <IfModule mod_authz_core.c>
-    # Protect secrets, dependency manifests, build configuration and dotfiles.
     <FilesMatch "(?i)^(?:\.env(?:\..*)?|composer\.(?:json|lock)|package(?:-lock)?\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|phpunit\.xml(?:\.dist)?|vite\.config\.(?:js|ts)|tsconfig(?:\.[^.]+)?\.json|artisan|\.htaccess|\.htpasswd)$">
         Require all denied
     </FilesMatch>
 
-    # Do not expose source maps, database dumps, logs, backups or editor files.
     <FilesMatch "(?i)\.(?:map|sql|sqlite|db|log|bak|old|orig|save|swp|tmp|dump|tar|gz|zip)$">
         Require all denied
     </FilesMatch>
@@ -159,23 +178,26 @@ Options -Indexes -MultiViews
 </IfModule>
 
 # ============================================================================
-# REQUEST MARKERS FOR API AND PRIVATE ROUTE HEADERS
-# SetEnvIf complements rewrite E= flags, including internal rewrite redirects.
+# REQUEST MARKERS FOR API, SANCTUM, HEALTH AND PRIVATE ROUTES
+# SetEnvIf handles original request URIs; rewrite E= flags cover internal routing.
 # ============================================================================
 <IfModule mod_setenvif.c>
     SetEnvIfNoCase Request_URI "^/api(?:/|$)" ADYANTA_API_REQUEST=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
     SetEnvIfNoCase Request_URI "^/sanctum(?:/|$)" ADYANTA_API_REQUEST=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
+    SetEnvIfNoCase Request_URI "^/up/?$" ADYANTA_HEALTH_REQUEST=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
     SetEnvIfNoCase Request_URI "^/(?:admin|dashboard|account)(?:/|$)" ADYANTA_PRIVATE_ROUTE=1 ADYANTA_NO_CACHE=1 ADYANTA_NO_INDEX=1
 </IfModule>
 
 # ============================================================================
 # CRAWLER HEADERS
-# Public pages stay indexable. API and private application routes are noindex.
-# This file does not create title tags, schema, robots.txt or sitemap.xml.
+# Public React pages remain indexable. API, health and private routes are noindex.
+# Titles, canonical tags, JSON-LD, robots.txt and sitemap.xml are application files.
 # ============================================================================
 <IfModule mod_headers.c>
     Header always set X-Robots-Tag "noindex, nofollow" env=ADYANTA_API_REQUEST
     Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_ADYANTA_API_REQUEST
+    Header always set X-Robots-Tag "noindex, nofollow" env=ADYANTA_HEALTH_REQUEST
+    Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_ADYANTA_HEALTH_REQUEST
     Header always set X-Robots-Tag "noindex, nofollow" env=ADYANTA_PRIVATE_ROUTE
     Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_ADYANTA_PRIVATE_ROUTE
     Header always set X-Robots-Tag "noindex, nofollow" env=ADYANTA_NO_INDEX
@@ -184,8 +206,8 @@ Options -Indexes -MultiViews
 
 # ============================================================================
 # BROWSER CACHING
-# HTML revalidates; Vite fingerprinted files get immutable one-year caching.
-# API and private application responses are never stored.
+# HTML revalidates; fingerprinted Vite assets can be cached for one year.
+# API, health and private responses are no-store.
 # ============================================================================
 <IfModule mod_expires.c>
     ExpiresActive On
@@ -217,32 +239,30 @@ Options -Indexes -MultiViews
 </IfModule>
 
 <IfModule mod_headers.c>
-    # Keep HTML fresh so each deployment can publish current Vite hash filenames.
-    <FilesMatch "(?i)\.html?$">
-        Header set Cache-Control "no-cache, must-revalidate"
-    </FilesMatch>
-
-    # Unfingerprinted CSS/JS: 1 day.
+    # Normal CSS/JS/WASM: one day unless the fingerprinted rule below matches.
     <FilesMatch "(?i)\.(?:css|js|mjs|wasm)$">
         Header set Cache-Control "public, max-age=86400"
     </FilesMatch>
 
-    # Images and fonts: 30 days.
+    # Images and fonts: 30 days unless fingerprinted.
     <FilesMatch "(?i)\.(?:svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$">
         Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 
-    # Content-hashed Vite filenames: 1 year, immutable.
+    # Vite content-hashed filenames: one year, immutable.
     <FilesMatch "(?i)[.-][a-z0-9_-]{8,}\.(?:css|js|mjs|wasm|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 
-    # Crawler discovery files: refresh hourly.
     <FilesMatch "(?i)^(?:robots\.txt|sitemap(?:-[^/]+)?\.xml)$">
         Header set Cache-Control "public, max-age=3600"
     </FilesMatch>
 
-    # Ensure API/private response cache headers are no-store in both header tables.
+    # Revalidate public HTML. Keep API, health and private routes out of this
+    # rule so their stricter no-store header remains the only Cache-Control.
+    Header set Cache-Control "no-cache, must-revalidate" "expr=%{REQUEST_URI} !~ m#^/(?:api|sanctum|up|admin|dashboard|account)(?:/|$)#"
+
+    # Remove conflicting Cache-Control values, then set no-store in both tables.
     Header onsuccess unset Cache-Control env=ADYANTA_NO_CACHE
     Header always unset Cache-Control env=ADYANTA_NO_CACHE
     Header always set Cache-Control "no-store, private" env=ADYANTA_NO_CACHE
@@ -250,10 +270,12 @@ Options -Indexes -MultiViews
     Header onsuccess unset Cache-Control env=REDIRECT_ADYANTA_NO_CACHE
     Header always unset Cache-Control env=REDIRECT_ADYANTA_NO_CACHE
     Header always set Cache-Control "no-store, private" env=REDIRECT_ADYANTA_NO_CACHE
+
 </IfModule>
 
 # ============================================================================
 # COMPRESSION — GZIP / BROTLI (OPTIONAL MODULES)
+# AddOutputFilterByType is provided by mod_filter, so both modules are guarded.
 # ============================================================================
 <IfModule mod_deflate.c>
     <IfModule mod_filter.c>
@@ -262,13 +284,15 @@ Options -Indexes -MultiViews
 </IfModule>
 
 <IfModule mod_brotli.c>
-    AddOutputFilterByType BROTLI_COMPRESS text/plain text/html text/css text/xml text/javascript application/javascript application/json application/ld+json application/xml application/manifest+json image/svg+xml
+    <IfModule mod_filter.c>
+        AddOutputFilterByType BROTLI_COMPRESS text/plain text/html text/css text/xml text/javascript application/javascript application/json application/ld+json application/xml application/manifest+json image/svg+xml
+    </IfModule>
 </IfModule>
 
 # ============================================================================
 # SECURITY RESPONSE HEADERS
-# CSP is not forced here until actual API, font, analytics and embed hosts are
-# known. HSTS is enabled only after confirming HTTPS works for this hostname.
+# CSP is intentionally not forced until actual API, font, analytics and embed
+# hosts are reviewed. Enable HSTS only after HTTPS is stable for this hostname.
 # ============================================================================
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"
@@ -276,10 +300,10 @@ Options -Indexes -MultiViews
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set X-Permitted-Cross-Domain-Policies "none"
 
-    # Uncomment after confirming HTTPS and subdomain policy:
+    # Uncomment after verifying HTTPS and subdomain policy:
     # Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>
 
-# ==========================================================================
+# ============================================================================
 # END — ADYANTA TECHNOLOGIES PROJECT ROOT CONFIGURATION
-# ==========================================================================
+# ============================================================================

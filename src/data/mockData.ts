@@ -24,9 +24,7 @@ import {
  * rendered-route level. Do not assume this data file alone changes rankings.
  */
 
-const COMPANY_LOGO_URL = import.meta.env.DEV
-  ? "/images/logo/logo-icon.svg"
-  : "https://drive.google.com/file/d/1EK_mTySVHv_JHD3uz-28LIechkg1D_db/view?usp=sharing";
+const COMPANY_LOGO_URL = "/images/logo/logo-icon.svg";
 
 export const COMPANY_INFO = {
   name: "ADYANTA Technologies Pvt. Ltd.",
