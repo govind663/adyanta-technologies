@@ -1,59 +1,77 @@
-import { defineConfig } from "vite";
+
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import svgr from "vite-plugin-svgr";
 import path from "node:path";
 
-export default defineConfig({
-  plugins: [
-    react(),
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
 
-    svgr({
-      svgrOptions: {
-        icon: true,
-        exportType: "named",
-        namedExport: "ReactComponent",
-      },
-    }),
-  ],
+  const isProduction = mode === "production";
 
-  resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "./src"),
-    },
-  },
+  return {
+    plugins: [
+      react(),
 
-  optimizeDeps: {
-    include: [
-      "react",
-      "react-dom",
-      "react-dom/client",
-      "react/jsx-runtime",
-      "react/jsx-dev-runtime",
+      svgr({
+        svgrOptions: {
+          icon: true,
+          exportType: "named",
+          namedExport: "ReactComponent",
+        },
+      }),
     ],
-  },
 
-  server: {
-    host: "127.0.0.1",
-    port: 5173,
-
-    proxy: {
-      "/api": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
-      },
-
-      "/sanctum": {
-        target: "http://127.0.0.1:8000",
-        changeOrigin: true,
-        secure: false,
+    resolve: {
+      alias: {
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
-  },
 
-  build: {
-    outDir: "dist",
-    emptyOutDir: true,
-    sourcemap: false,
-  },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+      ],
+    },
+
+    server: {
+      host: "127.0.0.1",
+      port: 5173,
+      strictPort: true,
+
+      // Proxy only during local development
+      proxy: isProduction
+        ? undefined
+        : {
+            "/api": {
+              target: env.VITE_BACKEND_URL || "http://127.0.0.1:8000",
+              changeOrigin: true,
+              secure: false,
+            },
+
+            "/sanctum": {
+              target: env.VITE_BACKEND_URL || "http://127.0.0.1:8000",
+              changeOrigin: true,
+              secure: false,
+            },
+          },
+    },
+
+    preview: {
+      host: "127.0.0.1",
+      port: 4173,
+      strictPort: true,
+    },
+
+    build: {
+      outDir: "dist",
+      emptyOutDir: true,
+      sourcemap: false,
+      manifest: true,
+    },
+  };
 });
